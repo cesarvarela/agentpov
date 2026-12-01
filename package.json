@@ -12,7 +12,9 @@
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "app:install": "pnpm -F @agentpov/desktop install:app",
+    "worktree:info": "node scripts/checkout.mjs info"
   },
   "devDependencies": {
     "turbo": "^2.11.2",

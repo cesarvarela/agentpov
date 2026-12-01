@@ -24,6 +24,13 @@ import { PromptBroker } from "./ssh/prompts";
 
 const isDev = !app.isPackaged;
 
+// Dev builds take the checkout's name and data folder from scripts/dev-app.mjs
+// ("agentpov (<worktree>)"), so several can run beside the installed app.
+if (isDev) {
+  if (process.env["AGENTPOV_APP_NAME"]) app.setName(process.env["AGENTPOV_APP_NAME"]);
+  if (process.env["AGENTPOV_DATA_DIR"]) app.setPath("userData", process.env["AGENTPOV_DATA_DIR"]);
+}
+
 function createWindow(): BrowserWindow {
   const window = new BrowserWindow({
     width: 1440,

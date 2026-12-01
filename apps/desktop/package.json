@@ -9,9 +9,11 @@
   "homepage": "https://github.com/cesarvarela/agentpov",
   "main": "./out/main/index.js",
   "scripts": {
-    "dev": "electron-vite dev",
+    "dev": "node scripts/dev-app.mjs dev",
     "build": "electron-vite build",
     "preview": "electron-vite preview",
+    "build:app": "node scripts/install-app.mjs build",
+    "install:app": "node scripts/install-app.mjs install",
     "dist": "electron-vite build && electron-builder --mac --publish never",
     "dist:unsigned": "electron-vite build && CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac --publish never -c.mac.identity=null -c.mac.notarize=false",
     "make-icon": "electron scripts/make-icon.cjs",
