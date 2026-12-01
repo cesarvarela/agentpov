@@ -8,7 +8,7 @@ instructions, memory, permission rules, hooks, skills, subagents, MCP servers.
 - `packages/core` — config resolver (`resolveContext`). Pure, injectable fs, tested with vitest. Desktop bundles it from `dist`, so run `pnpm -F @agentpov/core build` after changing it.
 - `packages/ui` — shadcn-style components and the design tokens (`src/styles/globals.css`). Exports `src/` directly, no build.
 - `apps/desktop` — Electron renderer (`src/renderer/src`), main and preload. Changing main or preload needs an Electron restart; the renderer hot-reloads.
-- `apps/landing` — Next site on port 4000.
+- `apps/landing` — Next site on port 4000 (in the main checkout; see below).
 
 ## Design
 
@@ -20,4 +20,12 @@ instructions, memory, permission rules, hooks, skills, subagents, MCP servers.
 ```bash
 pnpm typecheck
 pnpm -F @agentpov/core test
+pnpm -F @agentpov/desktop test
+pnpm worktree:info    # this checkout's dev name, ports and data folder
+pnpm app:install      # build, sign and install /Applications/agentpov.app (main checkout only)
 ```
+
+Dev builds are named and ported per checkout (`scripts/checkout.mjs`): the main
+checkout runs `agentpov (dev)` on 4001 (landing 4000); a worktree runs
+`agentpov (<branch>)` on its own ports, with its own userData folder. In a
+worktree, `pnpm -F @agentpov/desktop build:app` builds the app without installing it.

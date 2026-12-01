@@ -53,8 +53,32 @@ pnpm test
 
 ```bash
 pnpm --filter @agentpov/desktop dev     # Electron window + Vite HMR
-pnpm --filter @agentpov/landing dev     # http://localhost:4000
+pnpm --filter @agentpov/landing dev     # http://localhost:4000 (main checkout)
 ```
+
+### Installed app and worktrees
+
+```bash
+pnpm app:install      # build, sign and install /Applications/agentpov.app, then open it
+pnpm worktree:info    # this checkout's dev app name, ports and data folder
+```
+
+`app:install` packages what is on disk with `electron-builder.yml` as an
+unpacked app for this Mac's architecture (no DMG, no notarization), versioned
+from the latest `v*` tag with the commit in `CFBundleVersion`, signs it with
+your "Apple Development" identity (or `AGENTPOV_SIGN_IDENTITY`; ad hoc
+without one), quits the running copy and swaps it in. It refuses in a git
+worktree: install from the main checkout once the work is merged, and use
+`pnpm --filter @agentpov/desktop build:app` there to build only.
+`AGENTPOV_INSTALL_DIR` installs somewhere other than `/Applications`.
+
+The desktop `dev` script (`apps/desktop/scripts/dev-app.mjs`) runs Electron
+from a copy of Electron.app named after the checkout, so dev builds don't
+mix with the installed app or with each other: the main checkout's is
+`agentpov (dev)` on port 4001, a worktree's is `agentpov (<branch>)` (Claude's
+`claude/` prefix dropped) on a port of its own in 4100–4499 (its landing in
+4500–4899). Each keeps its data in `~/Library/Application Support/<that name>`.
+`AGENTPOV_PORT` and `AGENTPOV_LANDING_PORT` override the ports.
 
 ### Packages
 
@@ -110,7 +134,7 @@ Required repository secrets:
 The workflow fails early if any of them is missing, and checks the result with
 `codesign`, `stapler validate` and `spctl` before publishing.
 
-`.github/workflows/ci.yml` runs `pnpm typecheck` and the core tests on every
+`.github/workflows/ci.yml` runs `pnpm typecheck` and the core and desktop tests on every
 push and pull request to `main`.
 
 ### Landing page
