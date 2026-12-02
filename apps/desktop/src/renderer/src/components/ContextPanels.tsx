@@ -237,7 +237,7 @@ export function RowButton({
         dim ? "opacity-50" : ""
       } ${
         active
-          ? "bg-om-amber-bg shadow-[inset_2px_0_0_var(--om-amber)]"
+          ? "om-prism-row-active"
           : `${bg ?? ""} hover:bg-om-raised`
       }`}
     >
@@ -944,7 +944,6 @@ export function SessionSettingsRow({
   const items = sessionSettings(context).filter(
     (item) => item.id !== "instructionFiles",
   );
-  if (items.length === 0) return null;
   const modeNote = context.effective?.permissionMode.note;
 
   return (
@@ -963,6 +962,12 @@ export function SessionSettingsRow({
           />
         );
       })}
+      <SettingChip
+        label="trust"
+        value="assumed trusted"
+        title="The Claude Code lens assumes workspace trust when resolving project configuration."
+        active={false}
+      />
       {modeNote ? (
         <span className="text-om-muted min-w-0 truncate text-[11px]" title={modeNote}>
           {modeNote}

@@ -1,5 +1,7 @@
 import type { SVGProps } from "react";
 
+export { LogoIcon } from "@agentpov/ui";
+
 type IconProps = SVGProps<SVGSVGElement>;
 
 function Icon({ children, ...props }: IconProps) {
@@ -21,7 +23,7 @@ function Icon({ children, ...props }: IconProps) {
   );
 }
 
-export function LogoIcon(props: IconProps) {
+export function CubeIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M8 1.75l5.5 3.1v6.3L8 14.25 2.5 11.15V4.85z" />

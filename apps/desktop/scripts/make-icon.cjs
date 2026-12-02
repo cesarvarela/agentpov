@@ -20,12 +20,13 @@ app.whenReady().then(async () => {
     show: false,
     frame: false,
     transparent: true,
+    backgroundColor: "#00000000",
     useContentSize: true,
     webPreferences: { offscreen: true },
   });
 
   const svg = readFileSync(join(buildDir, "icon.svg"), "utf8");
-  const html = `<!doctype html><html><body style="margin:0;background:transparent">${svg}</body></html>`;
+  const html = `<!doctype html><html><head><style>html,body{margin:0;padding:0;width:${SIZE}px;height:${SIZE}px;overflow:hidden;background:transparent}svg{display:block;width:${SIZE}px;height:${SIZE}px}</style></head><body>${svg}</body></html>`;
   await win.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
   await new Promise((resolve) => setTimeout(resolve, 300));
 

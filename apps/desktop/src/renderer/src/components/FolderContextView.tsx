@@ -51,11 +51,11 @@ import {
   ruleSourceMatches,
 } from "./ContextPanels";
 import {
+  CubeIcon,
   DocIcon,
   ExternalLinkIcon,
   FlowIcon,
   HookIcon,
-  LogoIcon,
   MemoryIcon,
   PlayIcon,
   PluginIcon,
@@ -539,7 +539,7 @@ export function FolderContextView({
         </Panel>
 
         <Panel
-          icon={<LogoIcon className="text-om-muted" />}
+          icon={<CubeIcon className="text-om-muted" />}
           title="Subagents"
           note={isRoot ? agentNote : projectWide(agentNote)}
         >

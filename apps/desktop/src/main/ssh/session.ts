@@ -224,6 +224,10 @@ export class RemoteHost {
     });
   }
 
+  clearCache(): void {
+    this.cache.clear();
+  }
+
   private answer(line: string): void {
     const pending = this.queue.shift();
     if (!pending) return;

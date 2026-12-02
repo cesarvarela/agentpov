@@ -5,7 +5,9 @@ import type {
   FileNode,
   ReadFileResult,
   RemoteInfo,
-  ResolvedContext,
+  AgentContext,
+  AgentId,
+  CodexSessionOptions,
   SshPrompt,
   TargetKind,
 } from "../shared/ipc";
@@ -49,8 +51,11 @@ const api = {
     folder: string,
     target: string,
     targetKind: TargetKind,
-  ): Promise<ResolvedContext> =>
-    ipcRenderer.invoke("context:resolve", folder, target, targetKind),
+    agent: AgentId = "claude-code",
+    session: CodexSessionOptions = {},
+    refresh = false,
+  ): Promise<AgentContext> =>
+    ipcRenderer.invoke("context:resolve", folder, target, targetKind, agent, session, refresh),
   /** File contents, capped at 200 KB. */
   readFile: (path: string): Promise<ReadFileResult> =>
     ipcRenderer.invoke("fs:readFile", path),

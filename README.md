@@ -2,14 +2,14 @@
 
 A desktop app that shows **how a coding agent sees a folder**.
 
-Point it at a project and select a file, and it answers: which `CLAUDE.md`
-files and memory apply here, which settings are in effect, which permission
-rules (allow / ask / deny) decide a tool call, which hooks fire for which
-events, and which skills, subagents and MCP servers are available — with the
-exact file and layer each one came from.
+For Claude Code, select a project file to see its instructions, memory, settings,
+permission rules, hooks, skills, subagents and MCP servers. Each entry links to
+the file it came from.
 
-Claude Code first; the model is deliberately agent-agnostic so other agents can
-follow.
+Switch to Codex in the desktop agent picker to inspect startup instructions,
+TOML settings and their sources, skills, MCP servers, hooks and custom agents.
+You can preview a profile, project trust or a different startup directory.
+The preview reads configuration from disk. [Codex coverage](packages/core/CODEX.md)
 
 Design mocks live in [`design/`](./design) (see `design/README.md`);
 `agentpov-mocks.html` is the full editable canvas bundle.
@@ -23,7 +23,7 @@ agentpov/
     landing/     @agentpov/landing  — Next.js App Router marketing site
   packages/
     ui/          @agentpov/ui       — shared shadcn components + design tokens
-    core/        @agentpov/core     — config resolution engine (stub today)
+    core/        @agentpov/core     — Claude Code and Codex configuration resolvers
   design/        static hi-fi mockups
 ```
 

@@ -7,6 +7,7 @@
 import type { ResolvedContext, TargetKind } from "@agentpov/core";
 
 export type { ResolvedContext, TargetKind };
+export type { AgentContext, AgentId, CodexSessionOptions } from "@agentpov/core";
 
 /** Why a node in the tree is interesting to an agent. */
 export type FileMark = "instructions" | "mcp" | "deny";

@@ -453,6 +453,8 @@ export interface SettingsEntry extends ConfigSource {
 
 /** Everything that shapes how an agent sees one file or folder inside a project. */
 export interface ResolvedContext {
+  /** Absent in older saved contexts, which are always Claude Code. */
+  agent?: "claude-code";
   /** Absolute path of the project folder the resolution ran against. */
   folder: string;
   /**

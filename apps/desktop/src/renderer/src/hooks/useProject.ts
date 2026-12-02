@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { FileNode, ResolvedContext, TargetKind } from "../../../shared/ipc";
+import type { AgentContext, AgentId, CodexSessionOptions, FileNode, TargetKind } from "../../../shared/ipc";
 import { errorMessage } from "../lib/errors";
 import { ancestorDirs } from "../lib/paths";
 import { loadRecents, rememberRecent, type RecentProject } from "../lib/recents";
@@ -19,6 +19,11 @@ export interface SelectedTarget {
 }
 
 export interface Project {
+  agent: AgentId;
+  setAgent: (agent: AgentId) => void;
+  codexSession: CodexSessionOptions;
+  setCodexSession: (session: CodexSessionOptions) => void;
+  refresh: () => void;
   folder: string | null;
   /** SSH host the folder lives on, or null for a local folder. */
   host: string | null;
@@ -27,7 +32,7 @@ export interface Project {
   tree: FileNode | null;
   /** Resolution target; the project root right after a folder is opened. */
   target: SelectedTarget | null;
-  context: ResolvedContext | null;
+  context: AgentContext | null;
   /** Line and byte counts, for a file target only. */
   detail: FileDetail | null;
   expanded: Set<string>;
@@ -49,6 +54,12 @@ export interface Project {
 
 export function useProject(): Project {
   const api = window.agentpov;
+  const [agent, setAgentState] = useState<AgentId>(() => {
+    try { return localStorage.getItem("agentpov:agent") === "codex" ? "codex" : "claude-code"; }
+    catch { return "claude-code"; }
+  });
+  const [codexSession, setCodexSessionState] = useState<CodexSessionOptions>({});
+  const [revision, setRevision] = useState(0);
 
   const [folder, setFolder] = useState<string | null>(null);
   const [host, setHost] = useState<string | null>(null);
@@ -57,7 +68,7 @@ export function useProject(): Project {
   const [opening, setOpening] = useState(false);
   const [tree, setTree] = useState<FileNode | null>(null);
   const [target, setTarget] = useState<SelectedTarget | null>(null);
-  const [context, setContext] = useState<ResolvedContext | null>(null);
+  const [context, setContext] = useState<AgentContext | null>(null);
   const [detail, setDetail] = useState<FileDetail | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
@@ -65,11 +76,32 @@ export function useProject(): Project {
 
   /** Guards against out-of-order responses when clicking quickly. */
   const requestId = useRef(0);
+  const setAgent = useCallback((next: AgentId) => {
+    if (next === agent) return;
+    ++requestId.current;
+    setContext(null);
+    setLoading(true);
+    setAgentState(next);
+    try { localStorage.setItem("agentpov:agent", next); } catch { /* Storage is optional. */ }
+  }, [agent]);
+  const setCodexSession = useCallback((session: CodexSessionOptions) => {
+    ++requestId.current;
+    setContext(null);
+    setLoading(true);
+    setCodexSessionState(session);
+  }, []);
+  const refreshRequested = useRef(false);
+  const refresh = useCallback(() => {
+    refreshRequested.current = true;
+    setRevision(value => value + 1);
+  }, []);
 
   /** Shows `root` with the project root as the target, then loads its tree. */
   const load = useCallback(
     async (root: string) => {
       if (!api) return;
+      ++requestId.current;
+      setCodexSessionState({});
       setError(null);
       setFolder(root);
       // Nothing is selected yet, so the project root is the target.
@@ -178,10 +210,12 @@ export function useProject(): Project {
     const id = ++requestId.current;
     setLoading(true);
 
+    const readFresh = refreshRequested.current;
+    refreshRequested.current = false;
     void (async () => {
       try {
         const [resolved, file] = await Promise.all([
-          api.resolveContext(folder, target.path, target.kind),
+          api.resolveContext(folder, target.path, target.kind, agent, codexSession, readFresh),
           target.kind === "file"
             ? api.readFile(target.path).catch(() => null)
             : null,
@@ -207,9 +241,15 @@ export function useProject(): Project {
         if (id === requestId.current) setLoading(false);
       }
     })();
-  }, [api, folder, target]);
+    return () => { ++requestId.current; };
+  }, [api, folder, target, agent, codexSession, revision]);
 
   return {
+    agent,
+    setAgent,
+    codexSession,
+    setCodexSession,
+    refresh,
     folder,
     host,
     homeDir,

@@ -10,6 +10,7 @@ import {
   ChevronRightIcon,
   DocIcon,
   ExternalLinkIcon,
+  LogoIcon,
 } from "./Icons";
 import { SourceLines } from "./SourceLines";
 
@@ -66,7 +67,8 @@ const NAV_BUTTON =
 /** Shown while the pane is open but no row has been clicked yet. */
 export function SourcePaneEmpty() {
   return (
-    <aside className="border-om-border bg-om-panel flex h-full min-w-0 flex-col items-center justify-center border-l px-4">
+    <aside className="border-om-border bg-om-panel flex h-full min-w-0 flex-col items-center justify-center gap-2.5 border-l px-4">
+      <LogoIcon className="size-8 opacity-45" />
       <p className="text-om-muted text-center text-xs">
         Click a row in a card to view its source.
       </p>
@@ -194,7 +196,11 @@ export function SourcePane({
   const size = fresh ? formatBytes(fresh.bytes) : null;
 
   return (
-    <aside className="border-om-border bg-om-panel flex h-full min-w-0 flex-col border-l">
+    <aside className="border-om-border bg-om-panel relative flex h-full min-w-0 flex-col border-l">
+      <div
+        aria-hidden="true"
+        className="om-prism-hairline pointer-events-none absolute inset-x-0 top-0 h-px opacity-60"
+      />
       <header className="border-om-border flex h-8 shrink-0 items-center gap-2 border-b px-3">
         <div className="flex shrink-0 items-center gap-1">
           <button

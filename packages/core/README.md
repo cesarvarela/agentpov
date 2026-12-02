@@ -7,6 +7,11 @@ This is implemented. `resolveContext(folder, file, options)` is async, reads
 everything through an injected `FileSystemReader`, and returns a fully
 populated `ResolvedContext`. The types in `src/types.ts` are the contract.
 
+For Codex, use `resolveCodexContext`, or dispatch through
+`resolveAgentContext("codex" | "claude-code", folder, target, options)`.
+Codex has a separate result type so Claude permission semantics never leak into
+its preview. See [Codex coverage and inputs](CODEX.md).
+
 ```ts
 import { resolveContext, createNodeFileSystem } from "@agentpov/core";
 

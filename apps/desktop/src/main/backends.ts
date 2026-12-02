@@ -23,6 +23,7 @@ export interface Backend {
   homeDir: string;
   platform: NodeJS.Platform;
   fs: FileSystemReader;
+  clearCache?(): void;
   listTree(folder: string): Promise<FileNode>;
   readFile(path: string): Promise<ReadFileResult>;
 }
@@ -82,6 +83,7 @@ function remoteBackend(remote: RemoteHost, info: RemoteInfo, windowId: number): 
     homeDir: info.homeDir,
     platform: info.platform,
     fs: remoteFileSystem(request),
+    clearCache: () => remote.clearCache(),
     async listTree(folder) {
       const fields = await request("tree", folder, false);
       if (!fields) throw new Error(`Not a folder on ${remote.host}: ${folder}`);

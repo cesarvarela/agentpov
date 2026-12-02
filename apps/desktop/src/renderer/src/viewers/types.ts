@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
  * Which rendered view a file gets in the source pane. `text` means the plain
  * numbered-line view only; every other kind also offers a rendered view.
  */
-export type ViewerKind = "markdown" | "settings" | "mcp" | "json" | "text";
+export type ViewerKind = "markdown" | "settings" | "mcp" | "json" | "toml" | "text";
 
 /** Props every rendered viewer receives from the source pane. */
 export interface ViewerProps {

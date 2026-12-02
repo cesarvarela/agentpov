@@ -22,6 +22,10 @@ describe("marksForName", () => {
     expect(marksForName("CLAUDE.md", "file")).toEqual(["instructions"]);
     expect(marksForName("CLAUDE.local.md", "file")).toEqual(["instructions"]);
     expect(marksForName("AGENTS.md", "file")).toEqual(["instructions"]);
+    expect(marksForName("AGENTS.override.md", "file")).toEqual(["instructions"]);
+    expect(marksForName("config.toml", "file")).toEqual(["instructions"]);
+    expect(marksForName(".codex", "dir")).toEqual(["instructions"]);
+    expect(marksForName(".agents", "dir")).toEqual(["instructions"]);
     expect(marksForName("settings.local.json", "file")).toEqual(["instructions"]);
     expect(marksForName(".claude", "dir")).toEqual(["instructions"]);
     expect(marksForName(".mcp.json", "file")).toEqual(["mcp"]);

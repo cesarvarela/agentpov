@@ -76,7 +76,7 @@ function Row({
     <>
       <div
         className={`flex h-6 w-full items-center ${
-          isSelected ? "bg-om-amber-bg" : "hover:bg-om-raised/60"
+          isSelected ? "om-prism-row-active" : "hover:bg-om-raised/60"
         }`}
         style={{ paddingLeft: padding }}
       >
