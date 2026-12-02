@@ -2,7 +2,7 @@ import { JsonViewer } from "./JsonViewer";
 import { MarkdownViewer } from "./MarkdownViewer";
 import { McpViewer } from "./McpViewer";
 import { SettingsViewer } from "./SettingsViewer";
-import { TomlViewer } from "./TomlViewer";
+import { CodexHooksViewer, TomlViewer } from "./TomlViewer";
 import type { Viewer, ViewerKind } from "./types";
 
 export type { Viewer, ViewerKind, ViewerProps } from "./types";
@@ -48,4 +48,5 @@ export const VIEWERS: Record<Exclude<ViewerKind, "text">, Viewer> = {
   mcp: McpViewer,
   json: JsonViewer,
   toml: TomlViewer,
+  "codex-hooks": CodexHooksViewer,
 };

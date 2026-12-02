@@ -21,6 +21,13 @@ const app = JSON.parse(readFileSync(appPath, "utf8"));
 const view = JSON.parse(readFileSync(viewPath, "utf8"));
 const agent = view.agent ?? "agent";
 
+if (agent === "codex") {
+  const { differences } = await import("../agents/codex/projection.mjs");
+  const rows = differences(app, view);
+  console.log(rows.length ? rows.join("\n") : "Codex observations match.");
+  process.exit(rows.length ? 1 : 0);
+}
+
 const ignorePath = resolve(dirname(fileURLToPath(import.meta.url)), "../agents", agent, "ignore.json");
 const ignoreFile = existsSync(ignorePath) ? JSON.parse(readFileSync(ignorePath, "utf8")) : { ignore: [] };
 

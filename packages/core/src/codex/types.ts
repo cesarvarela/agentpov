@@ -1,11 +1,13 @@
 import type { AgentId, FileSystemReader, TargetKind } from "../types.js";
 
 export type { AgentId };
-export type CodexLayer = "system" | "user" | "profile" | "project" | "requirements";
+export type CodexLayer = "system" | "user" | "profile" | "project" | "managed" | "requirements";
 export interface CodexSource { path: string; layer: CodexLayer }
 export interface CodexSettingsLayer extends CodexSource {
   values: Record<string, unknown>;
   active: boolean;
+  /** Syntax failure in a layer the runtime would otherwise use. */
+  parseError?: string;
   reason?: string;
 }
 export interface CodexSetting extends CodexSource {
@@ -16,7 +18,7 @@ export interface CodexInstruction extends CodexSource {
   content: string;
   bytes: number;
   includedBytes: number;
-  state: "loaded" | "shadowed" | "truncated" | "omitted" | "empty";
+  state: "loaded" | "shadowed" | "truncated" | "omitted" | "empty" | "blocked";
   reason: string;
 }
 export interface CodexCapability extends CodexSource {
@@ -25,6 +27,8 @@ export interface CodexCapability extends CodexSource {
   state: "configured" | "disabled" | "needs-review" | "shadowed" | "invalid";
   reason?: string;
   details?: Record<string, unknown>;
+  /** Sources for individual fields of a merged capability, keyed by relative TOML key. */
+  sources?: Record<string, CodexSource>;
 }
 
 /** A disk-based inspection, not a claim about a running Codex chat. */
@@ -52,6 +56,8 @@ export interface CodexContext {
   plugins: CodexCapability[];
   ruleFiles: CodexCapability[];
   diagnostics: string[];
+  /** Known configuration failures that prevent a session from starting. */
+  startupErrors: string[];
   limitations: string[];
 }
 

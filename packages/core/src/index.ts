@@ -4,13 +4,13 @@ export { resolveCodexContext } from "./codex/index.js";
 export * from "./codex/types.js";
 
 import { resolveCodexContext } from "./codex/index.js";
-import type { AgentId, CodexContext, CodexSessionOptions } from "./codex/types.js";
+import type { AgentId, CodexContext, CodexResolveOptions } from "./codex/types.js";
 
 export type AgentContext = ResolvedContext | CodexContext;
 
 export async function resolveAgentContext(
   agent: AgentId, folder: string, target: string,
-  options: ResolveOptions & CodexSessionOptions & { codexHome?: string },
+  options: ResolveOptions & CodexResolveOptions,
 ): Promise<AgentContext> {
   if (agent === "codex") return resolveCodexContext(folder, target, options);
   if (agent === "antigravity") {

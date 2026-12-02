@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Badge } from "@agentpov/ui";
 
 import type { SourceTarget } from "../hooks/useSource";
@@ -12,6 +12,7 @@ import {
   ExternalLinkIcon,
   LogoIcon,
 } from "./Icons";
+import { tomlKeyLine } from "../lib/toml-source";
 import { SourceLines } from "./SourceLines";
 
 interface Loaded {
@@ -130,7 +131,7 @@ export function SourcePane({
   const renderedRef = useRef<HTMLDivElement | null>(null);
 
   const { path } = source;
-  const kind = viewerKindFor(path);
+  const kind = source.codex && basename(path).toLowerCase() === "hooks.json" ? "codex-hooks" : viewerKindFor(path);
   const Viewer = kind === "text" ? null : VIEWERS[kind];
 
   // A new target resets the hand-picked mode, so the rules below apply again.
@@ -147,7 +148,7 @@ export function SourcePane({
     ? "source"
     : (pickedFor.mode ??
       // An opener that named a line wants that line, so start on the lines.
-      (source.line !== undefined ? "source" : (lastPickedMode ?? "rendered")));
+      (source.line !== undefined ? "source" : source.codex && (kind === "toml" || kind === "codex-hooks") ? "rendered" : (lastPickedMode ?? "rendered")));
 
   const pickMode = (next: ViewMode) => {
     lastPickedMode = next;
@@ -186,11 +187,16 @@ export function SourcePane({
   }, [api, path]);
 
   const fresh = loaded && loaded.path === path ? loaded : null;
-  const line = fresh ? highlightLine(source, fresh.lines) : null;
+  const line = useMemo(() => {
+    if (!fresh || mode !== "source") return null;
+    return source.tomlKey ? tomlKeyLine(fresh.content, source.tomlKey) : highlightLine(source, fresh.lines);
+  }, [fresh, mode, source]);
 
   useEffect(() => {
-    renderedRef.current?.scrollTo({ top: 0 });
-  }, [path, mode, fresh]);
+    if (!source.tomlKey && !(kind === "codex-hooks" && source.matches?.length)) {
+      renderedRef.current?.scrollTo({ top: 0 });
+    }
+  }, [path, mode, fresh, source.tomlKey, source.matches, kind]);
 
   const label = displayPath(path, folder, homeDir);
   const size = fresh ? formatBytes(fresh.bytes) : null;
@@ -294,6 +300,8 @@ export function SourcePane({
             folder={folder}
             homeDir={homeDir}
             matches={source.matches}
+            tomlKey={source.tomlKey}
+            codex={source.codex}
             line={source.line}
             onOpenPath={onOpenPath}
           />

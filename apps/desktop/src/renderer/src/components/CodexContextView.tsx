@@ -1,12 +1,13 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { Badge, ScrollArea } from "@agentpov/ui";
 import type { CodexCapability, CodexContext, CodexSessionOptions, CodexSetting, CodexSource } from "@agentpov/core";
 import type { FileDetail } from "../hooks/useProject";
 import type { SourceTarget } from "../hooks/useSource";
-import { codexContextMarkdown, codexDisplayValue } from "../lib/codex";
+import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText, codexDisplayValue, codexKey } from "../lib/codex";
 import { basename, dirname, displayPath, formatBytes, languageOf } from "../lib/paths";
 import { Diagnostics, EmptyRow, LoadingGlyph, OffNote, Panel, RowButton, SectionDivider, SettingChip, SKILL_GROUP_THRESHOLD } from "./ContextPanels";
-import { DocIcon, ExternalLinkIcon, HookIcon, LogoIcon, PlayIcon, PluginIcon, SandboxIcon, ShieldIcon, StyleIcon } from "./Icons";
+import { CubeIcon, DocIcon, ExternalLinkIcon, HookIcon, PlayIcon, PluginIcon, SandboxIcon, ShieldIcon, StyleIcon } from "./Icons";
+import { RefreshButton } from "./RefreshButton";
 import { FilterableList } from "./FilterableList";
 
 interface Props {
@@ -26,41 +27,60 @@ const sourceKey = (source: CodexSource, name = "") => `codex:${source.path}:${na
 
 type SourceActions = Pick<Props, "activeSourceKey" | "onOpenSource">;
 
-function SourceRow({ source, name = "", matches, dim, title, height = "h-8", children, activeSourceKey, onOpenSource }: SourceActions & {
-  source: CodexSource; name?: string; matches?: string[]; dim?: boolean; title?: string; height?: string; children: ReactNode;
+function SourceRow({ source, name = "", matches, tomlKey, dim, title, height = "h-8", children, activeSourceKey, onOpenSource }: SourceActions & {
+  source: CodexSource; name?: string; matches?: string[]; tomlKey?: string; dim?: boolean; title?: string; height?: string; children: ReactNode;
 }) {
   const key = sourceKey(source, name);
   return <RowButton active={activeSourceKey === key} dim={dim} height={height} title={title ?? source.path}
-    onClick={() => onOpenSource({ key, path: source.path, matches: matches ?? (name ? [name] : undefined) })}>
+    onClick={() => onOpenSource({ key, path: source.path, codex: true, tomlKey, matches: matches ?? (name ? [name] : undefined) })}>
     <Badge className="w-[66px] shrink-0 justify-center">{source.layer}</Badge>
     {children}
   </RowButton>;
 }
 
 function SettingRows({ items, ...actions }: SourceActions & { items: CodexSetting[] }) {
-  return <>{items.map(item => <SourceRow key={item.key} source={item} name={item.key} matches={[item.key, item.key.split(".").at(-1)!]} {...actions}
+  return <>{items.map(item => <SourceRow key={item.key} source={item} name={item.key} tomlKey={item.key} {...actions}
     title={`${item.key}: ${codexDisplayValue(item.key, item.value)}\n${item.path}`}>
     <span className="min-w-0 flex-1 truncate font-mono text-[11px]">{item.key}</span>
     <span className="text-om-muted max-w-[50%] truncate font-mono text-[11px]">{codexDisplayValue(item.key, item.value)}</span>
   </SourceRow>)}</>;
 }
 
-function CapabilityRows({ items, plugins = false, duplicateNames, sourceLabel, ...actions }: SourceActions & {
-  items: CodexCapability[];
-  plugins?: boolean;
-  duplicateNames: Set<string>;
-  sourceLabel: (path: string) => string;
+function CapabilityRows({ items, group, duplicateNames, sourceLabel, ...actions }: SourceActions & {
+  items: CodexCapability[]; group: string; duplicateNames: Set<string>; sourceLabel: (path: string) => string;
 }) {
-  return <>{items.map((item, index) => <SourceRow key={`${item.path}:${item.name}:${index}`} source={item} name={item.name}
-    height={duplicateNames.has(item.name) ? "min-h-[42px] py-1.5" : "h-8"}
-    dim={item.state === "disabled" || item.state === "shadowed"} title={[item.name, item.description, item.reason, item.path].filter(Boolean).join("\n")} {...actions}>
-    <span title={item.name} className={`w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ${item.state === "disabled" || item.state === "shadowed" ? "line-through" : ""}`}>{plugins && item.name.lastIndexOf("@") > 0 ? item.name.slice(0, item.name.lastIndexOf("@")) : item.name}</span>
-    <span className="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
-      <span className="truncate">{plugins && item.name.lastIndexOf("@") > 0 ? item.name.slice(item.name.lastIndexOf("@") + 1) : item.description ?? basename(item.path)}</span>
-      {duplicateNames.has(item.name) && <span className="truncate font-mono text-[10px]" title={item.path}>{sourceLabel(item.path)}</span>}
-    </span>
-    {item.state !== "configured" && <OffNote text={item.state.replaceAll("-", " ")} title={item.reason} />}
-  </SourceRow>)}</>;
+  return <>{items.map((item, index) => {
+    const plugin = group === "Plugins";
+    const server = group === "MCP servers";
+    const at = plugin ? item.name.lastIndexOf("@") : -1;
+    const displayName = at > 0 ? item.name.slice(0, at) : item.name;
+    const description = at > 0 ? item.name.slice(at + 1) : codexCapabilityDetail(group, item);
+    const fields = Object.entries(item.sources ?? {});
+    const section = server ? "mcp_servers" : plugin ? "plugins" : group === "Hooks" ? "hooks" : undefined;
+    const base = section && item.path.endsWith(".toml") ? codexKey(section, item.name) : undefined;
+    const dim = item.state === "disabled" || item.state === "shadowed";
+    const reason = item.reason && codexDiagnosticText(item.reason);
+    return <Fragment key={`${item.path}:${item.name}:${index}`}>
+      <SourceRow source={item} name={item.name} tomlKey={base} dim={dim} {...actions}
+        height={duplicateNames.has(item.name) ? "min-h-[42px] py-1.5" : "h-8"}
+        title={[displayName, description, reason, item.path].filter(Boolean).join("\n")}>
+        <span className={`w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ${dim ? "line-through" : ""}`}>{displayName}</span>
+        <span className="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+          <span className="truncate">{description || basename(item.path)}</span>
+          {duplicateNames.has(item.name) && <span className="truncate font-mono text-[10px]">{sourceLabel(item.path)}</span>}
+        </span>
+        {item.state !== "configured" && <OffNote text={item.state.replaceAll("-", " ")} title={reason} />}
+      </SourceRow>
+      {server && fields.length > 0 && <details className="border-om-border/60 ml-4 border-l">
+        <summary className="text-om-muted cursor-pointer px-3 py-1 text-[11px]">Sources for {item.name} · {fields.length} fields</summary>
+        {fields.map(([field, source]) => <SourceRow key={field} source={source} name={base + "." + field}
+          tomlKey={base + "." + field} {...actions}>
+          <span className="min-w-0 truncate font-mono text-[11px]">{field}</span>
+          <span className="text-om-muted ml-auto truncate text-[11px]">{sourceLabel(source.path)}</span>
+        </SourceRow>)}
+      </details>}
+    </Fragment>;
+  })}</>;
 }
 
 function Capabilities({ title, icon, items, note, group = false, sourceLabel, ...actions }: SourceActions & {
@@ -73,22 +93,22 @@ function Capabilities({ title, icon, items, note, group = false, sourceLabel, ..
     if (names.has(item.name)) duplicateNames.add(item.name);
     names.add(item.name);
   }
-  const rowProps = { ...actions, sourceLabel, duplicateNames };
+  const rowProps = { ...actions, sourceLabel, duplicateNames, group: title };
   const states = ["disabled", "shadowed", "needs-review", "invalid"] as const;
   const summary = [String(items.length), ...states.map(state => {
     const count = items.filter(item => item.state === state).length;
     return count ? `${count} ${state.replaceAll("-", " ")}` : null;
   }).filter(Boolean)].join(" · ");
-  return <Panel title={title} icon={icon} note={<span title={note}>{summary} · {note}</span>}>
+  return <Panel title={title} icon={icon} note={<span title={`${summary} · ${note}`}>{summary} · {note}</span>}>
     {items.length === 0 ? <EmptyRow text="No local entries found." /> :
       <FilterableList items={items} label={title === "MCP servers" ? title : title.toLowerCase()} searchText={item =>
-        [item.name, item.description, item.path, item.layer, item.state.replaceAll("-", " ")].join(" ")
+        [item.name, codexCapabilityDetail(title, item), item.path, item.layer, item.state.replaceAll("-", " ")].join(" ")
       }>
         {visible => group && items.length > SKILL_GROUP_THRESHOLD ?
           [...new Set(visible.map(item => item.layer))].map(layer => <div key={layer} className="flex flex-col">
             <SectionDivider label={layer} />
             <CapabilityRows items={visible.filter(item => item.layer === layer)} {...rowProps} />
-          </div>) : <CapabilityRows items={visible} plugins={title === "Plugins"} {...rowProps} />}
+          </div>) : <CapabilityRows items={visible} {...rowProps} />}
       </FilterableList>}
   </Panel>;
 }
@@ -109,6 +129,7 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
   const permissions = matching(permissionKeys);
   const sandbox = matching(sandboxKeys);
   const model = context.effectiveSettings.find(item => item.key === "model");
+  const blocked = context.startupErrors.length > 0;
   const isFolder = context.targetKind === "directory";
   async function copy() {
     try { await navigator.clipboard.writeText(codexContextMarkdown(context)); setCopied(true); setCopyError(null); }
@@ -123,19 +144,23 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
           <Badge variant="amber">folder</Badge>
         </> : <>
           <button type="button" title="View file source" className="group flex cursor-pointer flex-wrap items-baseline gap-2 text-left"
-            onClick={() => onOpenSource({ key: `file:${context.file}`, path: context.file })}>
+            onClick={() => onOpenSource({ key: `file:${context.file}`, path: context.file, codex: true })}>
             <span className="text-om-muted font-mono text-xs">{pathLabel(dirname(context.file))}/</span>
             <span className="font-mono text-[17px] font-medium underline-offset-4 group-hover:underline">{basename(context.file)}</span>
           </button>
           <span className="text-om-muted text-[11px]">{languageOf(basename(context.file))}{detail ? ` · ${detail.lines} lines` : ""}</span>
         </>}
       </div>
-      <p className="text-om-muted text-xs">Codex loads project instructions from the startup directory and its parents.</p>
+      {blocked ? <div role="alert" className="border-om-deny text-om-text rounded-md border px-3 py-2 text-xs">
+        <strong>Startup blocked</strong>
+        <p className="mt-1">These are files found on disk. Resolve the startup errors to use this configuration.</p>
+        <ul className="mt-1 list-disc pl-4">{context.startupErrors.map((error, index) => <li key={index}>{codexDiagnosticText(error)}</li>)}</ul>
+      </div> : <p className="text-om-muted text-xs">Codex reads project instructions from the startup directory and its parents.</p>}
       <div className="flex flex-wrap items-center gap-1.5">
         <SettingChip label="model" value={model ? String(model.value) : "runtime default"}
           title={model?.path ?? "No explicit model configured"} active={!!model && activeSourceKey === sourceKey(model, "model")}
-          onOpen={model ? () => onOpenSource({ key: sourceKey(model, "model"), path: model.path, matches: ["model"] }) : undefined} />
-        <button className={CONTROL} type="button" disabled={loading} onClick={onRefresh}>{loading ? "Refreshing…" : "Refresh"}</button>
+          onOpen={model ? () => onOpenSource({ key: sourceKey(model, "model"), path: model.path, codex: true, tomlKey: "model" }) : undefined} />
+        <RefreshButton loading={loading} onRefresh={onRefresh} />
         <button className={CONTROL} type="button" onClick={() => void copy()}>{copied ? "Copied" : "Copy summary"}</button>
       </div>
       {copyError && <p role="alert" className="text-om-deny text-xs">{copyError}</p>}
@@ -166,14 +191,18 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
       </fieldset>
     </div>
 
-    <Panel icon={<DocIcon className="text-om-muted" />} title="Instructions" note={`${context.instructions.filter(item => item.state === "loaded" || item.state === "truncated").length} · startup chain`}>
+    <Panel icon={<DocIcon className="text-om-muted" />} title="Instructions" note={blocked ? `${context.instructions.length} files found` : `${context.instructions.filter(item => item.state === "loaded" || item.state === "truncated").length} · startup chain`}>
       {context.instructions.length === 0 ? <EmptyRow text="No instruction files found in the startup chain." /> : context.instructions.map(item =>
-        <SourceRow key={item.path} source={item} {...actions} dim={item.state !== "loaded" && item.state !== "truncated"} title={`${item.reason}\n${item.path}`}>
-          {item.state === "loaded" || item.state === "truncated" ? <LoadingGlyph loading="always" reason={item.reason} /> : <span className="w-4 shrink-0" />}
+        <SourceRow key={item.path} source={item} {...actions} dim={item.state !== "loaded" && item.state !== "truncated"} title={blocked ? item.path : `${item.reason}\n${item.path}`}>
+          {!blocked && (item.state === "loaded" || item.state === "truncated") ? <LoadingGlyph loading="always" reason={item.reason} /> : <span className="w-4 shrink-0" />}
           <span className="min-w-0 flex-1 truncate font-mono text-xs">{pathLabel(item.path)}</span>
-          {item.state !== "loaded" && <OffNote text={item.state} title={item.reason} />}
+          {!blocked && item.state !== "loaded" && <OffNote text={item.state} title={item.reason} />}
           <span className="text-om-muted shrink-0 text-[11px]">{formatBytes(item.bytes)}</span>
         </SourceRow>)}
+      {!blocked && context.instructions.some(item => item.state === "loaded" || item.state === "truncated") &&
+        <div className="text-om-muted flex items-center gap-1.5 px-3 py-1.5 text-[11px]">
+          <LoadingGlyph loading="always" reason="Included at startup" /> Included at startup
+        </div>}
     </Panel>
     <Panel icon={<ShieldIcon className="text-om-muted" />} title="Permissions" note="configured approval policy">
       {permissions.length ? <SettingRows items={permissions} {...actions} /> : <EmptyRow text="No explicit approval policy; runtime defaults apply." />}
@@ -185,24 +214,24 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
     <Panel icon={<SandboxIcon className="text-om-muted" />} title="Sandbox" note="requested configuration · runtime may constrain">
       {sandbox.length ? <SettingRows items={sandbox} {...actions} /> : <EmptyRow text="No explicit sandbox settings; runtime defaults apply." />}
     </Panel>
-    <Capabilities sourceLabel={pathLabel} title="Hooks" icon={<HookIcon className="text-om-muted" />} items={context.hooks} note="non-managed hooks require trust review" {...actions} />
-    <Capabilities sourceLabel={pathLabel} title="Plugins" icon={<PluginIcon className="text-om-muted" />} items={context.plugins} note="local configuration; installation not verified" {...actions} />
-    <Capabilities sourceLabel={pathLabel} title="Skills" icon={<PlayIcon className="text-om-muted" />} items={context.skills} note="instructions loaded on invocation" group {...actions} />
-    <Capabilities sourceLabel={pathLabel} title="Subagents" icon={<LogoIcon className="text-om-muted" />} items={context.agents} note="custom definitions; built-ins not listed" {...actions} />
-    <Capabilities sourceLabel={pathLabel} title="MCP servers" icon={<ExternalLinkIcon className="text-om-muted" />} items={context.mcpServers} note="configured servers" {...actions} />
+    <Capabilities sourceLabel={pathLabel} title="Hooks" icon={<HookIcon className="text-om-muted" />} items={context.hooks} note="plugin contributions excluded · non-managed hooks require review" {...actions} />
+    <Capabilities sourceLabel={pathLabel} title="Plugins" icon={<PluginIcon className="text-om-muted" />} items={context.plugins} note="local configuration · bundled capabilities excluded" {...actions} />
+    <Capabilities sourceLabel={pathLabel} title="Skills" icon={<PlayIcon className="text-om-muted" />} items={context.skills} note="invocation-based · plugin contributions excluded" group {...actions} />
+    <Capabilities sourceLabel={pathLabel} title="Subagents" icon={<CubeIcon className="text-om-muted" />} items={context.agents} note="local definitions · built-ins and plugin contributions excluded" {...actions} />
+    <Capabilities sourceLabel={pathLabel} title="MCP servers" icon={<ExternalLinkIcon className="text-om-muted" />} items={context.mcpServers} note="configured servers · plugin contributions excluded" {...actions} />
     <Capabilities sourceLabel={pathLabel} title="Command rule files" icon={<ShieldIcon className="text-om-muted" />} items={context.ruleFiles} note="source inspection; rules are not evaluated" {...actions} />
     <Panel icon={<StyleIcon className="text-om-muted" />} title="Settings" note="layers from lower to higher precedence">
       {context.settings.length === 0 ? <EmptyRow text="No config.toml files found." /> : context.settings.map(layer =>
-        <SourceRow key={layer.path} source={layer} {...actions} dim={!layer.active} title={`${layer.reason ?? "Active configuration layer"}\n${layer.path}`}>
+        <SourceRow key={layer.path} source={layer} {...actions} dim={!layer.active} title={`${layer.reason ? codexDiagnosticText(layer.reason) : "Active configuration layer"}\n${layer.path}`}>
           <span className="min-w-0 flex-1 truncate font-mono text-xs">{pathLabel(layer.path)}</span>
-          {!layer.active && <OffNote text="ignored" title={layer.reason} />}
+          {!layer.active && <OffNote text="ignored" title={layer.reason && codexDiagnosticText(layer.reason)} />}
         </SourceRow>)}
       <details className="border-om-border/60 border-t">
         <summary className="text-om-muted cursor-pointer px-3 py-2 text-[11px]">Merged settings · {context.effectiveSettings.length}</summary>
         <SettingRows items={context.effectiveSettings} {...actions} />
       </details>
     </Panel>
-    <Diagnostics diagnostics={context.diagnostics} />
+    <Diagnostics diagnostics={context.diagnostics.map(codexDiagnosticText)} />
     <details className="text-om-muted shrink-0 text-[11px]">
       <summary className="cursor-pointer">Inspection coverage</summary>
       <ul className="mt-2 list-disc space-y-1 pl-4">{context.limitations.map(note => <li key={note}>{note}</li>)}</ul>

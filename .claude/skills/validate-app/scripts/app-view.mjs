@@ -3,7 +3,7 @@
 // process makes (apps/desktop/src/main/index.ts, "context:resolve") and prints
 // it as compact JSON, file contents dropped.
 //
-// Usage: node app-view.mjs <folder> [target] [--dir] [--agent claude-code|antigravity] [--config-dir <dir>]
+// Usage: node app-view.mjs <folder> [target] [--dir] [--agent claude-code|antigravity|codex] [--config-dir <dir>]
 //   target defaults to <folder>; --dir resolves it as a directory.
 //   --agent selects which agent resolver to run (default: claude-code).
 //   --config-dir resolves the user layer from <dir> (CLAUDE_CONFIG_DIR or
@@ -34,19 +34,24 @@ const [folderArg, targetArg] = args.filter(
   (a, i) => !a.startsWith("--") && !["--config-dir", "--agent"].includes(args[i - 1]),
 );
 if (!folderArg) {
-  console.error("usage: node app-view.mjs <folder> [target] [--dir] [--agent claude-code|antigravity]");
+  console.error("usage: node app-view.mjs <folder> [target] [--dir] [--agent claude-code|antigravity|codex]");
   process.exit(1);
 }
 const folder = resolve(folderArg);
 const target = targetArg ? resolve(folder, targetArg) : folder;
 
-const ctx = await core.resolveContext(folder, target, {
-  agent,
+const ctx = await core.resolveAgentContext(agent, folder, target, {
   fs: core.createNodeFileSystem(),
   homeDir: homedir(),
-  ...(configDir ? { configDir } : {}),
+  ...(agent === "codex" ? { codexHome: configDir ?? process.env.CODEX_HOME } : { configDir }),
   targetKind: dir || !targetArg ? "directory" : "file",
 });
+
+if (agent === "codex") {
+  const { projectAppView } = await import("../agents/codex/projection.mjs");
+  console.log(JSON.stringify(projectAppView(ctx), null, 2));
+  process.exit(0);
+}
 
 const pick = (obj, keys) =>
   Object.fromEntries(keys.filter((k) => obj[k] !== undefined).map((k) => [k, obj[k]]));

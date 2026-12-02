@@ -74,8 +74,8 @@ export const AGENTS: Agent[] = [
     id: "codex",
     name: "Codex",
     supported: true,
-    colorClass: "text-om-teal",
-    dotClass: "bg-om-teal",
+    colorClass: "text-om-rose",
+    dotClass: "bg-om-rose",
     Logo: CodexLogo,
   },
   {
