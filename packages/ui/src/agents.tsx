@@ -89,8 +89,9 @@ export const AGENTS: Agent[] = [
   {
     id: "grok-build",
     name: "Grok Build",
-    supported: false,
+    supported: true,
     colorClass: "text-om-text",
+    dotClass: "bg-om-text",
     Logo: GrokLogo,
   },
 ];

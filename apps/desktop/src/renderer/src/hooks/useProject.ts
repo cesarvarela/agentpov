@@ -10,7 +10,7 @@ const AGENT_STORAGE_KEY = "agentpov:agent";
 function loadAgent(): AgentId {
   try {
     const raw = window.localStorage.getItem(AGENT_STORAGE_KEY);
-    if (raw === "claude-code" || raw === "codex" || raw === "antigravity") return raw;
+    if (raw === "claude-code" || raw === "codex" || raw === "antigravity" || raw === "grok-build") return raw;
   } catch {
     // ignore storage errors
   }

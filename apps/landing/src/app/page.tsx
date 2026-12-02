@@ -300,7 +300,7 @@ export default function Home() {
               Built for a multi-agent workflow
             </h2>
             <p className="text-muted-foreground mt-0.5 text-xs">
-              Inspect Claude Code and Codex configuration.
+              Inspect Claude Code, Codex, Antigravity and Grok Build configuration.
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 select-none">

@@ -310,7 +310,11 @@ export function FolderContextView({
         </div>
         <p className="text-om-muted text-xs">
           {isRoot
-            ? "What Claude Code sees before it touches any file here."
+            ? context?.agent === "grok-build"
+              ? "What Grok Build sees before it touches any file here."
+              : context?.agent === "antigravity"
+                ? "What Antigravity sees before it touches any file here."
+                : "What Claude Code sees before it touches any file here."
             : "Inherits the project root, plus what is listed first."}
         </p>
         {context ? <SessionSettingsRow context={context} {...rowProps} /> : null}

@@ -68,6 +68,9 @@ export function noInstructionsText(
   if (ctx?.agent === "antigravity") {
     return `No AGENTS.md or GEMINI.md applies to this ${target}.`;
   }
+  if (ctx?.agent === "grok-build") {
+    return `No AGENTS.md or project rule applies to this ${target}.`;
+  }
   const mode = ctx?.effective?.instructionFiles.value ?? DEFAULT_INSTRUCTION_FILES;
   const files =
     mode === "claude-md"
@@ -507,6 +510,16 @@ function isDefaultStyle(name: string): boolean {
 export function sessionSettings(ctx: ResolvedContext): SessionSetting[] {
   const effective = ctx.effective;
   if (!effective) return [];
+  if (ctx.agent === "grok-build") {
+    return [
+      {
+        id: "permissionMode",
+        label: "mode",
+        value: effective.permissionMode.value,
+        setting: effective.permissionMode,
+      },
+    ];
+  }
   const out: SessionSetting[] = [
     {
       id: "permissionMode",
@@ -747,7 +760,12 @@ export function explainLines(
   const overridden = firstOverridden(ctx);
   if (overridden) {
     const stronger = overridingDecisionFor(ctx.permissions, overridden);
-    const agentName = ctx.agent === "antigravity" ? "Antigravity" : "Claude Code";
+    const agentName =
+      ctx.agent === "antigravity"
+        ? "Antigravity"
+        : ctx.agent === "grok-build"
+          ? "Grok Build"
+          : "Claude Code";
     lines.push({
       tone: deny ? "muted" : "primary",
       text: `Why does ${overridden.rule} behave differently than ${layerLabel(

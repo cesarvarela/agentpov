@@ -16,11 +16,15 @@ export async function resolveAgentContext(
   if (agent === "antigravity") {
     return resolveContext(folder, target, { ...options, agent: "antigravity" });
   }
+  if (agent === "grok-build") {
+    return resolveContext(folder, target, { ...options, agent: "grok-build" });
+  }
   if (agent !== "claude-code") throw new Error(`Unsupported agent: ${String(agent)}`);
   return { ...await resolveContext(folder, target, options), agent: "claude-code" };
 }
 
 import { resolveAntigravityContext } from "./antigravity/index.js";
+import { resolveGrokContext } from "./grok/index.js";
 import { locateRepository, managedDirFor, type ResolveRun } from "./context.js";
 import { collectAgents, collectSkills } from "./discovery.js";
 import { collectEffective } from "./effective.js";
@@ -88,6 +92,9 @@ export async function resolveContext(
   const agent = options.agent ?? "claude-code";
   if (agent === "antigravity") {
     return resolveAntigravityContext(run, options.user);
+  }
+  if (agent === "grok-build") {
+    return resolveGrokContext(run);
   }
 
   const settings = await collectSettings(run);

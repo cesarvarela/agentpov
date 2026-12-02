@@ -34,8 +34,10 @@ state.
 
 ## Agents
 
-Each supported agent gets exactly one identity color. Claude Code is orange.
-A second agent adds one token; it must not reuse any semantic color above.
+Each supported agent gets exactly one identity color. Claude Code is orange,
+Antigravity is blue, and Codex uses teal. Grok Build uses the text color
+(`text`, `#e6e8ec`): its mark is monochrome, and the color budget is already
+spent, so it does not add a token.
 
 ## Tints
 

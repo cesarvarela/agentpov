@@ -330,9 +330,13 @@ function FileContextView({
                             : !mode || mode === "default"
                               ? "no rule matches · Antigravity will prompt"
                               : `no rule matches · left to ${mode} mode`
-                          : !mode || mode === "default"
-                            ? "no rule matches · Claude Code will prompt"
-                            : `no rule matches · left to ${mode} mode`
+                          : context.agent === "grok-build"
+                            ? !mode || mode === "default"
+                              ? "no CLI rule matches · Grok Build asks"
+                              : `no CLI rule matches · CLI approval mode is ${mode}`
+                            : !mode || mode === "default"
+                              ? "no rule matches · Claude Code will prompt"
+                              : `no rule matches · left to ${mode} mode`
                     }
                     active={activeSourceKey === key}
                     onOpen={

@@ -11,12 +11,14 @@ export const SUPPORTED_AGENT_IDS: readonly AgentId[] = [
   "claude-code",
   "codex",
   "antigravity",
+  "grok-build",
 ];
 
 const AGENT_HINT: Record<AgentId, string> = {
   "claude-code": "CLAUDE.md · .claude/",
   codex: "AGENTS.md · .codex/",
   antigravity: "GEMINI.md · .agents/",
+  "grok-build": "AGENTS.md · .cursor/",
 };
 
 function isSupportedAgentId(id: string): id is AgentId {

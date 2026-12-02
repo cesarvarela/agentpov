@@ -11,6 +11,10 @@ TOML settings and their sources, skills, MCP servers, hooks and custom agents.
 You can preview a profile, project trust or a different startup directory.
 The preview reads configuration from disk. [Codex coverage](packages/core/CODEX.md)
 
+Switch to Grok Build to inspect `AGENTS.md` and `.cursor/rules`, skills,
+subagents, hooks, MCP servers, local plugins, and the CLI's permission file.
+[Grok Build coverage](packages/core/GROK.md)
+
 Design mocks live in [`design/`](./design) (see `design/README.md`);
 `agentpov-mocks.html` is the full editable canvas bundle.
 
@@ -23,7 +27,7 @@ agentpov/
     landing/     @agentpov/landing  — Next.js App Router marketing site
   packages/
     ui/          @agentpov/ui       — shared shadcn components + design tokens
-    core/        @agentpov/core     — Claude Code and Codex configuration resolvers
+    core/        @agentpov/core     — Claude Code, Codex, Antigravity and Grok Build resolvers
   design/        static hi-fi mockups
 ```
 
