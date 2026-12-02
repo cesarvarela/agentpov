@@ -1,0 +1,41 @@
+{
+  "validatedVersion": "1.5.20",
+  "ignore": [
+    {
+      "category": "skills",
+      "side": "agent",
+      "names": [
+        "agy-customizations",
+        "antigravity-guide",
+        "automation",
+        "conversations",
+        "generative_ui",
+        "mcp-app-development",
+        "migrate-agent-settings",
+        "migrate-workflows",
+        "plugin",
+        "run-workflow",
+        "swarm_monitor",
+        "swarm_pane",
+        "ui-plugin-navigation"
+      ],
+      "reason": "Built-in Antigravity skills mounted internally by the runtime, not discovered from user/project files."
+    },
+    {
+      "category": "agents",
+      "side": "agent",
+      "names": [
+        "self",
+        "research",
+        "browser",
+        "image-generator"
+      ],
+      "reason": "Built-in Antigravity subagents always available in every session."
+    }
+  ],
+  "reminders": [
+    "agy plugin list --json only reports globally installed plugins; workspace plugins in .agents/plugins/ are checked directly against disk.",
+    "Antigravity rules with trigger: model_decision or trigger: manual load on demand, while always_on and standalone AGENTS.md/GEMINI.md load at start.",
+    "Antigravity never walks subfolders below the workspace root for rules or skills."
+  ]
+}

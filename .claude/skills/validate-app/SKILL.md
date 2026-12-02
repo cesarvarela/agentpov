@@ -1,7 +1,7 @@
 ---
 name: validate-app
 description: Check that what agentpov shows for a folder or file matches what a coding agent (Claude Code today) actually loads there, and flag anything wrong, missing, or new. Runs the app's resolver and a headless agent session side by side, diffs them, triages every difference against the real files and the docs, and sweeps the agent's changelog for config surfaces the app doesn't model yet. Use when asked to validate, verify, audit, or sanity-check the app's output, compare it with Claude Code or another agent, or find what the resolver gets wrong or is missing.
-argument-hint: "[--agent claude-code] [folder] [target-file-or-dir]"
+argument-hint: "[--agent claude-code|antigravity] [folder] [target-file-or-dir]"
 ---
 
 # Validate agentpov against the real agent

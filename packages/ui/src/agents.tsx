@@ -9,6 +9,15 @@ function ClaudeLogo(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Gemini / Antigravity 4-point spark mark. */
+function AntigravityLogo(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M12 1.5c.6 5.4 4.1 9.9 10.5 10.5-6.4.6-9.9 5.1-10.5 10.5-.6-5.4-4.1-9.9-10.5-10.5C7.9 11.4 11.4 6.9 12 1.5Z" />
+    </svg>
+  );
+}
+
 export interface Agent {
   id: string;
   name: string;
@@ -16,6 +25,8 @@ export interface Agent {
   supported: boolean;
   /** Text color class for the agent's identity (see design/PALETTE.md). */
   colorClass?: string;
+  /** Background dot class for the agent's identity in the file tree. */
+  dotClass?: string;
   Logo?: (props: SVGProps<SVGSVGElement>) => React.JSX.Element;
 }
 
@@ -26,7 +37,16 @@ export const AGENTS: Agent[] = [
     name: "Claude Code",
     supported: true,
     colorClass: "text-om-orange",
+    dotClass: "bg-om-orange",
     Logo: ClaudeLogo,
+  },
+  {
+    id: "antigravity",
+    name: "Antigravity",
+    supported: true,
+    colorClass: "text-om-blue",
+    dotClass: "bg-om-blue",
+    Logo: AntigravityLogo,
   },
   { id: "codex", name: "Codex", supported: false },
   { id: "cursor", name: "Cursor", supported: false },

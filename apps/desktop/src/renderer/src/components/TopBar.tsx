@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { AGENTS } from "@agentpov/ui";
 
+import type { AgentId } from "../../../shared/ipc";
 import type { RecentProject } from "../lib/recents";
 import {
   LogoIcon,
@@ -14,6 +15,8 @@ const NO_DRAG = { WebkitAppRegion: "no-drag" } as CSSProperties;
 
 interface TopBarProps {
   appName: string;
+  agent: AgentId;
+  onSelectAgent: (agent: AgentId) => void;
   folder: string | null;
   /** SSH host of the open folder, or null for a local one. */
   host: string | null;
@@ -33,6 +36,8 @@ interface TopBarProps {
 
 export function TopBar({
   appName,
+  agent: activeAgent,
+  onSelectAgent,
   folder,
   host,
   folderLabel,
@@ -64,23 +69,32 @@ export function TopBar({
         style={NO_DRAG}
       >
         {AGENTS.map((agent) => {
-          const active = agent.id === "claude-code" && Boolean(folder);
+          const active = agent.id === activeAgent && Boolean(folder);
+          const selected = agent.id === activeAgent;
           return (
             <button
               key={agent.id}
               type="button"
-              disabled={!active}
+              disabled={!agent.supported}
+              aria-pressed={selected}
+              onClick={
+                agent.supported
+                  ? () => onSelectAgent(agent.id as AgentId)
+                  : undefined
+              }
               title={
                 agent.supported
-                  ? undefined
+                  ? `Switch to ${agent.name}`
                   : `${agent.name} support is not built yet`
               }
               className={
                 active
-                  // Orange marks the agent whose context this is (Claude
-                  // Code); amber stays agentpov's own accent.
-                  ? "bg-om-raised text-om-orange flex h-6 items-center rounded-[4px] px-2.5 text-xs font-medium"
-                  : "text-om-muted flex h-6 cursor-default items-center rounded-[4px] px-2.5 text-xs opacity-70"
+                  ? `bg-om-raised ${agent.colorClass ?? "text-om-orange"} flex h-6 cursor-pointer items-center rounded-[4px] px-2.5 text-xs font-medium`
+                  : selected
+                    ? `bg-om-raised/60 ${agent.colorClass ?? "text-om-orange"} flex h-6 cursor-pointer items-center rounded-[4px] px-2.5 text-xs font-medium opacity-80`
+                    : agent.supported
+                      ? "text-om-muted hover:text-om-text flex h-6 cursor-pointer items-center rounded-[4px] px-2.5 text-xs transition-colors"
+                      : "text-om-muted flex h-6 cursor-default items-center rounded-[4px] px-2.5 text-xs opacity-50"
               }
             >
               <span>{agent.name}</span>

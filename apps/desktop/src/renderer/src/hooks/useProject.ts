@@ -1,9 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { FileNode, ResolvedContext, TargetKind } from "../../../shared/ipc";
+import type { AgentId, FileNode, ResolvedContext, TargetKind } from "../../../shared/ipc";
 import { errorMessage } from "../lib/errors";
 import { ancestorDirs } from "../lib/paths";
 import { loadRecents, rememberRecent, type RecentProject } from "../lib/recents";
+
+const AGENT_STORAGE_KEY = "agentpov:agent";
+
+function loadAgent(): AgentId {
+  try {
+    const raw = window.localStorage.getItem(AGENT_STORAGE_KEY);
+    if (raw === "claude-code" || raw === "antigravity") return raw;
+  } catch {
+    // ignore storage errors
+  }
+  return "claude-code";
+}
 
 export interface FileDetail {
   lines: number;
@@ -19,6 +31,9 @@ export interface SelectedTarget {
 }
 
 export interface Project {
+  /** Currently selected coding agent. */
+  agent: AgentId;
+  setAgent: (agent: AgentId) => void;
   folder: string | null;
   /** SSH host the folder lives on, or null for a local folder. */
   host: string | null;
@@ -50,6 +65,7 @@ export interface Project {
 export function useProject(): Project {
   const api = window.agentpov;
 
+  const [agent, setAgentState] = useState<AgentId>(loadAgent);
   const [folder, setFolder] = useState<string | null>(null);
   const [host, setHost] = useState<string | null>(null);
   const [homeDir, setHomeDir] = useState(api?.homeDir ?? "");
@@ -159,6 +175,15 @@ export function useProject(): Project {
     [folder],
   );
 
+  const setAgent = useCallback((next: AgentId) => {
+    setAgentState(next);
+    try {
+      window.localStorage.setItem(AGENT_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
   const toggleDir = useCallback((path: string) => {
     setExpanded((previous) => {
       const next = new Set(previous);
@@ -181,7 +206,7 @@ export function useProject(): Project {
     void (async () => {
       try {
         const [resolved, file] = await Promise.all([
-          api.resolveContext(folder, target.path, target.kind),
+          api.resolveContext(folder, target.path, target.kind, agent),
           target.kind === "file"
             ? api.readFile(target.path).catch(() => null)
             : null,
@@ -207,9 +232,11 @@ export function useProject(): Project {
         if (id === requestId.current) setLoading(false);
       }
     })();
-  }, [api, folder, target]);
+  }, [agent, api, folder, target]);
 
   return {
+    agent,
+    setAgent,
     folder,
     host,
     homeDir,

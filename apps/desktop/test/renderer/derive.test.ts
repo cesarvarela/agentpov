@@ -184,6 +184,7 @@ describe("plugins and session", () => {
       ],
     });
     expect(pluginContributions(ctx, "tools")).toEqual({
+      rules: 0,
       skills: 1,
       agents: 0,
       hooks: 1,
@@ -191,6 +192,41 @@ describe("plugins and session", () => {
       outputStyles: 0,
       workflows: 0,
     });
+  });
+
+  it("handles Antigravity verdicts, gemini-md instructions and empty copy", () => {
+    const agyCtx = context({
+      agent: "antigravity",
+      memory: [
+        memory("gemini-md", `${FOLDER}/GEMINI.md`),
+        memory("agents-md", `${FOLDER}/AGENTS.md`),
+      ],
+      permissions: [
+        rule("read_file(.env)", "deny", {
+          tool: "read_file",
+          specifier: ".env",
+          matchesFile: true,
+        }),
+        rule("write_file(.env)", "allow", {
+          tool: "write_file",
+          specifier: ".env",
+          matchesFile: true,
+          overridden: true,
+          overriddenBy: "user",
+        }),
+      ],
+    });
+    expect(instructionEntries(agyCtx)).toHaveLength(2);
+    expect(verdictFor(agyCtx, "read_file")).toBe("deny");
+    expect(verdictFor(agyCtx, "write_file")).toBe("deny");
+
+    // Workspace file with no matching rule defaults to allow in Antigravity.
+    const defaultAgy = context({ agent: "antigravity" });
+    expect(verdictFor(defaultAgy, "read_file")).toBe("allow");
+    expect(verdictFor(defaultAgy, "write_file")).toBe("allow");
+    expect(noInstructionsText(defaultAgy, "file")).toBe(
+      "No AGENTS.md or GEMINI.md applies to this file.",
+    );
   });
 
   it("lists the mode always and other switches only when not default", () => {

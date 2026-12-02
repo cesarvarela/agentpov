@@ -1052,7 +1052,9 @@ export function PluginRow({
       ? (plugin.marketplace ?? "marketplace")
       : plugin.origin === "skills-dir"
         ? "skills dir"
-        : "synced";
+        : plugin.origin === "directory"
+          ? "directory"
+          : "synced";
 
   return (
     <RowButton
@@ -1229,6 +1231,7 @@ export function InstructionFilesRow({
   activeSourceKey: string | null;
   onOpenSource: (target: SourceTarget) => void;
 }) {
+  if (context.agent === "antigravity") return null;
   const setting = context.effective?.instructionFiles;
   if (!setting || setting.value === DEFAULT_INSTRUCTION_FILES) return null;
   const target = settingSource(setting, "setting:instructionFiles");

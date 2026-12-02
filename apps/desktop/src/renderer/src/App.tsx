@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Allotment, LayoutPriority } from "allotment";
-import { Button } from "@agentpov/ui";
+import { AGENTS, Button } from "@agentpov/ui";
 
 import { ContextView } from "./components/ContextView";
 import { FileTree } from "./components/FileTree";
@@ -147,10 +147,15 @@ export default function App() {
     if (folder) setCollapsed(false);
   }, [folder, setCollapsed]);
 
+  const activeAgentMeta = AGENTS.find((entry) => entry.id === project.agent);
+  const agentDotClass = activeAgentMeta?.dotClass ?? "bg-om-orange";
+
   return (
     <div className="bg-background text-foreground flex h-full flex-col">
       <TopBar
         appName={appName}
+        agent={project.agent}
+        onSelectAgent={project.setAgent}
         folder={folder}
         host={project.host}
         folderLabel={folder ? compactPath(folder, homeDir) : ""}
@@ -187,6 +192,7 @@ export default function App() {
                   tree={project.tree}
                   selected={project.target?.path ?? null}
                   expanded={project.expanded}
+                  agentDotClass={agentDotClass}
                   onSelect={project.select}
                   onToggleDir={project.toggleDir}
                 />
@@ -263,8 +269,9 @@ export default function App() {
             <span className="text-om-amber">{appName}</span>
           </h1>
           <p className="text-muted-foreground max-w-md text-sm">
-            See which CLAUDE.md and AGENTS.md files, settings, permission rules,
-            hooks, plugins, skills, agents and MCP servers affect a file.
+            See which CLAUDE.md, GEMINI.md and AGENTS.md files, settings,
+            permission rules, hooks, plugins, skills, agents and MCP servers
+            affect a file.
           </p>
 
           <div className="flex items-center gap-2">

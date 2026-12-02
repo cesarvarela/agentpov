@@ -2,6 +2,7 @@ import { homedir } from "node:os";
 import { contextBridge, ipcRenderer } from "electron";
 
 import type {
+  AgentId,
   FileNode,
   ReadFileResult,
   RemoteInfo,
@@ -49,8 +50,9 @@ const api = {
     folder: string,
     target: string,
     targetKind: TargetKind,
+    agent?: AgentId,
   ): Promise<ResolvedContext> =>
-    ipcRenderer.invoke("context:resolve", folder, target, targetKind),
+    ipcRenderer.invoke("context:resolve", folder, target, targetKind, agent),
   /** File contents, capped at 200 KB. */
   readFile: (path: string): Promise<ReadFileResult> =>
     ipcRenderer.invoke("fs:readFile", path),

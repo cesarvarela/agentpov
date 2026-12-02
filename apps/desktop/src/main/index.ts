@@ -4,6 +4,7 @@ import { app, BrowserWindow, dialog, ipcMain, shell, webContents } from "electro
 import { resolveContext } from "@agentpov/core";
 
 import type {
+  AgentId,
   FileNode,
   ReadFileResult,
   RemoteInfo,
@@ -137,12 +138,17 @@ app.whenReady().then(() => {
       folder: string,
       target: string,
       targetKind: TargetKind = "file",
+      agent: AgentId = "claude-code",
     ): Promise<ResolvedContext> => {
       const backend = backendFor(event.sender.id);
       // CLAUDE_CONFIG_DIR moves ~/.claude. Only this machine's env is known;
       // an SSH host's would take a round trip, so remote uses the default.
-      const configDir = backend.host ? undefined : process.env["CLAUDE_CONFIG_DIR"];
+      const configDir =
+        agent === "claude-code" && !backend.host
+          ? process.env["CLAUDE_CONFIG_DIR"]
+          : undefined;
       return resolveContext(folder, target, {
+        agent,
         fs: backend.fs,
         homeDir: backend.homeDir,
         platform: backend.platform,

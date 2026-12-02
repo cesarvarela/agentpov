@@ -22,6 +22,7 @@ and are exposed to Tailwind as `om-*` (`text-om-teal`, `bg-om-amber-bg`, ...).
 | ------------------ | -------- | --------- | ------------------------------------------------------------- |
 | App accent         | `amber`  | `#e8b04c` | logo, app name, selected row, focus ring. Nothing else.        |
 | Agent identity     | `orange` | `#d97757` | Claude Code: active agent tab, instruction dots in the tree.   |
+| Agent identity     | `blue`   | `#60a5fa` | Antigravity: active agent tab, instruction dots in the tree.   |
 | Loaded always      | `teal`   | `#4fc7c0` | solid-disc loading glyph                                      |
 | Loaded lazily      | `violet` | `#a78bfa` | half-disc (on read) and dashed-ring (on demand) glyphs        |
 | Permission allow   | `allow`  | `#5fbf7a` | allow badges                                                  |

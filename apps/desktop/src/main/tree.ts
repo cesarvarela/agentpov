@@ -21,15 +21,23 @@ export function marksForName(name: string, kind: "file" | "dir"): FileMark[] {
   const marks: FileMark[] = [];
 
   if (kind === "dir") {
-    if (name === ".claude") marks.push("instructions");
+    if (name === ".claude" || name === ".agents" || name === ".agent") {
+      marks.push("instructions");
+    }
     return marks;
   }
 
-  if (name === "CLAUDE.md" || name === "CLAUDE.local.md" || name === "AGENTS.md") {
+  if (
+    name === "CLAUDE.md" ||
+    name === "CLAUDE.local.md" ||
+    name === "AGENTS.md" ||
+    name === "GEMINI.md" ||
+    name === "hooks.json"
+  ) {
     marks.push("instructions");
   } else if (name.startsWith("settings") && name.endsWith(".json")) {
     marks.push("instructions");
-  } else if (name === ".mcp.json") {
+  } else if (name === ".mcp.json" || name === "mcp_config.json") {
     marks.push("mcp");
   }
 

@@ -1,3 +1,6 @@
+/** Supported coding agents that `@agentpov/core` can resolve context for. */
+export type AgentId = "claude-code" | "antigravity";
+
 /**
  * Config layers, ordered from lowest to highest precedence.
  *
@@ -28,14 +31,16 @@ export interface ConfigSource {
 
 export type MemoryKind =
   | "claude-md"
+  /** A `GEMINI.md` instruction file (Antigravity / Gemini). */
+  | "gemini-md"
   /**
-   * An `AGENTS.md` / `.claude/AGENTS.md` read directly through the built-in
-   * `agents-md` plugin (Claude Code 2.1.277+), not through an `@import`.
+   * An `AGENTS.md` / `.claude/AGENTS.md` / `.agents/AGENTS.md` read directly,
+   * not through an `@import`.
    */
   | "agents-md"
   /** Text from the managed `claudeMd` setting; `path` is the settings file. */
   | "inline"
-  /** A `.claude/rules/*.md` file. */
+  /** A `.claude/rules/*.md` or `.agents/rules/*.md` file. */
   | "rule"
   | "import"
   | "memory-index"
@@ -84,6 +89,8 @@ export interface MemoryEntry extends ConfigSource {
    * always loads.
    */
   scopedToFile: boolean;
+  /** For a rule bundled in an enabled plugin: the plugin name. */
+  plugin?: string;
 }
 
 export type PermissionDecision = "allow" | "ask" | "deny";
@@ -299,10 +306,11 @@ export interface McpServerEntry extends ConfigSource {
 
 /**
  * Where a plugin was found. The id is `<name>@<origin>`, where origin is the
- * marketplace name for `marketplace` plugins and literally `skills-dir` or
- * `synced` for the other two.
+ * marketplace name for `marketplace` plugins, `directory` for local/workspace
+ * or global directory plugins (Antigravity), and `skills-dir` or `synced` for
+ * Claude Code's other origins.
  */
-export type PluginOrigin = "marketplace" | "skills-dir" | "synced";
+export type PluginOrigin = "marketplace" | "skills-dir" | "synced" | "directory";
 
 /** A plugin Claude Code knows about, enabled or not. */
 export interface PluginEntry extends ConfigSource {
@@ -453,6 +461,8 @@ export interface SettingsEntry extends ConfigSource {
 
 /** Everything that shapes how an agent sees one file or folder inside a project. */
 export interface ResolvedContext {
+  /** Which agent this context was resolved for. */
+  agent?: AgentId;
   /** Absolute path of the project folder the resolution ran against. */
   folder: string;
   /**
@@ -490,21 +500,28 @@ export interface FileSystemReader {
 
 export interface ResolveOptions {
   fs: FileSystemReader;
+  /** Which agent to resolve context for; defaults to `"claude-code"`. */
+  agent?: AgentId;
   /**
    * Whether the target is a file or a directory; defaults to `"file"`. The
    * caller decides — the resolver never stats the target itself.
    */
   targetKind?: TargetKind;
-  /** Absolute home directory, used for the user layer (`~/.claude`). */
+  /** Absolute home directory, used for the user layer (`~/.claude`, `~/.gemini`). */
   homeDir: string;
   /**
-   * Claude Code's user config directory when `CLAUDE_CONFIG_DIR` is set.
-   * Replaces `~/.claude`, and `.claude.json` moves inside it. Defaults to
-   * `<homeDir>/.claude`.
+   * User config directory override: `CLAUDE_CONFIG_DIR` for Claude Code
+   * (replaces `~/.claude`, moves `.claude.json` inside it); for Antigravity,
+   * replaces `~/.gemini/config` (and CLI settings under it).
    */
   configDir?: string;
   /** Absolute managed-settings path override; defaults per platform. */
   managedSettingsPath?: string;
   /** Platform, defaults to process.platform. */
   platform?: NodeJS.Platform;
+  /**
+   * OS username for `{user}` expansion in Antigravity's
+   * `.gemini/config.json` `personal_customization_dir`.
+   */
+  user?: string;
 }

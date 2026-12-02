@@ -3,10 +3,11 @@
 // process makes (apps/desktop/src/main/index.ts, "context:resolve") and prints
 // it as compact JSON, file contents dropped.
 //
-// Usage: node app-view.mjs <folder> [target] [--dir] [--config-dir <dir>]
+// Usage: node app-view.mjs <folder> [target] [--dir] [--agent claude-code|antigravity] [--config-dir <dir>]
 //   target defaults to <folder>; --dir resolves it as a directory.
-//   --config-dir resolves the user layer from <dir> (CLAUDE_CONFIG_DIR), to
-//   match an adapter run with the same flag.
+//   --agent selects which agent resolver to run (default: claude-code).
+//   --config-dir resolves the user layer from <dir> (CLAUDE_CONFIG_DIR or
+//   Antigravity global config dir), to match an adapter run with the same flag.
 
 import { homedir } from "node:os";
 import { dirname, resolve } from "node:path";
@@ -22,19 +23,25 @@ const core = await import(
 
 const args = process.argv.slice(2);
 const dir = args.includes("--dir");
-const configAt = args.indexOf("--config-dir");
-const configDir = configAt >= 0 ? resolve(args[configAt + 1]) : undefined;
+const option = (flag) => {
+  const at = args.indexOf(flag);
+  return at >= 0 ? args[at + 1] : undefined;
+};
+const agent = option("--agent") ?? "claude-code";
+const configArg = option("--config-dir");
+const configDir = configArg ? resolve(configArg) : undefined;
 const [folderArg, targetArg] = args.filter(
-  (a, i) => !a.startsWith("--") && args[i - 1] !== "--config-dir",
+  (a, i) => !a.startsWith("--") && !["--config-dir", "--agent"].includes(args[i - 1]),
 );
 if (!folderArg) {
-  console.error("usage: node app-view.mjs <folder> [target] [--dir]");
+  console.error("usage: node app-view.mjs <folder> [target] [--dir] [--agent claude-code|antigravity]");
   process.exit(1);
 }
 const folder = resolve(folderArg);
 const target = targetArg ? resolve(folder, targetArg) : folder;
 
 const ctx = await core.resolveContext(folder, target, {
+  agent,
   fs: core.createNodeFileSystem(),
   homeDir: homedir(),
   ...(configDir ? { configDir } : {}),

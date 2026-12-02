@@ -24,14 +24,15 @@
   --om-muted: #8b919c;
   /*
    * One meaning per colour: amber is the app's own accent (logo, name,
-   * selection, focus), orange is the Claude Code agent's identity, teal marks
-   * instructions that are always loaded, violet marks the lazy ones, and
-   * allow/deny are verdicts. "Ask" is deliberately colourless — it is the
-   * common default and uses muted text.
+   * selection, focus), orange is Claude Code's identity, blue is Antigravity's
+   * identity, teal marks instructions that are always loaded, violet marks the
+   * lazy ones, and allow/deny are verdicts. "Ask" is deliberately colourless —
+   * it is the common default and uses muted text.
    */
   --om-amber: #e8b04c;
   --om-teal: #4fc7c0;
   --om-orange: #d97757;
+  --om-blue: #60a5fa;
   --om-violet: #a78bfa;
   --om-allow: #5fbf7a;
   --om-deny: #e5645f;
@@ -46,6 +47,8 @@
   --om-teal-border: color-mix(in srgb, var(--om-teal) 30%, var(--om-bg));
   --om-orange-bg: color-mix(in srgb, var(--om-orange) 12%, var(--om-bg));
   --om-orange-border: color-mix(in srgb, var(--om-orange) 30%, var(--om-bg));
+  --om-blue-bg: color-mix(in srgb, var(--om-blue) 12%, var(--om-bg));
+  --om-blue-border: color-mix(in srgb, var(--om-blue) 30%, var(--om-bg));
   --om-violet-bg: color-mix(in srgb, var(--om-violet) 12%, var(--om-bg));
   --om-violet-border: color-mix(in srgb, var(--om-violet) 30%, var(--om-bg));
   --om-allow-bg: color-mix(in srgb, var(--om-allow) 12%, var(--om-bg));
@@ -166,6 +169,7 @@
   --color-om-amber: var(--om-amber);
   --color-om-teal: var(--om-teal);
   --color-om-orange: var(--om-orange);
+  --color-om-blue: var(--om-blue);
   --color-om-violet: var(--om-violet);
   --color-om-allow: var(--om-allow);
   --color-om-deny: var(--om-deny);
@@ -177,6 +181,8 @@
   --color-om-teal-border: var(--om-teal-border);
   --color-om-orange-bg: var(--om-orange-bg);
   --color-om-orange-border: var(--om-orange-border);
+  --color-om-blue-bg: var(--om-blue-bg);
+  --color-om-blue-border: var(--om-blue-border);
   --color-om-violet-bg: var(--om-violet-bg);
   --color-om-violet-border: var(--om-violet-border);
   --color-om-allow-bg: var(--om-allow-bg);

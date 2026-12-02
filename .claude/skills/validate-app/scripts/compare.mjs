@@ -149,7 +149,9 @@ if (view.extra?.instructionsLoaded?.length) {
 console.log("\n## Read permission on target");
 if (view.read == null) console.log(`skipped: no file target, or the ${agent} adapter can't report this`);
 else {
-  const denies = app.permissions.filter((r) => r.tool === "Read" && r.decision === "deny" && r.matchesFile && !r.overridden);
+  const denies = app.permissions.filter(
+    (r) => (r.tool === "Read" || r.tool === "read_file") && r.decision === "deny" && r.matchesFile && !r.overridden,
+  );
   console.log(`app: ${denies.length ? `denied by ${denies.map((r) => `${r.rule} (${r.layer})`).join(", ")}` : "no matching Read deny"}`);
   console.log(`${agent}: ${view.read}`);
 }

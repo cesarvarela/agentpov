@@ -25,6 +25,7 @@ export function instructionEntries(ctx: ResolvedContext): MemoryEntry[] {
   return ctx.memory.filter(
     (entry) =>
       entry.kind === "claude-md" ||
+      entry.kind === "gemini-md" ||
       entry.kind === "agents-md" ||
       entry.kind === "inline" ||
       entry.kind === "rule" ||
@@ -33,13 +34,14 @@ export function instructionEntries(ctx: ResolvedContext): MemoryEntry[] {
 }
 
 /**
- * Instruction files counted as files in panel notes: CLAUDE.md, AGENTS.md,
- * rules and the managed `claudeMd` text. Imports are counted inside the file
- * that pulls them in.
+ * Instruction files counted as files in panel notes: CLAUDE.md, GEMINI.md,
+ * AGENTS.md, rules and the managed `claudeMd` text. Imports are counted inside
+ * the file that pulls them in.
  */
 export function isInstructionFile(entry: MemoryEntry): boolean {
   return (
     entry.kind === "claude-md" ||
+    entry.kind === "gemini-md" ||
     entry.kind === "agents-md" ||
     entry.kind === "inline" ||
     entry.kind === "rule"
@@ -58,11 +60,14 @@ export const INSTRUCTION_FILES_LABEL: Record<InstructionFilesMode, string> = {
   "managed-only": "managed instructions only",
 };
 
-/** The empty-state line for the Instructions panel, worded for the mode. */
+/** The empty-state line for the Instructions panel, worded for the agent & mode. */
 export function noInstructionsText(
   ctx: ResolvedContext | null,
   target: "file" | "folder",
 ): string {
+  if (ctx?.agent === "antigravity") {
+    return `No AGENTS.md or GEMINI.md applies to this ${target}.`;
+  }
   const mode = ctx?.effective?.instructionFiles.value ?? DEFAULT_INSTRUCTION_FILES;
   const files =
     mode === "claude-md"
@@ -71,6 +76,13 @@ export function noInstructionsText(
         ? "managed instruction"
         : "CLAUDE.md or AGENTS.md";
   return `No ${files} applies to this ${target}.`;
+}
+
+/** File-level permission tools shown in the file view's Verdicts section. */
+export function verdictToolsFor(ctx: ResolvedContext): readonly string[] {
+  return ctx.agent === "antigravity"
+    ? (["read_file", "write_file"] as const)
+    : (["Edit", "Read", "Write"] as const);
 }
 
 /** Just the `.claude/rules` files, in precedence order. */
@@ -205,10 +217,10 @@ const DECISION_STRENGTH: PermissionDecision[] = ["deny", "ask", "allow"];
  */
 const BLOCKED_BY_READ_DENY = new Set(["Edit", "Write"]);
 
-/** A `Read(path)` deny that hits the target, so it blocks edits there too. */
+/** A `Read(path)` or `read_file(path)` deny that hits the target, so it blocks edits there too. */
 function isPathReadDeny(rule: PermissionRule): boolean {
   return (
-    rule.tool === "Read" &&
+    (rule.tool === "Read" || rule.tool === "read_file") &&
     rule.decision === "deny" &&
     rule.specifier !== undefined &&
     rule.matchesFile
@@ -218,15 +230,17 @@ function isPathReadDeny(rule: PermissionRule): boolean {
 /**
  * Do two rules compete for the selected target? Mirrors core's `competes`: the
  * same tool, and either both hit the target or the rule text is identical (for
- * tools whose specifier is not a path); across tools, a `Read(path)` deny that
- * hits the target competes with an Edit/Write rule that hits it too.
+ * tools whose specifier is not a path); across tools, a `Read(path)` /
+ * `read_file(path)` deny that hits the target competes with an Edit/Write/
+ * `write_file` rule that hits it too.
  */
 function competes(a: PermissionRule, b: PermissionRule): boolean {
   if (a.ignored || b.ignored) return false;
   if (a.tool !== b.tool) {
-    return (
-      isPathReadDeny(b) && BLOCKED_BY_READ_DENY.has(a.tool) && a.matchesFile
-    );
+    const blocksWrite =
+      (b.tool === "Read" && BLOCKED_BY_READ_DENY.has(a.tool)) ||
+      (b.tool === "read_file" && a.tool === "write_file");
+    return isPathReadDeny(b) && blocksWrite && a.matchesFile;
   }
   if (a.matchesFile && b.matchesFile) return true;
   return a.rule === b.rule && !a.carvedOutBy && !b.carvedOutBy;
@@ -275,11 +289,19 @@ export function isLiveRule(rule: PermissionRule): boolean {
 function decides(rule: PermissionRule, tool: string): boolean {
   if (rule.tool === tool) return true;
   if (tool === "Write" && rule.tool === "Edit") return true;
-  return BLOCKED_BY_READ_DENY.has(tool) && isPathReadDeny(rule);
+  // Antigravity: allowing write_file on a path implicitly grants read_file.
+  if (tool === "read_file" && rule.tool === "write_file" && rule.decision === "allow") {
+    return true;
+  }
+  // Antigravity: denying read_file on a path blocks write_file.
+  if (tool === "write_file" && rule.tool === "read_file" && isPathReadDeny(rule)) {
+    return true;
+  }
+  return BLOCKED_BY_READ_DENY.has(tool) && rule.tool === "Read" && isPathReadDeny(rule);
 }
 
 /**
- * Rules Claude Code evaluates for a `tool` call on the selected file: live
+ * Rules the agent evaluates for a `tool` call on the selected file: live
  * (not `ignored`), hitting the target, and relevant to the tool. Overridden
  * rules can stay in: the strongest decision wins either way.
  */
@@ -291,7 +313,9 @@ function liveRulesFor(ctx: ResolvedContext, tool: string): PermissionRule[] {
 
 /**
  * Deny beats ask beats allow — the order the merged rule set is evaluated in.
- * Nothing matching means the agent asks.
+ * Nothing matching means the agent's default applies: Claude Code asks, while
+ * Antigravity auto-allows file reads and writes inside the active workspace
+ * (except under `strict` toolPermission).
  */
 export function verdictFor(
   ctx: ResolvedContext,
@@ -300,6 +324,11 @@ export function verdictFor(
   const rules = liveRulesFor(ctx, tool);
   for (const decision of DECISION_STRENGTH) {
     if (rules.some((rule) => rule.decision === decision)) return decision;
+  }
+  if (ctx.agent === "antigravity" && (tool === "read_file" || tool === "write_file")) {
+    const mode = ctx.effective?.permissionMode.value;
+    if (mode === "strict") return "ask";
+    if (relativeTo(ctx.file, ctx.folder) !== null) return "allow";
   }
   return "ask";
 }
@@ -378,6 +407,7 @@ export function instructionLabel(
  * that name it in their `plugin` field.
  */
 export interface PluginContributions {
+  rules: number;
   skills: number;
   agents: number;
   hooks: number;
@@ -392,6 +422,7 @@ export function pluginContributions(
 ): PluginContributions {
   const mine = (entry: { plugin?: string }) => entry.plugin === plugin;
   return {
+    rules: ctx.memory.filter(mine).length,
     skills: ctx.skills.filter(mine).length,
     agents: ctx.agents.filter(mine).length,
     hooks: ctx.hooks.filter(mine).length,
@@ -404,6 +435,7 @@ export function pluginContributions(
 /** `2 skills · 1 subagent · 3 hooks`, or null when it brings nothing. */
 export function contributionSummary(c: PluginContributions): string | null {
   const parts = [
+    c.rules > 0 ? plural(c.rules, "rule") : null,
     c.skills > 0 ? plural(c.skills, "skill") : null,
     c.agents > 0 ? plural(c.agents, "subagent") : null,
     c.hooks > 0 ? plural(c.hooks, "hook") : null,
@@ -491,7 +523,10 @@ export function sessionSettings(ctx: ResolvedContext): SessionSetting[] {
       setting: effective.outputStyle,
     });
   }
-  if (effective.instructionFiles.value !== DEFAULT_INSTRUCTION_FILES) {
+  if (
+    ctx.agent !== "antigravity" &&
+    effective.instructionFiles.value !== DEFAULT_INSTRUCTION_FILES
+  ) {
     out.push({
       id: "instructionFiles",
       label: "instructions",
@@ -596,7 +631,9 @@ export function effectiveItems(
   const projectInstructions = instructions.filter(
     (entry) =>
       (entry.layer === "project" || entry.layer === "local") &&
-      (entry.kind === "claude-md" || entry.kind === "agents-md"),
+      (entry.kind === "claude-md" ||
+        entry.kind === "gemini-md" ||
+        entry.kind === "agents-md"),
   );
   const imports = instructions.filter((entry) => entry.kind === "import");
   if (projectInstructions.length > 0) {
@@ -710,11 +747,12 @@ export function explainLines(
   const overridden = firstOverridden(ctx);
   if (overridden) {
     const stronger = overridingDecisionFor(ctx.permissions, overridden);
+    const agentName = ctx.agent === "antigravity" ? "Antigravity" : "Claude Code";
     lines.push({
       tone: deny ? "muted" : "primary",
       text: `Why does ${overridden.rule} behave differently than ${layerLabel(
         overridden.layer,
-      )} settings say? → Claude Code merges every layer into one rule set and reads it deny → ask → allow, so the ${
+      )} settings say? → ${agentName} merges every layer into one rule set and reads it deny → ask → allow, so the ${
         stronger ?? "stronger"
       } in ${
         overridden.overriddenBy

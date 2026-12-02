@@ -21,6 +21,7 @@ interface RowProps {
   /** Absolute path of the selected row, file or folder. */
   selected: string | null;
   expanded: Set<string>;
+  agentDotClass: string;
   onSelect: (path: string, kind: TargetKind) => void;
   onToggleDir: (path: string) => void;
 }
@@ -50,6 +51,7 @@ function Row({
   depth,
   selected,
   expanded,
+  agentDotClass,
   onSelect,
   onToggleDir,
 }: RowProps) {
@@ -127,7 +129,7 @@ function Row({
           {isDenied ? (
             <Badge variant="deny">deny</Badge>
           ) : null}
-          {hasInstructions ? <Dot className="bg-om-orange" /> : null}
+          {hasInstructions ? <Dot className={agentDotClass} /> : null}
           {hasMcp ? <Dot className="bg-om-muted" /> : null}
           {isDir && !isOpen && childCount > 0 ? (
             <span className="text-om-muted text-[11px]">{childCount}</span>
@@ -143,6 +145,7 @@ function Row({
               depth={depth + 1}
               selected={selected}
               expanded={expanded}
+              agentDotClass={agentDotClass}
               onSelect={onSelect}
               onToggleDir={onToggleDir}
             />
@@ -158,6 +161,8 @@ interface FileTreeProps {
   /** Absolute path of the selected row, file or folder. */
   selected: string | null;
   expanded: Set<string>;
+  /** Background dot color class for the active agent's instruction indicator. */
+  agentDotClass?: string;
   onSelect: (path: string, kind: TargetKind) => void;
   onToggleDir: (path: string) => void;
 }
@@ -167,6 +172,7 @@ export function FileTree({
   tree,
   selected,
   expanded,
+  agentDotClass = "bg-om-orange",
   onSelect,
   onToggleDir,
 }: FileTreeProps) {
@@ -199,6 +205,7 @@ export function FileTree({
                 depth={0}
                 selected={selected}
                 expanded={expanded}
+                agentDotClass={agentDotClass}
                 onSelect={onSelect}
                 onToggleDir={onToggleDir}
               />
@@ -208,7 +215,7 @@ export function FileTree({
 
       <div className="border-om-border flex shrink-0 flex-col gap-1.5 border-t px-3 py-2">
         <div className="flex items-center gap-1.5">
-          <Dot className="bg-om-orange" />
+          <Dot className={agentDotClass} />
           <span className="text-om-muted text-[11px]">
             carries instructions or rules
           </span>

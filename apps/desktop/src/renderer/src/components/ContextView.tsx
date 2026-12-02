@@ -16,6 +16,7 @@ import {
   overridingDecisionFor,
   plural,
   verdictFor,
+  verdictToolsFor,
   winningRuleFor,
 } from "../lib/derive";
 import { basename, dirname, displayPath, languageOf, relativeTo, rowPath } from "../lib/paths";
@@ -133,7 +134,7 @@ function FileContextView({
   const memory = context ? memoryEntries(context) : [];
   const hooks = context ? editHooks(context) : [];
   const verdicts = context
-    ? (["Edit", "Read", "Write"] as const).map((tool) => {
+    ? verdictToolsFor(context).map((tool) => {
         const rule = winningRuleFor(context, tool);
         return {
           tool,
@@ -323,9 +324,15 @@ function FileContextView({
                             folder,
                             homeDir,
                           )}`
-                        : !mode || mode === "default"
-                          ? "no rule matches · Claude Code will prompt"
-                          : `no rule matches · left to ${mode} mode`
+                        : context.agent === "antigravity"
+                          ? verdict.decision === "allow"
+                            ? "inside workspace · Antigravity allows by default"
+                            : !mode || mode === "default"
+                              ? "no rule matches · Antigravity will prompt"
+                              : `no rule matches · left to ${mode} mode`
+                          : !mode || mode === "default"
+                            ? "no rule matches · Claude Code will prompt"
+                            : `no rule matches · left to ${mode} mode`
                     }
                     active={activeSourceKey === key}
                     onOpen={

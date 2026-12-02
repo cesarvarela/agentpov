@@ -1,6 +1,7 @@
 export * from "./types.js";
 export { createNodeFileSystem } from "./node-fs.js";
 
+import { resolveAntigravityContext } from "./antigravity/index.js";
 import { locateRepository, managedDirFor, type ResolveRun } from "./context.js";
 import { collectAgents, collectSkills } from "./discovery.js";
 import { collectEffective } from "./effective.js";
@@ -65,6 +66,11 @@ export async function resolveContext(
     diagnostics: [],
   };
 
+  const agent = options.agent ?? "claude-code";
+  if (agent === "antigravity") {
+    return resolveAntigravityContext(run, options.user);
+  }
+
   const settings = await collectSettings(run);
   const effective = collectEffective(settings);
   const plugins = await collectPlugins(run, settings);
@@ -79,6 +85,7 @@ export async function resolveContext(
   const sandbox = collectSandbox(run, settings, permissions);
 
   return {
+    agent: "claude-code",
     folder: absoluteFolder,
     file: absoluteTarget,
     targetKind,

@@ -29,9 +29,12 @@ export function viewerKindFor(path: string): ViewerKind {
   if (name.endsWith(".md") || name.endsWith(".markdown")) return "markdown";
   if (SETTINGS_NAMES.has(name)) return "settings";
   if (name.endsWith(".json") && parent === "managed-settings.d") return "settings";
-  if (name === "hooks.json" && parent === "hooks") return "settings";
-  // `~/.claude.json` declares MCP servers too, at the root and per project.
-  if (name === ".mcp.json" || name === ".claude.json") return "mcp";
+  if (name === "hooks.json") return "settings";
+  // `~/.claude.json` declares MCP servers too, at the root and per project;
+  // Antigravity uses `mcp_config.json`.
+  if (name === ".mcp.json" || name === ".claude.json" || name === "mcp_config.json") {
+    return "mcp";
+  }
   if (name.endsWith(".json")) return "json";
   return "text";
 }

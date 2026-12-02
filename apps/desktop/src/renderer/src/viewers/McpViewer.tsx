@@ -28,10 +28,12 @@ import type { ViewerProps } from "./types";
 const SERVER_FIELDS = new Set([
   "type",
   "url",
+  "serverUrl",
   "command",
   "args",
   "env",
   "headers",
+  "disabled",
 ]);
 
 /** A scope label longer than this is worse than no label at all in ~380px. */
@@ -53,14 +55,16 @@ interface Server {
 function transportOf(config: Record<string, unknown>): string | null {
   const type = config["type"];
   if (type === "http" || type === "sse" || type === "stdio") return type;
-  if (typeof config["url"] === "string") return "http";
+  if (typeof config["url"] === "string" || typeof config["serverUrl"] === "string") {
+    return "http";
+  }
   if (typeof config["command"] === "string") return "stdio";
   return null;
 }
 
 /** The command line or the endpoint — whichever this server is reached by. */
 function targetOf(config: Record<string, unknown>): string | null {
-  const url = config["url"];
+  const url = config["serverUrl"] ?? config["url"];
   if (typeof url === "string") return url;
   const command = config["command"];
   if (typeof command !== "string") return null;

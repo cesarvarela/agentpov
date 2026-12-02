@@ -108,6 +108,53 @@ interface HookEvent {
   malformed?: true;
 }
 
+const AGY_HOOK_EVENTS = new Set([
+  "SessionStart",
+  "PreToolUse",
+  "PostToolUse",
+  "PreInvocation",
+  "PostInvocation",
+  "Stop",
+]);
+
+/**
+ * Reads Antigravity's top-level named-group `hooks.json` shape:
+ * `{ [groupName]: { enabled?, PreToolUse?: [...], Stop?: [{ command }] } }`.
+ */
+function readAgyNamedHooks(
+  root: Record<string, unknown>,
+): { events: HookEvent[]; groupKeys: Set<string> } {
+  const out: HookEvent[] = [];
+  const groupKeys = new Set<string>();
+  for (const [groupName, rawGroup] of Object.entries(root)) {
+    if (!isRecord(rawGroup)) continue;
+    let found = false;
+    for (const [event, rawItems] of Object.entries(rawGroup)) {
+      if (!AGY_HOOK_EVENTS.has(event) || !Array.isArray(rawItems)) continue;
+      const groups: HookGroup[] = [];
+      for (const item of rawItems) {
+        if (!isRecord(item)) continue;
+        if (Array.isArray(item["hooks"])) {
+          const entries = item["hooks"].filter(isRecord);
+          const matcher = item["matcher"];
+          groups.push(
+            typeof matcher === "string" ? { matcher, entries } : { entries },
+          );
+        } else if (typeof item["command"] === "string") {
+          groups.push({ entries: [item] });
+        }
+      }
+      if (groups.length > 0) {
+        found = true;
+        const suffix = rawGroup["enabled"] === false ? " (disabled)" : "";
+        out.push({ event: `${event} · ${groupName}${suffix}`, groups });
+      }
+    }
+    if (found) groupKeys.add(groupName);
+  }
+  return { events: out, groupKeys };
+}
+
 /**
  * `hooks` as events in file order, each with its matcher groups. Nothing
  * shaped unexpectedly is guessed at — it is flagged instead, so a malformed
@@ -200,7 +247,12 @@ export function SettingsViewer({
     };
   };
 
-  const events = readHooks(root["hooks"]);
+  const claudeEvents = readHooks(root["hooks"]);
+  const agyParsed =
+    claudeEvents.length === 0
+      ? readAgyNamedHooks(root)
+      : { events: [], groupKeys: new Set<string>() };
+  const events = claudeEvents.length > 0 ? claudeEvents : agyParsed.events;
 
   const permissions = isRecord(root["permissions"]) ? root["permissions"] : {};
   const ruleLists = DECISIONS.map((decision) => ({
@@ -283,7 +335,8 @@ export function SettingsViewer({
   }
   const rest = Object.fromEntries(
     Object.entries(root).filter(
-      ([key]) => !HANDLED.has(key) || unusable.has(key),
+      ([key]) =>
+        (!HANDLED.has(key) && !agyParsed.groupKeys.has(key)) || unusable.has(key),
     ),
   );
 
