@@ -1,5 +1,5 @@
 /** Supported coding agents that `@agentpov/core` can resolve context for. */
-export type AgentId = "claude-code" | "antigravity";
+export type AgentId = "claude-code" | "codex" | "antigravity";
 
 /**
  * Config layers, ordered from lowest to highest precedence.
@@ -461,8 +461,8 @@ export interface SettingsEntry extends ConfigSource {
 
 /** Everything that shapes how an agent sees one file or folder inside a project. */
 export interface ResolvedContext {
-  /** Which agent this context was resolved for. */
-  agent?: AgentId;
+  /** Which agent this context was resolved for (absent in older saved Claude Code contexts). */
+  agent?: "claude-code" | "antigravity";
   /** Absolute path of the project folder the resolution ran against. */
   folder: string;
   /**
@@ -501,7 +501,7 @@ export interface FileSystemReader {
 export interface ResolveOptions {
   fs: FileSystemReader;
   /** Which agent to resolve context for; defaults to `"claude-code"`. */
-  agent?: AgentId;
+  agent?: "claude-code" | "antigravity";
   /**
    * Whether the target is a file or a directory; defaults to `"file"`. The
    * caller decides — the resolver never stats the target itself.

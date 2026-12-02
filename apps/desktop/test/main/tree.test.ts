@@ -18,14 +18,17 @@ const file = (path: string) => ({ path, isDirectory: false });
 const dir = (path: string) => ({ path, isDirectory: true });
 
 describe("marksForName", () => {
-  it("marks instruction files, settings and .claude/.agents folders", () => {
+  it("marks instruction files, settings and .claude/.codex/.agents folders", () => {
     expect(marksForName("CLAUDE.md", "file")).toEqual(["instructions"]);
     expect(marksForName("CLAUDE.local.md", "file")).toEqual(["instructions"]);
     expect(marksForName("AGENTS.md", "file")).toEqual(["instructions"]);
+    expect(marksForName("AGENTS.override.md", "file")).toEqual(["instructions"]);
     expect(marksForName("GEMINI.md", "file")).toEqual(["instructions"]);
     expect(marksForName("hooks.json", "file")).toEqual(["instructions"]);
+    expect(marksForName("config.toml", "file")).toEqual(["instructions"]);
     expect(marksForName("settings.local.json", "file")).toEqual(["instructions"]);
     expect(marksForName(".claude", "dir")).toEqual(["instructions"]);
+    expect(marksForName(".codex", "dir")).toEqual(["instructions"]);
     expect(marksForName(".agents", "dir")).toEqual(["instructions"]);
     expect(marksForName(".agent", "dir")).toEqual(["instructions"]);
     expect(marksForName(".mcp.json", "file")).toEqual(["mcp"]);

@@ -7,7 +7,7 @@ const supported = AGENTS.filter((agent) => agent.supported);
 const ROTATE_MS = 2500;
 
 /**
- * "Works with <agent>" badge. Static while one agent is supported; cycles
+ * "Works with <agent>" pill badge. Static while one agent is supported; cycles
  * through them once there are more, unless the viewer prefers reduced motion.
  */
 export function WorksWith() {
@@ -27,15 +27,20 @@ export function WorksWith() {
   const Logo = agent.Logo;
 
   return (
-    <span className="border-border bg-card text-muted-foreground inline-flex items-center gap-2 rounded-md border px-2.5 py-1 font-mono text-xs">
-      Works with
+    <span className="border-om-border bg-om-panel/90 text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3.5 py-1 font-mono text-xs shadow-sm backdrop-blur-sm">
+      <span className="bg-om-allow size-1.5 rounded-full" aria-hidden="true" />
+      <span>Works with</span>
       <span className="sr-only">
         {supported.map((item) => item.name).join(", ")}
       </span>
       <span
         key={agent.id}
         aria-hidden="true"
-        className="animate-in fade-in slide-in-from-bottom-1 text-foreground inline-flex items-center gap-1.5 duration-300 motion-reduce:animate-none"
+        className={`text-foreground inline-flex items-center gap-1.5 font-medium ${
+          supported.length > 1
+            ? "animate-in fade-in slide-in-from-bottom-1 duration-300 motion-reduce:animate-none"
+            : ""
+        }`}
       >
         {Logo ? <Logo className={`size-3.5 ${agent.colorClass ?? ""}`} /> : null}
         {agent.name}

@@ -4,9 +4,13 @@
  * Keep this file dependency-free apart from type-only imports: it is pulled
  * into both the node and the web tsconfig.
  */
-import type { AgentId, ResolvedContext, TargetKind } from "@agentpov/core";
-
-export type { AgentId, ResolvedContext, TargetKind };
+export type {
+  AgentContext,
+  AgentId,
+  CodexSessionOptions,
+  ResolvedContext,
+  TargetKind,
+} from "@agentpov/core";
 
 /** Why a node in the tree is interesting to an agent. */
 export type FileMark = "instructions" | "mcp" | "deny";

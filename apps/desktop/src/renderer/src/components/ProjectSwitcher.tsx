@@ -127,22 +127,22 @@ export function ProjectSwitcher({
         aria-haspopup="menu"
         aria-expanded={open}
         title={folder ? `${folder}\nSwitch project` : "Open a project"}
-        className={`text-om-muted hover:text-om-text hover:bg-om-raised flex h-7 min-w-0 max-w-full cursor-pointer lg:max-w-[36rem] items-center gap-2 rounded-md px-2 font-mono text-xs transition-colors ${
-          open ? "bg-om-raised text-om-text" : ""
+        className={`border-om-border/80 bg-om-bg/60 text-om-muted hover:text-om-text hover:bg-om-raised hover:border-om-border flex h-7 min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-md border px-2.5 font-mono text-xs transition-colors lg:max-w-[24rem] ${
+          open ? "bg-om-raised border-om-border text-om-text" : ""
         }`}
       >
         {host ? <HostBadge host={host} /> : <FolderIcon className="shrink-0" />}
         <span className="truncate">
           {opening ? "Opening…" : folder ? folderLabel : "Open a project…"}
         </span>
-        <ChevronDownIcon className="size-3.5 shrink-0" />
+        <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
       </button>
 
       {open ? (
         <div
           ref={menuRef}
           role="menu"
-          className="border-om-border bg-om-panel absolute left-0 top-[calc(100%+4px)] z-40 flex w-[360px] flex-col rounded-lg border p-1 shadow-2xl"
+          className="border-om-border bg-om-panel absolute right-0 top-[calc(100%+6px)] z-40 flex w-[360px] flex-col rounded-lg border p-1 shadow-2xl"
         >
           <button type="button" role="menuitem" data-item className={ITEM} onClick={pick(onOpenFolder)}>
             <FolderIcon className="text-om-muted size-3.5 shrink-0" />

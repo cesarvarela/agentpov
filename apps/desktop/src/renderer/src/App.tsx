@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Allotment, LayoutPriority } from "allotment";
-import { AGENTS, Button } from "@agentpov/ui";
+import { AGENTS } from "@agentpov/ui";
 
+import { CodexContextView } from "./components/CodexContextView";
 import { ContextView } from "./components/ContextView";
 import { FileTree } from "./components/FileTree";
-import { RecentRow } from "./components/ProjectSwitcher";
 import { RemoteDialog } from "./components/RemoteDialog";
 import { SourcePane, SourcePaneEmpty } from "./components/SourcePane";
 import { SshPromptDialog } from "./components/SshPromptDialog";
 import { TopBar } from "./components/TopBar";
+import { WelcomeScreen } from "./components/WelcomeScreen";
 import { useProject } from "./hooks/useProject";
 import { usePanePersistence } from "./hooks/usePanePersistence";
 import {
@@ -140,7 +141,7 @@ export default function App() {
    */
   useEffect(() => {
     resetSource();
-  }, [folder, project.host, resetSource]);
+  }, [folder, project.host, project.agent, resetSource]);
 
   /** Opening a folder always reveals the tree, even if it was collapsed before. */
   useEffect(() => {
@@ -153,9 +154,9 @@ export default function App() {
   return (
     <div className="bg-background text-foreground flex h-full flex-col">
       <TopBar
-        appName={appName}
         agent={project.agent}
         onSelectAgent={project.setAgent}
+        appName={appName}
         folder={folder}
         host={project.host}
         folderLabel={folder ? compactPath(folder, homeDir) : ""}
@@ -216,6 +217,18 @@ export default function App() {
                         Instructions, memory, settings, hooks, skills and MCP servers.
                       </p>
                     </div>
+                  ) : project.context?.agent === "codex" ? (
+                    <CodexContextView
+                      context={project.context}
+                      detail={project.detail}
+                      homeDir={homeDir}
+                      loading={project.loading}
+                      session={project.codexSession}
+                      onSessionChange={project.setCodexSession}
+                      onRefresh={project.refresh}
+                      activeSourceKey={source?.key ?? null}
+                      onOpenSource={openSource}
+                    />
                   ) : (
                     <ContextView
                       context={project.context}
@@ -264,54 +277,16 @@ export default function App() {
           </div>
         </div>
       ) : (
-        <main className="flex flex-1 flex-col items-center justify-center gap-5 px-8 text-center">
-          <h1 className="text-3xl font-semibold tracking-tight">
-            <span className="text-om-amber">{appName}</span>
-          </h1>
-          <p className="text-muted-foreground max-w-md text-sm">
-            See which CLAUDE.md, GEMINI.md and AGENTS.md files, settings,
-            permission rules, hooks, plugins, skills, agents and MCP servers
-            affect a file.
-          </p>
-
-          <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={() => void project.openFolder()}>
-              Open folder…
-            </Button>
-            <Button variant="outline" onClick={() => setRemoteOpen(true)}>
-              Open over SSH…
-            </Button>
-          </div>
-
-          {project.opening ? (
-            <p className="text-om-muted animate-pulse text-xs">Opening…</p>
-          ) : project.error ? (
-            <p className="text-om-deny max-w-md font-mono text-[11px]">{project.error}</p>
-          ) : null}
-
-          {project.recents.length > 0 ? (
-            <div className="flex w-[360px] max-w-full flex-col text-left">
-              <div className="text-om-muted px-2 pb-1 text-[11px]">Recent</div>
-              {project.recents.slice(0, 6).map((entry) => (
-                <button
-                  key={`${entry.host ?? ""}\t${entry.path}`}
-                  type="button"
-                  disabled={project.opening}
-                  onClick={() => void project.openRecent(entry)}
-                  className="hover:bg-om-raised flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 transition-colors disabled:cursor-default disabled:opacity-60"
-                >
-                  <RecentRow entry={entry} />
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          <p className="text-muted-foreground font-mono text-[11px]">
-            electron {window.agentpov?.versions.electron ?? "—"} · chrome{" "}
-            {window.agentpov?.versions.chrome ?? "—"} · node{" "}
-            {window.agentpov?.versions.node ?? "—"}
-          </p>
-        </main>
+        <WelcomeScreen
+          appName={appName}
+          isMac={isMac}
+          recents={project.recents}
+          opening={project.opening}
+          error={project.error}
+          onOpenFolder={() => void project.openFolder()}
+          onOpenRemote={() => setRemoteOpen(true)}
+          onOpenRecent={(entry) => void project.openRecent(entry)}
+        />
       )}
 
       {remoteOpen ? (

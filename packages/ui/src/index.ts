@@ -13,3 +13,4 @@ export {
   CardTitle,
 } from "./components/ui/card";
 export { AGENTS, type Agent } from "./agents";
+export { LogoIcon } from "./logo";

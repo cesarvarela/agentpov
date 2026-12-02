@@ -56,6 +56,22 @@
   --om-deny-bg: color-mix(in srgb, var(--om-deny) 12%, var(--om-bg));
   --om-deny-border: color-mix(in srgb, var(--om-deny) 30%, var(--om-bg));
 
+  /* Multi-agent iridescent prism derived from existing om-* hues. */
+  --om-prism: linear-gradient(
+    115deg,
+    var(--om-orange) 0%,
+    var(--om-amber) 35%,
+    var(--om-teal) 70%,
+    var(--om-violet) 100%
+  );
+  --om-prism-vertical: linear-gradient(
+    180deg,
+    var(--om-orange) 0%,
+    var(--om-amber) 35%,
+    var(--om-teal) 70%,
+    var(--om-violet) 100%
+  );
+
   --om-font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", sans-serif;
   --om-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
@@ -218,4 +234,86 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+}
+
+.om-prism-text {
+  background-image: var(--om-prism);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.om-prism-border {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--om-orange) 42%, var(--om-border)),
+    color-mix(in srgb, var(--om-amber) 34%, var(--om-border)),
+    color-mix(in srgb, var(--om-teal) 34%, var(--om-border)),
+    color-mix(in srgb, var(--om-violet) 42%, var(--om-border))
+  );
+}
+
+.om-prism-hairline {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--om-orange) 55%, transparent) 18%,
+    color-mix(in srgb, var(--om-amber) 55%, transparent) 40%,
+    color-mix(in srgb, var(--om-teal) 55%, transparent) 64%,
+    color-mix(in srgb, var(--om-violet) 55%, transparent) 84%,
+    transparent 100%
+  );
+}
+
+.om-prism-aurora {
+  background:
+    radial-gradient(
+      circle at 26% 42%,
+      color-mix(in srgb, var(--om-orange) 15%, transparent),
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 48% 36%,
+      color-mix(in srgb, var(--om-amber) 15%, transparent),
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 72% 52%,
+      color-mix(in srgb, var(--om-teal) 15%, transparent),
+      transparent 54%
+    ),
+    radial-gradient(
+      circle at 60% 34%,
+      color-mix(in srgb, var(--om-violet) 14%, transparent),
+      transparent 54%
+    );
+}
+
+.om-dot-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--om-muted) 24%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+}
+
+.om-prism-row-active {
+  position: relative;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--om-orange) 11%, var(--om-panel)) 0%,
+    color-mix(in srgb, var(--om-amber) 10%, var(--om-panel)) 35%,
+    color-mix(in srgb, var(--om-teal) 9%, var(--om-panel)) 72%,
+    color-mix(in srgb, var(--om-violet) 10%, var(--om-panel)) 100%
+  );
+}
+
+.om-prism-row-active::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 2px;
+  background: var(--om-prism-vertical);
+  pointer-events: none;
 }

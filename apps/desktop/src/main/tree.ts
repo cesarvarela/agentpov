@@ -6,6 +6,7 @@ import type { FileMark, FileNode } from "../shared/ipc";
 /** Directories that never carry agent context and only add noise. */
 export const SKIP_DIRS = new Set([
   "node_modules",
+  ".pnpm-store",
   ".git",
   "dist",
   "out",
@@ -21,18 +22,25 @@ export function marksForName(name: string, kind: "file" | "dir"): FileMark[] {
   const marks: FileMark[] = [];
 
   if (kind === "dir") {
-    if (name === ".claude" || name === ".agents" || name === ".agent") {
+    if ([".claude", ".codex", ".agents", ".agent"].includes(name)) {
       marks.push("instructions");
     }
     return marks;
   }
 
   if (
-    name === "CLAUDE.md" ||
-    name === "CLAUDE.local.md" ||
-    name === "AGENTS.md" ||
-    name === "GEMINI.md" ||
-    name === "hooks.json"
+    [
+      "CLAUDE.md",
+      "CLAUDE.local.md",
+      "AGENTS.md",
+      "AGENTS.override.md",
+      "GEMINI.md",
+      "hooks.json",
+      "config.toml",
+      "requirements.toml",
+    ].includes(name) ||
+    name.endsWith(".config.toml") ||
+    name.endsWith(".rules")
   ) {
     marks.push("instructions");
   } else if (name.startsWith("settings") && name.endsWith(".json")) {

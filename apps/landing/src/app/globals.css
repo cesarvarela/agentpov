@@ -11,4 +11,62 @@
     sans-serif;
   --om-font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular,
     Menlo, monospace;
+
+  /* Multi-agent iridescent spectrum built strictly from om-* palette tokens. */
+  --om-prism: linear-gradient(
+    115deg,
+    var(--om-orange) 0%,
+    var(--om-amber) 35%,
+    var(--om-teal) 70%,
+    var(--om-violet) 100%
+  );
+}
+
+.prism-text {
+  background-image: var(--om-prism);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.prism-border {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--om-orange) 42%, var(--om-border)),
+    color-mix(in srgb, var(--om-amber) 34%, var(--om-border)),
+    color-mix(in srgb, var(--om-teal) 34%, var(--om-border)),
+    color-mix(in srgb, var(--om-violet) 42%, var(--om-border))
+  );
+}
+
+.prism-aurora {
+  background:
+    radial-gradient(
+      circle at 24% 40%,
+      color-mix(in srgb, var(--om-orange) 18%, transparent),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 46% 32%,
+      color-mix(in srgb, var(--om-amber) 17%, transparent),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 72% 44%,
+      color-mix(in srgb, var(--om-teal) 17%, transparent),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 60% 68%,
+      color-mix(in srgb, var(--om-violet) 16%, transparent),
+      transparent 52%
+    );
+}
+
+.dot-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--om-muted) 26%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
 }

@@ -1,5 +1,24 @@
 export * from "./types.js";
 export { createNodeFileSystem } from "./node-fs.js";
+export { resolveCodexContext } from "./codex/index.js";
+export * from "./codex/types.js";
+
+import { resolveCodexContext } from "./codex/index.js";
+import type { AgentId, CodexContext, CodexSessionOptions } from "./codex/types.js";
+
+export type AgentContext = ResolvedContext | CodexContext;
+
+export async function resolveAgentContext(
+  agent: AgentId, folder: string, target: string,
+  options: ResolveOptions & CodexSessionOptions & { codexHome?: string },
+): Promise<AgentContext> {
+  if (agent === "codex") return resolveCodexContext(folder, target, options);
+  if (agent === "antigravity") {
+    return resolveContext(folder, target, { ...options, agent: "antigravity" });
+  }
+  if (agent !== "claude-code") throw new Error(`Unsupported agent: ${String(agent)}`);
+  return { ...await resolveContext(folder, target, options), agent: "claude-code" };
+}
 
 import { resolveAntigravityContext } from "./antigravity/index.js";
 import { locateRepository, managedDirFor, type ResolveRun } from "./context.js";

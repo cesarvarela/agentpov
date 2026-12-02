@@ -2,6 +2,7 @@ import { JsonViewer } from "./JsonViewer";
 import { MarkdownViewer } from "./MarkdownViewer";
 import { McpViewer } from "./McpViewer";
 import { SettingsViewer } from "./SettingsViewer";
+import { TomlViewer } from "./TomlViewer";
 import type { Viewer, ViewerKind } from "./types";
 
 export type { Viewer, ViewerKind, ViewerProps } from "./types";
@@ -27,6 +28,7 @@ export function viewerKindFor(path: string): ViewerKind {
   const name = path.slice(slash + 1).toLowerCase();
   const parent = path.slice(path.lastIndexOf("/", slash - 1) + 1, slash);
   if (name.endsWith(".md") || name.endsWith(".markdown")) return "markdown";
+  if (name.endsWith(".toml")) return "toml";
   if (SETTINGS_NAMES.has(name)) return "settings";
   if (name.endsWith(".json") && parent === "managed-settings.d") return "settings";
   if (name === "hooks.json") return "settings";
@@ -45,4 +47,5 @@ export const VIEWERS: Record<Exclude<ViewerKind, "text">, Viewer> = {
   settings: SettingsViewer,
   mcp: McpViewer,
   json: JsonViewer,
+  toml: TomlViewer,
 };

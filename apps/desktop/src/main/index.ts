@@ -1,14 +1,12 @@
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { app, BrowserWindow, dialog, ipcMain, shell, webContents } from "electron";
-import { resolveContext } from "@agentpov/core";
+import { resolveAgentContext, type AgentContext, type AgentId, type CodexSessionOptions } from "@agentpov/core";
 
 import type {
-  AgentId,
   FileNode,
   ReadFileResult,
   RemoteInfo,
-  ResolvedContext,
   SshPrompt,
   TargetKind,
 } from "../shared/ipc";
@@ -41,7 +39,7 @@ function createWindow(): BrowserWindow {
     show: false,
     backgroundColor: "#101216",
     titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
-    trafficLightPosition: { x: 20, y: 20 },
+    trafficLightPosition: { x: 20, y: 22 },
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       sandbox: false,
@@ -139,7 +137,9 @@ app.whenReady().then(() => {
       target: string,
       targetKind: TargetKind = "file",
       agent: AgentId = "claude-code",
-    ): Promise<ResolvedContext> => {
+      session: CodexSessionOptions = {},
+      refresh = false,
+    ): Promise<AgentContext> => {
       const backend = backendFor(event.sender.id);
       // CLAUDE_CONFIG_DIR moves ~/.claude. Only this machine's env is known;
       // an SSH host's would take a round trip, so remote uses the default.
@@ -147,13 +147,18 @@ app.whenReady().then(() => {
         agent === "claude-code" && !backend.host
           ? process.env["CLAUDE_CONFIG_DIR"]
           : undefined;
-      return resolveContext(folder, target, {
-        agent,
+      if (refresh) backend.clearCache?.();
+      const codexHome = backend.host ? undefined : process.env["CODEX_HOME"];
+      return resolveAgentContext(agent, folder, target, {
+        workingDirectory: session.workingDirectory,
+        profile: session.profile,
+        trustOverride: session.trustOverride,
         fs: backend.fs,
         homeDir: backend.homeDir,
         platform: backend.platform,
         targetKind,
         ...(configDir ? { configDir } : {}),
+        ...(codexHome ? { codexHome } : {}),
       });
     },
   );
