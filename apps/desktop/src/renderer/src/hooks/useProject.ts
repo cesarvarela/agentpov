@@ -51,6 +51,8 @@ export interface Project {
   loading: boolean;
   error: string | null;
   openFolder: () => Promise<void>;
+  /** Closes the open project and returns to the welcome screen. */
+  closeFolder: () => void;
   /** Opens `path` on an SSH host; rejects when it is not a folder. */
   openRemote: (host: string, path: string) => Promise<void>;
   /** Folders opened before, most recent first; includes the open one. */
@@ -126,6 +128,21 @@ export function useProject(): Project {
     },
     [api],
   );
+
+  const closeFolder = useCallback(() => {
+    ++requestId.current;
+    setFolder(null);
+    setHost(null);
+    setHomeDir(api?.homeDir ?? "");
+    setTree(null);
+    setTarget(null);
+    setContext(null);
+    setDetail(null);
+    setExpanded(new Set());
+    setCodexSessionState({});
+    setLoading(false);
+    setError(null);
+  }, [api]);
 
   const openFolder = useCallback(async () => {
     if (!api) return;
@@ -270,6 +287,7 @@ export function useProject(): Project {
     loading,
     error,
     openFolder,
+    closeFolder,
     openRemote,
     recents,
     openRecent,

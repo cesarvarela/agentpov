@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Allotment, LayoutPriority } from "allotment";
 import { AGENTS } from "@agentpov/ui";
 
+import { SUPPORTED_AGENT_IDS } from "./components/AgentSwitcher";
 import { CodexContextView } from "./components/CodexContextView";
 import { ContextView } from "./components/ContextView";
 import { FileTree } from "./components/FileTree";
@@ -119,7 +120,7 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [goBack, goForward, sourceOpen]);
 
-  const { folder, openFolder } = project;
+  const { folder, openFolder, setAgent } = project;
 
   /** Cmd/Ctrl+O opens a local folder, with Shift a folder over SSH. */
   useEffect(() => {
@@ -134,6 +135,24 @@ export default function App() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [openFolder]);
+
+  /** Cmd/Ctrl+1..N switches between supported agent POVs while a folder is open. */
+  useEffect(() => {
+    if (!folder) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.shiftKey || event.altKey) return;
+      if (!(isMac ? event.metaKey : event.ctrlKey)) return;
+      if (typingInField()) return;
+      const index = Number(event.key) - 1;
+      if (!Number.isInteger(index) || index < 0 || index >= SUPPORTED_AGENT_IDS.length) return;
+      const next = SUPPORTED_AGENT_IDS[index];
+      if (!next) return;
+      event.preventDefault();
+      setAgent(next);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [folder, setAgent]);
 
   /**
    * Another project drops the source pane and its history: those paths belong
@@ -168,6 +187,7 @@ export default function App() {
         onOpenFolder={() => void project.openFolder()}
         onOpenRemote={() => setRemoteOpen(true)}
         onOpenRecent={(entry) => void project.openRecent(entry)}
+        onGoHome={project.closeFolder}
         onToggleSidebar={sidebar.toggle}
         onToggleSource={toggleSource}
       />

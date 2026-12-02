@@ -202,8 +202,12 @@ function StepOpenProject() {
         </div>
       </div>
 
-      {/* Floating Project Switcher dropdown anchored top-right */}
-      <div className="border-om-border bg-om-panel absolute top-2.5 right-3 z-10 w-[268px] rounded-xl border p-1.5 shadow-2xl shadow-black/70">
+      {/* Floating Project Switcher dropdown anchored beneath the project breadcrumb */}
+      <div className="border-om-border bg-om-panel absolute top-2 left-3 z-10 w-[268px] rounded-xl border p-1.5 shadow-2xl shadow-black/70 sm:left-[248px]">
+        <div className="text-om-muted truncate px-2.5 py-1 font-mono text-[10px]">
+          ~/projects/acme/shop-api
+        </div>
+        <div className="bg-om-border mb-1 h-px" />
         <div className="bg-om-raised flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs">
           <span className="text-om-text font-medium">Open folder…</span>
           <kbd className="text-om-muted font-mono text-[10px]">⌘O</kbd>
@@ -520,73 +524,174 @@ function StepToolbox() {
   );
 }
 
+function MiniSlash() {
+  return (
+    <svg
+      width="10"
+      height="18"
+      viewBox="0 0 14 24"
+      fill="none"
+      aria-hidden="true"
+      className="text-om-muted/40 shrink-0"
+    >
+      <path
+        d="M11 2.5L3 21.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function MiniChevrons() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="text-om-muted shrink-0"
+    >
+      <path d="M5.5 6.25L8 3.75l2.5 2.5M5.5 9.75L8 12.25l2.5-2.5" />
+    </svg>
+  );
+}
+
+function MiniFolder() {
+  return (
+    <svg
+      width="12"
+      height="12"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0"
+    >
+      <path d="M1.75 3.75h4l1.5 2h7v6.5h-12.5z" />
+    </svg>
+  );
+}
+
+function MiniPaneToggle({
+  side,
+  active,
+}: {
+  side: "left" | "right";
+  active: boolean;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`border-om-border flex size-6 items-center justify-center rounded-md border ${
+        active
+          ? "bg-om-raised text-om-text"
+          : "bg-om-bg text-om-muted"
+      }`}
+    >
+      <svg
+        width="12"
+        height="12"
+        viewBox="0 0 16 16"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <rect x="2" y="3" width="12" height="10" rx="2" />
+        <path d={side === "left" ? "M6 3v10" : "M10 3v10"} />
+        {active ? (
+          <rect
+            x={side === "left" ? "3.2" : "11"}
+            y="4.2"
+            width="1.8"
+            height="7.6"
+            rx="0.9"
+            fill="currentColor"
+            stroke="none"
+          />
+        ) : null}
+      </svg>
+    </span>
+  );
+}
+
 /**
  * Live HTML/CSS abstraction of the agentpov desktop app window, staying in
  * sync with the real logo, iridescent theme, and harness lineup automatically.
  */
 export function WorkflowPreview({ active }: { active: number }) {
+  const activeAgent = AGENTS[0]!;
+  const ActiveLogo = activeAgent.Logo;
+
   return (
     <div
       aria-label="Interactive schematic preview of the agentpov desktop interface"
       className="bg-om-bg text-om-text flex min-h-[400px] flex-col select-none sm:h-[464px]"
     >
       {/* Miniature authentic agentpov TopBar */}
-      <div className="border-om-border bg-om-panel relative flex h-12 shrink-0 items-center justify-between gap-3 border-b px-3.5">
+      <div className="border-om-border bg-om-panel relative flex h-12 shrink-0 items-center gap-2 border-b px-3.5">
         <div
           aria-hidden="true"
           className="om-prism-hairline pointer-events-none absolute inset-x-0 bottom-0 h-px opacity-75"
         />
 
-        {/* Traffic lights + bold luminous brand lockup */}
-        <div className="flex shrink-0 items-center gap-3">
-          <div className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-[#ff5f57]/90" />
-            <span className="size-2.5 rounded-full bg-[#febc2e]/90" />
-            <span className="size-2.5 rounded-full bg-[#28c840]/90" />
+        {/* Left: Traffic lights + 3-segment breadcrumb (agentpov / agent / project) */}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2.5">
+            <div className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-full bg-[#ff5f57]/90" />
+              <span className="size-2.5 rounded-full bg-[#febc2e]/90" />
+              <span className="size-2.5 rounded-full bg-[#28c840]/90" />
+            </div>
+            <span className="bg-om-border h-4 w-px" />
+            <div className="flex items-center gap-1.5">
+              <LogoIcon className="size-6 shrink-0" />
+              <span className="text-om-text text-sm font-bold tracking-[-0.02em]">
+                agentpov
+              </span>
+            </div>
           </div>
-          <span className="bg-om-border h-4 w-px" />
-          <div className="flex items-center gap-2">
-            <LogoIcon className="size-6 shrink-0" />
-            <span className="text-om-text text-sm font-bold tracking-[-0.02em]">
-              agentpov
-            </span>
-          </div>
+
+          <MiniSlash />
+
+          <span className="text-om-text inline-flex h-7 shrink-0 items-center gap-1.5 rounded-md px-2 text-xs font-medium">
+            {ActiveLogo ? (
+              <ActiveLogo
+                className={`size-3 shrink-0 ${activeAgent.colorClass ?? ""}`}
+              />
+            ) : null}
+            <span className="whitespace-nowrap">{activeAgent.name}</span>
+            <MiniChevrons />
+          </span>
+
+          <MiniSlash />
+
+          <span
+            className={`text-om-text inline-flex h-7 min-w-0 items-center gap-1.5 rounded-md px-2 font-mono text-[11px] font-medium ${
+              active === 0 ? "bg-om-raised" : ""
+            }`}
+          >
+            <MiniFolder />
+            <span className="truncate">shop-api</span>
+            <MiniChevrons />
+          </span>
         </div>
 
-        {/* Centered multi-harness pill dock */}
-        <div className="om-prism-border hidden rounded-full p-px md:block">
-          <div className="bg-om-bg flex items-center gap-0.5 rounded-full p-[2px]">
-            {AGENTS.map((agent, idx) => {
-              const Logo = agent.Logo;
-              const isActive = idx === 0;
-              return (
-                <span
-                  key={agent.id}
-                  className={
-                    isActive
-                      ? "border-om-orange-border bg-om-orange-bg text-om-text inline-flex h-[22px] items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-medium"
-                      : "text-om-muted inline-flex h-[22px] items-center gap-1 rounded-full px-2 text-[11px] opacity-65"
-                  }
-                >
-                  {Logo ? (
-                    <Logo
-                      className={`size-2.5 shrink-0 ${agent.colorClass ?? ""}`}
-                    />
-                  ) : null}
-                  <span>{agent.name}</span>
-                  {isActive ? (
-                    <span className="bg-om-orange size-1 rounded-full" />
-                  ) : null}
-                </span>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right project pill */}
-        <div className="border-om-border bg-om-bg/80 text-om-muted flex h-6 max-w-[190px] items-center gap-1.5 rounded-md border px-2 font-mono text-[10px]">
-          <span className="truncate">~/projects/acme/shop-api</span>
-          <span className="text-[9px] opacity-70">▾</span>
+        {/* Right: Pane toggles */}
+        <div className="ml-auto hidden shrink-0 items-center gap-1 sm:flex">
+          <MiniPaneToggle side="left" active />
+          <MiniPaneToggle side="right" active={active === 2} />
         </div>
       </div>
 

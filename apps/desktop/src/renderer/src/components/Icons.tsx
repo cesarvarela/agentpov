@@ -85,6 +85,34 @@ export function ChevronDownIcon(props: IconProps) {
   );
 }
 
+export function ChevronsUpDownIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5.5 6.25L8 3.75l2.5 2.5M5.5 9.75L8 12.25l2.5-2.5" />
+    </Icon>
+  );
+}
+
+export function BreadcrumbSlashIcon(props: IconProps) {
+  return (
+    <svg
+      width="14"
+      height="24"
+      viewBox="0 0 14 24"
+      fill="none"
+      aria-hidden="true"
+      {...props}
+    >
+      <path
+        d="M11 2.5L3 21.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export function ChevronRightIcon(props: IconProps) {
   return (
     <Icon {...props}>

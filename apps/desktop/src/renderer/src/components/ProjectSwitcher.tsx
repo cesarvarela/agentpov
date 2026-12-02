@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-import { compactPath } from "../lib/paths";
+import { basename, compactPath } from "../lib/paths";
 import type { RecentProject } from "../lib/recents";
-import { ChevronDownIcon, FolderIcon, ServerIcon } from "./Icons";
+import { ChevronsUpDownIcon, FolderIcon, ServerIcon } from "./Icons";
 
 const NO_DRAG = { WebkitAppRegion: "no-drag" } as CSSProperties;
 
@@ -59,7 +59,7 @@ interface ProjectSwitcherProps {
 }
 
 const ITEM =
-  "hover:bg-om-raised focus:bg-om-raised flex w-full cursor-pointer items-center gap-2 rounded-[4px] px-2 py-1.5 text-left text-xs outline-none";
+  "hover:bg-om-raised focus:bg-om-raised flex w-full cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] outline-none";
 
 /**
  * The open project's location as one button; its menu opens a local folder,
@@ -78,6 +78,7 @@ export function ProjectSwitcher({
 }: ProjectSwitcherProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   const others = recents
@@ -95,11 +96,13 @@ export function ProjectSwitcher({
       if (event.key === "Escape") {
         event.stopPropagation();
         setOpen(false);
+        triggerRef.current?.focus();
         return;
       }
       if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
       event.preventDefault();
       const items = [...(menuRef.current?.querySelectorAll<HTMLButtonElement>("[data-item]") ?? [])];
+      if (items.length === 0) return;
       const index = items.indexOf(document.activeElement as HTMLButtonElement);
       const step = event.key === "ArrowDown" ? 1 : -1;
       items[(index + step + items.length) % items.length]?.focus();
@@ -118,49 +121,62 @@ export function ProjectSwitcher({
   };
 
   const mod = isMac ? "⌘" : "Ctrl+";
+  const displayName = folder ? basename(folder) || folderLabel : "";
 
   return (
     <div ref={rootRef} className="relative min-w-0" style={NO_DRAG}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"
         aria-expanded={open}
         title={folder ? `${folder}\nSwitch project` : "Open a project"}
-        className={`border-om-border/80 bg-om-bg/60 text-om-muted hover:text-om-text hover:bg-om-raised hover:border-om-border flex h-7 min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-md border px-2.5 font-mono text-xs transition-colors lg:max-w-[24rem] ${
-          open ? "bg-om-raised border-om-border text-om-text" : ""
+        className={`text-om-text hover:bg-om-raised flex h-9 min-w-0 max-w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 font-mono text-[13px] font-medium transition-colors lg:max-w-[22rem] ${
+          open ? "bg-om-raised" : ""
         }`}
       >
-        {host ? <HostBadge host={host} /> : <FolderIcon className="shrink-0" />}
+        {host ? <HostBadge host={host} /> : <FolderIcon className="size-4 shrink-0" />}
         <span className="truncate">
-          {opening ? "Opening…" : folder ? folderLabel : "Open a project…"}
+          {opening ? "Opening…" : folder ? displayName : "Open a project…"}
         </span>
-        <ChevronDownIcon className="size-3.5 shrink-0 opacity-70" />
+        <ChevronsUpDownIcon className="text-om-muted size-4 shrink-0" />
       </button>
 
       {open ? (
         <div
           ref={menuRef}
           role="menu"
-          className="border-om-border bg-om-panel absolute right-0 top-[calc(100%+6px)] z-40 flex w-[360px] flex-col rounded-lg border p-1 shadow-2xl"
+          className="border-om-border bg-om-panel absolute left-0 top-[calc(100%+6px)] z-40 flex w-[380px] flex-col rounded-lg border p-1.5 shadow-2xl"
         >
+          {folder && folderLabel && folderLabel !== displayName ? (
+            <>
+              <div
+                className="text-om-muted truncate px-2.5 py-1.5 font-mono text-xs"
+                title={folder}
+              >
+                {folderLabel}
+              </div>
+              <div className="bg-om-border mb-1 h-px" />
+            </>
+          ) : null}
           <button type="button" role="menuitem" data-item className={ITEM} onClick={pick(onOpenFolder)}>
-            <FolderIcon className="text-om-muted size-3.5 shrink-0" />
+            <FolderIcon className="text-om-muted size-4 shrink-0" />
             Open folder…
-            <span className="text-om-muted ml-auto text-[11px]">{mod}O</span>
+            <span className="text-om-muted ml-auto font-mono text-xs">{mod}O</span>
           </button>
           <button type="button" role="menuitem" data-item className={ITEM} onClick={pick(onOpenRemote)}>
-            <ServerIcon className="text-om-muted size-3.5 shrink-0" />
+            <ServerIcon className="text-om-muted size-4 shrink-0" />
             Open over SSH…
-            <span className="text-om-muted ml-auto text-[11px]">
+            <span className="text-om-muted ml-auto font-mono text-xs">
               {isMac ? "⇧⌘O" : "Ctrl+Shift+O"}
             </span>
           </button>
 
           {others.length > 0 ? (
             <>
-              <div className="bg-om-border my-1 h-px" />
-              <div className="text-om-muted px-2 pb-0.5 pt-1 text-[11px]">Recent</div>
+              <div className="bg-om-border my-1.5 h-px" />
+              <div className="text-om-muted px-2.5 pb-1 pt-1 text-[11px] font-medium tracking-wider uppercase">Recent</div>
               {others.map((entry) => (
                 <button
                   key={`${entry.host ?? ""}\t${entry.path}`}
