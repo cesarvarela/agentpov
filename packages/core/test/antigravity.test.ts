@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { matchesManifestFilter } from "../src/antigravity/paths.js";
 import { resolveContext, type ResolveOptions } from "../src/index.js";
 import { memfs } from "./memfs.js";
 
@@ -716,6 +717,29 @@ describe("Antigravity resolver", () => {
       expect(names).toContain("solo-skill");
       expect(names).toContain("alpha");
       expect(names).toContain("beta");
+    });
+
+    it("keeps backslashes in regex excludes and still reads backslash paths", async () => {
+      expect(matchesManifestFilter("draft-12", "draft-12", ["draft-\\d+"])).toBe(true);
+      expect(matchesManifestFilter("draft-x", "draft-x", ["draft-\\d+"])).toBe(false);
+      expect(
+        matchesManifestFilter("api-keys.md", "security/api-keys.md", ["security\\api-keys.md"]),
+      ).toBe(true);
+
+      const ctx = await run(
+        {
+          [`${FOLDER}/.git/HEAD`]: "ref: refs/heads/main\n",
+          [`${FOLDER}/.agents/skills.json`]: JSON.stringify({
+            entries: [{ path: "pool", exclude: ["draft-\\d+"] }],
+          }),
+          [`${FOLDER}/pool/draft-12/SKILL.md`]: "---\nname: draft-12\n---\n",
+          [`${FOLDER}/pool/keeper/SKILL.md`]: "---\nname: keeper\n---\n",
+        },
+        "src/index.ts",
+      );
+      const names = ctx.skills.map((s) => s.shortName);
+      expect(names).toContain("keeper");
+      expect(names).not.toContain("draft-12");
     });
 
     it("does not read host process.env.USER when options.user is omitted and isolates configDir", async () => {

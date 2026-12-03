@@ -233,7 +233,10 @@ export function matchesManifestFilter(
   const bareName = name.endsWith(".md") ? name.slice(0, -3) : name;
   const bareRel = normRel.endsWith(".md") ? normRel.slice(0, -3) : normRel;
   for (const raw of patterns) {
+    // Read as a path, `\` is a Windows separator; read as a regex it is an
+    // escape (`draft-\d+`), so the regex is compiled from the untouched entry.
     const pattern = raw.trim().replace(/^[/\\]+|[/\\]+$/g, "").replace(/\\/g, "/");
+    const source = raw.trim().replace(/^\/+|\/+$/g, "");
     if (pattern.length === 0) continue;
     const barePattern = pattern.endsWith(".md") ? pattern.slice(0, -3) : pattern;
     if (
@@ -244,9 +247,9 @@ export function matchesManifestFilter(
     ) {
       return true;
     }
-    if (REGEX_META.test(pattern)) {
+    if (REGEX_META.test(source)) {
       try {
-        const re = new RegExp(`^(?:${pattern})$`);
+        const re = new RegExp(`^(?:${source})$`);
         if (re.test(name) || re.test(normRel) || re.test(bareName) || re.test(bareRel)) {
           return true;
         }
