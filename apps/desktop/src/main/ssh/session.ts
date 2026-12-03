@@ -26,7 +26,7 @@ const CACHE_TTL_MS = 5_000;
  */
 const REMOTE_SCRIPT = `
 b64() { base64 | tr -d '\\n'; }
-printf 'ready\\t%s\\t%s\\n' "$HOME" "$(uname -s)"
+printf 'ready\\t%s\\t%s\\t%s\\n' "$HOME" "$(uname -s)" "$(id -un 2>/dev/null || printf '%s' "$USER")"
 while IFS= read -r line; do
   op=\${line%%\t*}
   p=\${line#*\t}
@@ -172,12 +172,14 @@ export class RemoteHost {
         if (!started) {
           // Login banners or rc-file noise can precede the handshake.
           if (!line.startsWith("ready\t")) return;
-          const [, homeDir = "", uname = ""] = line.split("\t");
+          const [, homeDir = "", uname = "", rawUser = ""] = line.split("\t");
+          const remoteUser = rawUser.trim();
           started = true;
           this.info = {
             host: this.host,
             homeDir,
             platform: platformFromUname(uname),
+            ...(remoteUser ? { user: remoteUser } : {}),
           };
           resolve(this.info);
           return;

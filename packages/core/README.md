@@ -10,9 +10,9 @@ populated `ResolvedContext`. The types in `src/types.ts` are the contract.
 For Codex, use `resolveCodexContext`, or dispatch through
 `resolveAgentContext("codex" | "claude-code" | "antigravity" | "grok-build", folder, target, options)`.
 Codex has a separate result type so Claude permission semantics never leak into
-its preview. See [Codex coverage and inputs](CODEX.md). Grok Build and
-Antigravity return the same `ResolvedContext` as Claude Code. See
-[Grok Build coverage](GROK.md).
+its preview. See [Codex coverage and inputs](CODEX.md). Antigravity and Grok
+Build return the same `ResolvedContext` as Claude Code. See
+[Antigravity coverage](ANTIGRAVITY.md) and [Grok Build coverage](GROK.md).
 
 ```ts
 import { resolveContext, createNodeFileSystem } from "@agentpov/core";

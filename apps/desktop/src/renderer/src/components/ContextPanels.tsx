@@ -966,9 +966,11 @@ export function SessionSettingsRow({
         label="trust"
         value="assumed trusted"
         title={
-          context.agent === "grok-build"
-            ? "Project rules and hooks load when the workspace is trusted. This view assumes it is."
-            : "The Claude Code lens assumes workspace trust when resolving project configuration."
+          context.agent === "antigravity"
+            ? "Antigravity assumes workspace trust here; untrusted folders withhold project hooks."
+            : context.agent === "grok-build"
+              ? "Project rules and hooks load when the workspace is trusted. This view assumes it is."
+              : "The Claude Code lens assumes workspace trust when resolving project configuration."
         }
         active={false}
       />

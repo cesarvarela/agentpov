@@ -56,6 +56,7 @@ export const DEFAULT_INSTRUCTION_FILES: InstructionFilesMode =
 export const INSTRUCTION_FILES_LABEL: Record<InstructionFilesMode, string> = {
   "claude-md-or-agents-md": "CLAUDE.md, else AGENTS.md",
   "claude-md-and-agents-md": "CLAUDE.md and AGENTS.md",
+  "gemini-md-and-agents-md": "GEMINI.md and AGENTS.md",
   "claude-md": "CLAUDE.md only, AGENTS.md ignored",
   "managed-only": "managed instructions only",
 };
@@ -510,7 +511,7 @@ function isDefaultStyle(name: string): boolean {
 export function sessionSettings(ctx: ResolvedContext): SessionSetting[] {
   const effective = ctx.effective;
   if (!effective) return [];
-  if (ctx.agent === "grok-build") {
+  if (ctx.agent === "grok-build" || ctx.agent === "antigravity") {
     return [
       {
         id: "permissionMode",
@@ -536,10 +537,7 @@ export function sessionSettings(ctx: ResolvedContext): SessionSetting[] {
       setting: effective.outputStyle,
     });
   }
-  if (
-    ctx.agent !== "antigravity" &&
-    effective.instructionFiles.value !== DEFAULT_INSTRUCTION_FILES
-  ) {
+  if (effective.instructionFiles.value !== DEFAULT_INSTRUCTION_FILES) {
     out.push({
       id: "instructionFiles",
       label: "instructions",
@@ -847,7 +845,8 @@ export function contextMarkdown(
     );
   }
 
-  lines.push("", "## Hooks that fire on Edit");
+  const isAgy = ctx.agent === "antigravity";
+  lines.push("", isAgy ? "## Hooks that fire on file edit" : "## Hooks that fire on Edit");
   const hooks = editHooks(ctx);
   if (hooks.length === 0) lines.push("- (none)");
   for (const hook of hooks) {
@@ -864,18 +863,24 @@ export function contextMarkdown(
   lines.push(
     "",
     "## Resolved verdicts",
-    `- Edit(${rel}): ${verdictFor(ctx, "Edit").toUpperCase()}`,
-    `- Read(${rel}): ${verdictFor(ctx, "Read").toUpperCase()}`,
-    `- Write(${rel}): ${verdictFor(ctx, "Write").toUpperCase()}`,
+    ...verdictToolsFor(ctx).map(
+      (tool) => `- ${tool}(${rel}): ${verdictFor(ctx, tool).toUpperCase()}`,
+    ),
   );
 
   const sandbox = ctx.sandbox;
   if (sandbox?.enabled.value) {
-    lines.push("", "## Bash sandbox (Bash commands only)");
+    lines.push(
+      "",
+      isAgy
+        ? "## Terminal sandbox (terminal commands only)"
+        : "## Bash sandbox (Bash commands only)",
+    );
     if (sandbox.target) {
+      const cmdLabel = isAgy ? "Terminal" : "Bash";
       lines.push(
-        `- Bash read of ${rel}: ${sandbox.target.read.toUpperCase()}`,
-        `- Bash write to ${rel}: ${sandbox.target.write.toUpperCase()}`,
+        `- ${cmdLabel} read of ${rel}: ${sandbox.target.read.toUpperCase()}`,
+        `- ${cmdLabel} write to ${rel}: ${sandbox.target.write.toUpperCase()}`,
         `- ${sandbox.target.reason}`,
       );
     }

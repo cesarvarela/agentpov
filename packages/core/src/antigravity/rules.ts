@@ -1,7 +1,8 @@
 import { listDir, readText, sizeOf } from "../context.js";
-import { parseFrontmatterFields, stripFrontmatter, summarize } from "../frontmatter.js";
+import { parseFrontmatterFields, summarize } from "../frontmatter.js";
 import { globCoversDirectory, matchGlob } from "../glob.js";
-import { tidy, toAbsolute } from "../paths.js";
+import { expandBraces } from "../memory.js";
+import { tidy, toAbsolute, toPosix } from "../paths.js";
 import {
   type ConfigLayer,
   type MemoryEntry,
@@ -9,16 +10,21 @@ import {
   type MemoryLoading,
 } from "../types.js";
 import {
+  compareCodepoint,
   dotDirsIn,
   expandHome,
   expandManifest,
   matchesManifestFilter,
   type AgyRun,
+  type ManifestItem,
 } from "./paths.js";
 import { type LoadedAgyPlugin } from "./plugins.js";
 
-/** Antigravity caps each individual rule file at 24,000 bytes. */
+/** Antigravity caps each individual rule file at 24,000 bytes (after expanding includes). */
 const RULE_FILE_BYTE_LIMIT = 24_000;
+/** Always-on and global rules share a 20,000-token aggregate budget (~80,000 bytes). */
+const AGGREGATE_RULES_TOKEN_BUDGET = 20_000;
+const APPROX_BYTES_PER_TOKEN = 4;
 const MAX_INCLUDE_DEPTH = 5;
 
 const VALID_TRIGGERS = new Set(["always_on", "model_decision", "glob", "manual"]);
@@ -37,21 +43,39 @@ function findInlineIncludes(content: string): InlineInclude[] {
   const lines = content.split(/\r?\n/);
   let inFence = false;
   let fenceChar = "";
+  let fenceLen = 0;
 
-  for (let i = 0; i < lines.length; i += 1) {
+  // Skip leading YAML frontmatter (`--- ... ---`) so descriptions like
+  // `description: ... @[label](path)` are never treated as inline includes.
+  let startLine = 0;
+  if (lines[0]?.trim() === "---") {
+    for (let i = 1; i < lines.length; i += 1) {
+      if (lines[i]!.trim() === "---") {
+        startLine = i + 1;
+        break;
+      }
+    }
+  }
+
+  for (let i = startLine; i < lines.length; i += 1) {
     const rawLine = lines[i]!;
-    const fence = /^\s*(`{3,}|~{3,})/.exec(rawLine);
-    if (fence) {
-      const char = fence[1]![0]!;
-      if (!inFence) {
+    if (!inFence) {
+      const open = /^\s*(`{3,}|~{3,})/.exec(rawLine);
+      if (open) {
         inFence = true;
-        fenceChar = char;
-      } else if (char === fenceChar) {
+        fenceChar = open[1]![0]!;
+        fenceLen = open[1]!.length;
+        continue;
+      }
+    } else {
+      const close = /^\s*(`{3,}|~{3,})\s*$/.exec(rawLine);
+      if (close && close[1]![0] === fenceChar && close[1]!.length >= fenceLen) {
         inFence = false;
+        fenceChar = "";
+        fenceLen = 0;
       }
       continue;
     }
-    if (inFence) continue;
 
     // Mask inline code spans so `@[label](path)` inside backticks is ignored.
     const line = rawLine.replace(/`[^`]*`/g, (span) => " ".repeat(span.length));
@@ -67,45 +91,79 @@ function findInlineIncludes(content: string): InlineInclude[] {
   return out;
 }
 
-/** Splits a comma-separated Antigravity `globs:` string (or YAML list). */
+/**
+ * Splits a comma-separated Antigravity `globs:` string (or YAML list) without
+ * breaking `{a,b}` brace groups.
+ */
 function parseGlobs(raw: string | string[] | undefined): string[] {
   if (raw === undefined) return [];
-  const parts = Array.isArray(raw) ? raw : raw.split(",");
-  return parts.map((g) => g.trim()).filter((g) => g.length > 0);
+  const rawParts = Array.isArray(raw) ? raw : splitCommaOutsideBraces(raw);
+  return rawParts.map((g) => g.trim()).filter((g) => g.length > 0);
+}
+
+function splitCommaOutsideBraces(input: string): string[] {
+  const out: string[] = [];
+  let current = "";
+  let depth = 0;
+  for (const ch of input) {
+    if (ch === "{") depth += 1;
+    else if (ch === "}" && depth > 0) depth -= 1;
+    if (ch === "," && depth === 0) {
+      out.push(current);
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  out.push(current);
+  return out;
 }
 
 /**
- * Does an Antigravity `trigger: glob` pattern match the resolved target?
- * Supports both project-relative patterns (`src/api/*.ts`, `**\/*.proto`) and
- * bare basename patterns (`*.ts`, `*_test.py`), which Antigravity documents as
- * matching files anywhere in the project.
+ * Does a single brace-expanded Antigravity `trigger: glob` pattern match the
+ * resolved target? Supports both project-relative patterns (`src/api/*.ts`,
+ * `**\/*.proto`) and bare basename patterns (`*.ts`, `*_test.py`), which
+ * Antigravity documents as matching files anywhere in the project.
  */
-function globMatchesTarget(run: AgyRun, pattern: string): boolean {
-  const clean = pattern.replace(/^\.\//, "");
+function singleGlobMatchesTarget(run: AgyRun, pattern: string): boolean {
+  const clean = toPosix(pattern).replace(/^\.\//, "");
   const rel = run.p.relative(run.folder, run.file);
-  const insideProject = rel !== "" && !rel.startsWith("..") && !run.p.isAbsolute(rel);
-  const projectRel = rel === "" ? "" : rel.replace(/\\/g, "/");
+  const atRoot = rel === "";
+  const insideProject = !atRoot && !rel.startsWith("..") && !run.p.isAbsolute(rel);
+  const projectRel = atRoot ? "" : toPosix(rel);
+  const filePosix = toPosix(run.file);
 
-  // Bare filename glob (no `/`): match basename for files, always potentially
-  // matches a directory target.
+  // Bare filename glob (no `/`): match basename for files; for directory
+  // targets inside/at project root, always potentially matches a child file.
   if (!clean.includes("/")) {
-    if (run.targetKind === "directory") return true;
+    if (run.targetKind === "directory") return atRoot || insideProject;
     const base = run.p.basename(run.file);
     return matchGlob(clean, base) || (insideProject && matchGlob(`**/${clean}`, projectRel));
   }
 
-  if (run.p.isAbsolute(clean)) {
+  if (run.p.isAbsolute(pattern) || clean.startsWith("/")) {
+    const absPattern = run.platform === "win32" ? clean.toLowerCase() : clean;
+    const absTarget = run.platform === "win32" ? filePosix.toLowerCase() : filePosix;
     return run.targetKind === "directory"
-      ? globCoversDirectory(clean, run.file)
-      : matchGlob(clean, run.file);
+      ? globCoversDirectory(absPattern, absTarget)
+      : matchGlob(absPattern, absTarget);
   }
 
   if (run.targetKind === "directory") {
+    if (!atRoot && !insideProject) return false;
     return globCoversDirectory(clean, projectRel);
   }
   return insideProject && matchGlob(clean, projectRel);
 }
 
+function globMatchesTarget(run: AgyRun, pattern: string): boolean {
+  return expandBraces(pattern).some((expanded) => singleGlobMatchesTarget(run, expanded));
+}
+
+/**
+ * Expands `@[label](path)` inline includes recursively and returns the total
+ * byte size added by all newly included files.
+ */
 async function expandIncludes(
   run: AgyRun,
   parentPath: string,
@@ -117,11 +175,19 @@ async function expandIncludes(
   out: MemoryEntry[],
   depth: number,
   plugin?: string,
-): Promise<void> {
-  if (depth >= MAX_INCLUDE_DEPTH) return;
+): Promise<number> {
+  if (depth >= MAX_INCLUDE_DEPTH) {
+    if (findInlineIncludes(parentContent).length > 0) {
+      run.diagnostics.push(
+        `${parentPath}: inline include depth limit (${MAX_INCLUDE_DEPTH}) reached`,
+      );
+    }
+    return 0;
+  }
   const includes = findInlineIncludes(parentContent);
   const parentDir = run.p.dirname(parentPath);
   const parentName = run.p.basename(parentPath);
+  let includedBytes = 0;
 
   for (const inc of includes) {
     const expanded = expandHome(run, inc.rawPath);
@@ -137,7 +203,8 @@ async function expandIncludes(
     }
     seen.add(resolved);
     const bytes = await sizeOf(run, resolved, content);
-    const summary = summarize(stripFrontmatter(content));
+    includedBytes += bytes;
+    const summary = summarize(content);
     out.push({
       path: resolved,
       layer: parentLayer,
@@ -152,7 +219,7 @@ async function expandIncludes(
       scopedToFile: parentScoped,
       ...(plugin ? { plugin } : {}),
     });
-    await expandIncludes(
+    includedBytes += await expandIncludes(
       run,
       resolved,
       content,
@@ -165,6 +232,7 @@ async function expandIncludes(
       plugin,
     );
   }
+  return includedBytes;
 }
 
 async function addStandaloneRule(
@@ -184,11 +252,6 @@ async function addStandaloneRule(
   seen.add(clean);
 
   const bytes = await sizeOf(run, clean, content);
-  if (bytes > RULE_FILE_BYTE_LIMIT) {
-    run.diagnostics.push(
-      `${clean}: ${bytes} bytes exceeds Antigravity's ${RULE_FILE_BYTE_LIMIT}-byte per-file rule cap (truncated at runtime)`,
-    );
-  }
   const summary = summarize(content);
   out.push({
     path: clean,
@@ -203,7 +266,24 @@ async function addStandaloneRule(
     ...(plugin ? { plugin } : {}),
   });
 
-  await expandIncludes(run, clean, content, layer, "always", false, seen, out, 0, plugin);
+  const includedBytes = await expandIncludes(
+    run,
+    clean,
+    content,
+    layer,
+    "always",
+    false,
+    seen,
+    out,
+    0,
+    plugin,
+  );
+  const expandedBytes = bytes + includedBytes;
+  if (expandedBytes > RULE_FILE_BYTE_LIMIT) {
+    run.diagnostics.push(
+      `${clean}: ${expandedBytes} bytes${includedBytes > 0 ? " (including inline includes)" : ""} exceeds Antigravity's ${RULE_FILE_BYTE_LIMIT}-byte per-file rule cap (truncated at runtime)`,
+    );
+  }
 }
 
 async function addModularRule(
@@ -257,11 +337,6 @@ async function addModularRule(
 
   seen.add(clean);
   const bytes = await sizeOf(run, clean, content);
-  if (bytes > RULE_FILE_BYTE_LIMIT) {
-    run.diagnostics.push(
-      `${clean}: ${bytes} bytes exceeds Antigravity's ${RULE_FILE_BYTE_LIMIT}-byte per-file rule cap (truncated at runtime)`,
-    );
-  }
   const summary = summarize(content);
   out.push({
     path: clean,
@@ -277,7 +352,7 @@ async function addModularRule(
     ...(plugin ? { plugin } : {}),
   });
 
-  await expandIncludes(
+  const includedBytes = await expandIncludes(
     run,
     clean,
     content,
@@ -289,16 +364,59 @@ async function addModularRule(
     0,
     plugin,
   );
+  const expandedBytes = bytes + includedBytes;
+  if (expandedBytes > RULE_FILE_BYTE_LIMIT) {
+    run.diagnostics.push(
+      `${clean}: ${expandedBytes} bytes${includedBytes > 0 ? " (including inline includes)" : ""} exceeds Antigravity's ${RULE_FILE_BYTE_LIMIT}-byte per-file rule cap (truncated at runtime)`,
+    );
+  }
+}
+
+async function addRuleOrStandalone(
+  run: AgyRun,
+  filePath: string,
+  layer: ConfigLayer,
+  reasonPrefix: string,
+  seen: Set<string>,
+  out: MemoryEntry[],
+  plugin?: string,
+): Promise<void> {
+  const base = run.p.basename(filePath);
+  if (base === "AGENTS.md") {
+    await addStandaloneRule(
+      run,
+      filePath,
+      "agents-md",
+      layer,
+      `${reasonPrefix} AGENTS.md (always loaded)`,
+      seen,
+      out,
+      plugin,
+    );
+  } else if (base === "GEMINI.md") {
+    await addStandaloneRule(
+      run,
+      filePath,
+      "gemini-md",
+      layer,
+      `${reasonPrefix} GEMINI.md (always loaded)`,
+      seen,
+      out,
+      plugin,
+    );
+  } else {
+    await addModularRule(run, filePath, layer, seen, out, plugin);
+  }
 }
 
 /**
- * Collects all Antigravity instructions and rules:
+ * Collects all Antigravity instructions and rules in precedence order:
  * - Global standalone (`~/.gemini/{AGENTS,GEMINI}.md`, `~/.gemini/config/{AGENTS,GEMINI}.md`)
- * - Global modular (`~/.gemini/config/rules/*.md` + `rules.json`)
+ * - Global modular (`~/.gemini/config/rules/*.md` + global `rules.json`)
  * - Workspace and parent directories up to `gitRoot` (farthest first:
  *   `AGENTS.md`, `GEMINI.md`, `.agents/{AGENTS,GEMINI}.md`, `.agents/rules/*.md`,
  *   `.agents/rules.json`)
- * - Personal folder in a shared repo (if configured)
+ * - Personal folder in a shared repo (if configured, including its `rules.json`)
  * - Enabled plugin rules (`<plugin>/rules/`)
  *
  * Antigravity does NOT walk subdirectories below `run.folder`.
@@ -311,55 +429,80 @@ export async function collectAgyRules(
   const seen = new Set<string>();
   const fallbackBase = run.gitRoot ?? run.folder;
 
-  // Gather manifest-level excludes across all `rules.json` files first so
-  // project excludes can filter global rules too, matching Antigravity's docs.
-  const allExcludes: string[] = [];
-  const manifestRuleFiles: { path: string; layer: ConfigLayer }[] = [];
+  // Expand `rules.json` manifests per scope first so project/local excludes
+  // can filter global rules too, while global excludes never hide project/local
+  // rules.
+  const globalManifest = await expandManifest(
+    run,
+    run.p.join(run.globalConfigDir, "rules.json"),
+    { kind: "file", fallbackBase: null },
+  );
+  const globalExcludes = [...globalManifest.excludes];
+  const projectExcludes: string[] = [];
 
-  const loadRulesManifest = async (
-    manifestPath: string,
-    layer: ConfigLayer,
-    primaryBaseOverride?: string,
-  ): Promise<void> => {
-    const expanded = await expandManifest(run, manifestPath, {
-      kind: "file",
-      fallbackBase: layer === "user" ? null : fallbackBase,
-      ...(primaryBaseOverride ? { primaryBaseOverride } : {}),
-    });
-    allExcludes.push(...expanded.excludes);
-    for (const item of expanded.items) {
-      if (item.name.endsWith(".md")) {
-        manifestRuleFiles.push({ path: item.path, layer });
-      }
-    }
-  };
-
-  await loadRulesManifest(run.p.join(run.globalConfigDir, "rules.json"), "user");
   const ancestorsTopDown = [...run.workspaceDirs].reverse();
+  const ancestorDotDirs = new Map<string, string[]>();
+  const projectManifests = new Map<string, ManifestItem[]>();
+
   for (const dir of ancestorsTopDown) {
-    for (const dotDir of await dotDirsIn(run, dir)) {
-      await loadRulesManifest(run.p.join(dotDir, "rules.json"), "project");
-    }
-  }
-  if (run.personalRepoDir) {
-    for (const dotDir of await dotDirsIn(run, run.personalRepoDir)) {
-      await loadRulesManifest(run.p.join(dotDir, "rules.json"), "local", fallbackBase);
+    const dotDirs = await dotDirsIn(run, dir);
+    ancestorDotDirs.set(dir, dotDirs);
+    for (const dotDir of dotDirs) {
+      const expanded = await expandManifest(run, run.p.join(dotDir, "rules.json"), {
+        kind: "file",
+        fallbackBase,
+      });
+      projectExcludes.push(...expanded.excludes);
+      projectManifests.set(dotDir, expanded.items);
     }
   }
 
-  const isExcluded = (filePath: string): boolean => {
-    if (allExcludes.length === 0) return false;
-    const name = run.p.basename(filePath);
-    return matchesManifestFilter(name, name, allExcludes);
+  const personalDotDirs = run.personalRepoDir ? await dotDirsIn(run, run.personalRepoDir) : [];
+  const personalManifests = new Map<string, ManifestItem[]>();
+  for (const dotDir of personalDotDirs) {
+    const expanded = await expandManifest(run, run.p.join(dotDir, "rules.json"), {
+      kind: "file",
+      fallbackBase,
+      primaryBaseOverride: fallbackBase,
+    });
+    projectExcludes.push(...expanded.excludes);
+    personalManifests.set(dotDir, expanded.items);
+  }
+
+  const isExcluded = (name: string, relName: string, layer: ConfigLayer): boolean => {
+    if (projectExcludes.length > 0 && matchesManifestFilter(name, relName, projectExcludes)) {
+      return true;
+    }
+    if (
+      layer === "user" &&
+      globalExcludes.length > 0 &&
+      matchesManifestFilter(name, relName, globalExcludes)
+    ) {
+      return true;
+    }
+    return false;
   };
 
   const scanRulesDir = async (dir: string, layer: ConfigLayer): Promise<void> => {
-    const entries = await listDir(run, dir);
-    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const entries = [...(await listDir(run, dir))].sort((a, b) =>
+      compareCodepoint(a.name, b.name),
+    );
+    for (const entry of entries) {
       if (entry.isDirectory || !entry.name.endsWith(".md")) continue;
-      const full = run.p.join(dir, entry.name);
-      if (isExcluded(full)) continue;
-      await addModularRule(run, full, layer, seen, out);
+      if (isExcluded(entry.name, entry.name, layer)) continue;
+      await addModularRule(run, run.p.join(dir, entry.name), layer, seen, out);
+    }
+  };
+
+  const emitManifestItems = async (
+    items: readonly ManifestItem[],
+    layer: ConfigLayer,
+    reasonPrefix: string,
+  ): Promise<void> => {
+    for (const item of items) {
+      if (!item.name.endsWith(".md")) continue;
+      if (isExcluded(item.name, item.relName, layer)) continue;
+      await addRuleOrStandalone(run, item.path, layer, reasonPrefix, seen, out);
     }
   };
 
@@ -401,10 +544,11 @@ export async function collectAgyRules(
     out,
   );
 
-  // 2. Global modular rules (`~/.gemini/config/rules/*.md`).
+  // 2. Global modular rules (`~/.gemini/config/rules/*.md` + global `rules.json`).
   await scanRulesDir(run.p.join(run.globalConfigDir, "rules"), "user");
+  await emitManifestItems(globalManifest.items, "user", "global rules.json");
 
-  // 3. Repo ancestors down to workspace folder.
+  // 3. Repo ancestors down to workspace folder (with each dot-dir's `rules.json` in place).
   for (const dir of ancestorsTopDown) {
     const isWorkspace = dir === run.folder;
     const scopeNote = isWorkspace ? "workspace" : "parent folder";
@@ -426,7 +570,7 @@ export async function collectAgyRules(
       seen,
       out,
     );
-    for (const dotDir of await dotDirsIn(run, dir)) {
+    for (const dotDir of ancestorDotDirs.get(dir) ?? []) {
       await addStandaloneRule(
         run,
         run.p.join(dotDir, "AGENTS.md"),
@@ -446,74 +590,75 @@ export async function collectAgyRules(
         out,
       );
       await scanRulesDir(run.p.join(dotDir, "rules"), "project");
+      await emitManifestItems(
+        projectManifests.get(dotDir) ?? [],
+        "project",
+        `${scopeNote} rules.json`,
+      );
     }
   }
 
   // 4. Personal folder in a shared repo.
-  if (run.personalRepoDir) {
-    for (const dotDir of await dotDirsIn(run, run.personalRepoDir)) {
-      await addStandaloneRule(
-        run,
-        run.p.join(dotDir, "AGENTS.md"),
-        "agents-md",
-        "local",
-        "personal repo AGENTS.md (always loaded)",
-        seen,
-        out,
-      );
-      await addStandaloneRule(
-        run,
-        run.p.join(dotDir, "GEMINI.md"),
-        "gemini-md",
-        "local",
-        "personal repo GEMINI.md (always loaded)",
-        seen,
-        out,
-      );
-      await scanRulesDir(run.p.join(dotDir, "rules"), "local");
-    }
+  for (const dotDir of personalDotDirs) {
+    await addStandaloneRule(
+      run,
+      run.p.join(dotDir, "AGENTS.md"),
+      "agents-md",
+      "local",
+      "personal repo AGENTS.md (always loaded)",
+      seen,
+      out,
+    );
+    await addStandaloneRule(
+      run,
+      run.p.join(dotDir, "GEMINI.md"),
+      "gemini-md",
+      "local",
+      "personal repo GEMINI.md (always loaded)",
+      seen,
+      out,
+    );
+    await scanRulesDir(run.p.join(dotDir, "rules"), "local");
+    await emitManifestItems(
+      personalManifests.get(dotDir) ?? [],
+      "local",
+      "personal repo rules.json",
+    );
   }
 
-  // 5. Rules explicitly listed in `rules.json` manifests.
-  for (const item of manifestRuleFiles) {
-    if (isExcluded(item.path)) continue;
-    await addModularRule(run, item.path, item.layer, seen, out);
-  }
-
-  // 6. Enabled plugin rules (`<plugin>/rules/`).
+  // 5. Enabled plugin rules (`<plugin>/rules/`).
   for (const plugin of plugins) {
     if (!plugin.entry.enabled) continue;
     const rulesDir = run.p.join(plugin.root, "rules");
-    const entries = await listDir(run, rulesDir);
-    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const entries = [...(await listDir(run, rulesDir))].sort((a, b) =>
+      compareCodepoint(a.name, b.name),
+    );
+    for (const entry of entries) {
       if (entry.isDirectory || !entry.name.endsWith(".md")) continue;
-      const full = run.p.join(rulesDir, entry.name);
-      if (entry.name === "AGENTS.md") {
-        await addStandaloneRule(
-          run,
-          full,
-          "agents-md",
-          plugin.entry.layer,
-          `plugin ${plugin.entry.name} rule (always loaded)`,
-          seen,
-          out,
-          plugin.entry.name,
-        );
-      } else if (entry.name === "GEMINI.md") {
-        await addStandaloneRule(
-          run,
-          full,
-          "gemini-md",
-          plugin.entry.layer,
-          `plugin ${plugin.entry.name} rule (always loaded)`,
-          seen,
-          out,
-          plugin.entry.name,
-        );
-      } else {
-        await addModularRule(run, full, plugin.entry.layer, seen, out, plugin.entry.name);
-      }
+      await addRuleOrStandalone(
+        run,
+        run.p.join(rulesDir, entry.name),
+        plugin.entry.layer,
+        `plugin ${plugin.entry.name} rule`,
+        seen,
+        out,
+        plugin.entry.name,
+      );
     }
+  }
+
+  // 6. Check Antigravity's aggregate 20,000-token rules budget for always-on rules.
+  let totalAlwaysBytes = 0;
+  for (const entry of out) {
+    if (entry.loading === "always") {
+      totalAlwaysBytes += Math.min(entry.bytes ?? 0, RULE_FILE_BYTE_LIMIT);
+    }
+  }
+  const approxTokens = Math.ceil(totalAlwaysBytes / APPROX_BYTES_PER_TOKEN);
+  if (approxTokens > AGGREGATE_RULES_TOKEN_BUDGET) {
+    run.diagnostics.push(
+      `Always-on rules total ~${approxTokens} tokens (${totalAlwaysBytes} bytes), exceeding Antigravity's ${AGGREGATE_RULES_TOKEN_BUDGET}-token rules budget (over-budget rules may be demoted to file pointers at runtime)`,
+    );
   }
 
   return out;

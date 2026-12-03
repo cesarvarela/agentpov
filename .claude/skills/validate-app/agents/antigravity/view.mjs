@@ -25,6 +25,12 @@ const option = (name) => {
   return at >= 0 ? args[at + 1] : undefined;
 };
 const model = option("--model");
+const configDir = option("--config-dir");
+if (configDir) {
+  console.error(
+    `warning: agy does not support --config-dir (${configDir}); live agy will read ~/.gemini/config while app-view uses the override.`,
+  );
+}
 const positional = args.filter(
   (a, i) => !a.startsWith("--") && !["--model", "--config-dir"].includes(args[i - 1]),
 );
@@ -81,9 +87,11 @@ if (mcpRun.status === 0) {
     if (!trimmed) continue;
     const match = /^(\S+)\s+(\S+)\s+(\S+)\s*(.*)$/.exec(trimmed);
     if (!match) continue;
+    const status = match[3];
+    if (/^disabled$/i.test(status)) continue;
     rows.push({
       name: match[1],
-      status: match[3],
+      status,
       source: match[2],
     });
   }

@@ -39,6 +39,10 @@ const SESSION_KEYS = [
   "allowManagedHooksOnly",
   "disableWorkflows",
   "strictPluginOnlyCustomization",
+  "agentMode",
+  "toolPermission",
+  "enableTerminalSandbox",
+  "personal_customization_dir",
 ] as const;
 
 const MCP_KEYS = [
@@ -175,7 +179,9 @@ function readHooks(value: unknown): HookEvent[] {
       const rawEntries = rawGroup["hooks"];
       const entries = Array.isArray(rawEntries)
         ? rawEntries.filter(isRecord)
-        : [];
+        : hookBody(rawGroup)
+          ? [rawGroup]
+          : [];
       const matcher = rawGroup["matcher"];
       groups.push(
         typeof matcher === "string" ? { matcher, entries } : { entries },

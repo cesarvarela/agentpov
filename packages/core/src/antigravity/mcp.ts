@@ -13,6 +13,7 @@ function stringRecord(
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(value)) {
     if (typeof v === "string") out[k] = expand(v);
+    else if (typeof v === "number" || typeof v === "boolean") out[k] = String(v);
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }
@@ -33,7 +34,10 @@ async function readMcpConfigFile(
     return [];
   }
   const servers = parsed["mcpServers"];
-  if (!isRecord(servers)) return [];
+  if (!isRecord(servers)) {
+    run.diagnostics.push(`${clean}: mcp_config.json has no mcpServers object`);
+    return [];
+  }
 
   const expand = plugin
     ? (text: string) => expandAgyPluginRoot(text, plugin.root)
@@ -41,7 +45,10 @@ async function readMcpConfigFile(
 
   const out: McpServerEntry[] = [];
   for (const [rawName, rawServer] of Object.entries(servers)) {
-    if (!isRecord(rawServer)) continue;
+    if (!isRecord(rawServer)) {
+      run.diagnostics.push(`${clean}: mcpServers.${rawName} is not an object`);
+      continue;
+    }
     const name = plugin ? `${plugin.name}_${rawName}` : rawName;
     const command =
       typeof rawServer["command"] === "string" ? expand(rawServer["command"]) : undefined;
@@ -52,9 +59,9 @@ async function readMcpConfigFile(
       : [];
     const remoteUrl =
       typeof rawServer["serverUrl"] === "string"
-        ? rawServer["serverUrl"]
+        ? expand(rawServer["serverUrl"])
         : typeof rawServer["url"] === "string"
-          ? rawServer["url"]
+          ? expand(rawServer["url"])
           : undefined;
 
     let transport: McpServerEntry["transport"] = "unknown";

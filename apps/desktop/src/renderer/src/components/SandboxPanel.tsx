@@ -1,6 +1,7 @@
 import { Badge } from "@agentpov/ui";
 import type {
   PermissionDecision,
+  ResolvedContext,
   SandboxListItem,
   SandboxPathRule,
   SandboxSummary,
@@ -91,6 +92,7 @@ function listText(items: SandboxListItem[]): string {
 
 export function SandboxPanel({
   sandbox,
+  agent,
   targetKind,
   folder,
   homeDir,
@@ -98,6 +100,7 @@ export function SandboxPanel({
   onOpenSource,
 }: {
   sandbox: SandboxSummary | undefined;
+  agent?: ResolvedContext["agent"];
   targetKind: TargetKind;
   folder: string;
   homeDir: string;
@@ -107,6 +110,9 @@ export function SandboxPanel({
   // Nothing to say when nobody configured it: the default is off.
   if (!sandbox || (!sandbox.enabled.value && !sandbox.enabled.source)) return null;
 
+  const isAgy = agent === "antigravity";
+  const panelTitle = isAgy ? "Terminal sandbox" : "Bash sandbox";
+  const commandLabel = isAgy ? "Terminal" : "Bash";
   const enabledTarget = settingSource(sandbox.enabled, "sandbox:enabled");
   const here = targetKind === "directory" ? "in this folder" : "this file";
 
@@ -114,7 +120,7 @@ export function SandboxPanel({
     return (
       <Panel
         icon={<SandboxIcon className="text-om-muted" />}
-        title="Bash sandbox"
+        title={panelTitle}
         note={settingProvenance(sandbox.enabled, folder, homeDir)}
       >
         <RowButton
@@ -123,7 +129,9 @@ export function SandboxPanel({
           onClick={() => enabledTarget && onOpenSource(enabledTarget)}
         >
           <span className="text-om-muted text-[11px]">
-            Off. Bash commands run unsandboxed, under permission rules only.
+            {isAgy
+              ? "Off. Terminal commands run unsandboxed, under permission rules only."
+              : "Off. Bash commands run unsandboxed, under permission rules only."}
           </span>
         </RowButton>
       </Panel>
@@ -147,7 +155,7 @@ export function SandboxPanel({
   const flags = [
     {
       id: "autoAllowBashIfSandboxed",
-      label: "auto-allow Bash",
+      label: isAgy ? "auto-allow commands" : "auto-allow Bash",
       setting: sandbox.autoAllowBashIfSandboxed,
     },
     {
@@ -172,8 +180,12 @@ export function SandboxPanel({
   return (
     <Panel
       icon={<SandboxIcon className="text-om-muted" />}
-      title="Bash sandbox"
-      note="Bash commands only · Read, Edit and Write follow permission rules"
+      title={panelTitle}
+      note={
+        isAgy
+          ? "Terminal commands only · read_file and write_file follow permission rules"
+          : "Bash commands only · Read, Edit and Write follow permission rules"
+      }
     >
       {verdicts.map(({ access, verdict, rule }) => {
         const key = `sandbox:verdict:${access}`;
@@ -189,7 +201,7 @@ export function SandboxPanel({
             >
               {ACCESS[verdict]}
             </Badge>
-            <span className="shrink-0 font-mono text-xs">Bash {access}</span>
+            <span className="shrink-0 font-mono text-xs">{commandLabel} {access}</span>
             <span className="text-om-muted shrink-0 text-[11px]">{here}</span>
             <span
               className="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]"

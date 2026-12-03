@@ -157,6 +157,7 @@ app.whenReady().then(() => {
         homeDir: backend.homeDir,
         platform: backend.platform,
         targetKind,
+        ...(backend.user ? { user: backend.user } : {}),
         ...(configDir ? { configDir } : {}),
         ...(codexHome ? { codexHome } : {}),
       });
