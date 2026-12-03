@@ -1,7 +1,6 @@
 import {
   ancestorsOf,
   listDir,
-  managedDirFor,
   projectClaudeDir,
   readText,
   sizeOf,
@@ -11,7 +10,8 @@ import {
 import { frontmatterList, parseFrontmatterFields, summarize } from "./frontmatter.js";
 import { globCoversDirectory, globToRegExp, matchGlob } from "./glob.js";
 import { descendingChain, toAbsolute, toPosix } from "./paths.js";
-import { asBoolean, asString, effectiveSetting } from "./settings.js";
+import { blockReadsOutsideWorkingDirectories } from "./permissions.js";
+import { asString, effectiveSetting } from "./settings.js";
 import {
   type ConfigLayer,
   type EffectiveSettings,
@@ -246,11 +246,8 @@ function autoMemoryDirectory(run: ResolveRun, settings: SettingsEntry[]): string
     return run.p.join(userClaudeDir(run), "projects", projectSlug(run.repoRoot), "memory");
   }
   if (setting.source.layer === "project") {
-    const block = effectiveSetting(settings, "permissions.blockReadsOutsideWorkingDirectories", {
-      parse: asBoolean,
-      default: false,
-    });
-    if (block.value) {
+    // Any source setting it to true applies; a later false can't lift it.
+    if (blockReadsOutsideWorkingDirectories(settings)) {
       run.diagnostics.push(
         `autoMemoryDirectory from ${setting.source.path} loads no auto memory while permissions.blockReadsOutsideWorkingDirectories is on`,
       );
@@ -342,20 +339,34 @@ export function expandBraces(pattern: string): string[] {
   return out;
 }
 
+/**
+ * How deep `listRuleFiles` descends. The real reader follows directory
+ * symlinks, so a symlink loop would otherwise recurse until the OS gives up.
+ */
+const MAX_RULE_DEPTH = 16;
+
 /** Every `.md` file under `root`, recursively, in stable path order. */
 async function listRuleFiles(run: ResolveRun, root: string): Promise<string[]> {
   const out: string[] = [];
-  const walk = async (dir: string): Promise<void> => {
+  let capped = false;
+  const walk = async (dir: string, depth: number): Promise<void> => {
     const entries = [...(await listDir(run, dir))].sort((a, b) =>
       a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
     );
     for (const entry of entries) {
       const path = run.p.join(dir, entry.name);
-      if (entry.isDirectory) await walk(path);
-      else if (entry.name.toLowerCase().endsWith(".md")) out.push(path);
+      if (entry.isDirectory) {
+        if (depth >= MAX_RULE_DEPTH) capped = true;
+        else await walk(path, depth + 1);
+      } else if (entry.name.toLowerCase().endsWith(".md")) out.push(path);
     }
   };
-  await walk(root);
+  await walk(root, 0);
+  if (capped) {
+    run.diagnostics.push(
+      `${root}: rules nested more than ${MAX_RULE_DEPTH} folders deep were not read (a symlink loop?)`,
+    );
+  }
   return out.sort();
 }
 
@@ -628,7 +639,7 @@ export async function collectMemory(
   };
 
   await emit([
-    { path: p.join(managedDirFor(run.platform), "CLAUDE.md"), layer: "managed", scopedToFile: false },
+    { path: p.join(run.managedDir, "CLAUDE.md"), layer: "managed", scopedToFile: false },
   ]);
   const inline = managedInlineEntry(run, settings);
   if (inline) out.push(inline);

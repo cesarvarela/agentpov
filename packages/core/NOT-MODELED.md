@@ -1,6 +1,8 @@
 # What the resolver doesn't model yet
 
-Checked against Claude Code 2.1.280 (docs as of 2.1.283). Everything else the
+Checked against Claude Code 2.1.280 (docs as of 2.1.283); local-settings
+precedence, the `cc-plugin-agents-md` plugin ID and the no-rule verdicts were
+rechecked against 2.1.329 and its docs. Everything else the
 docs describe for instructions, settings, permissions, hooks, skills,
 subagents, MCP, plugins, output styles, workflows and the Bash sandbox is
 modeled and validated with `.claude/skills/validate-app`.
@@ -13,7 +15,12 @@ Grouped by how much each one changes what the app shows.
   folder is trusted: project plugins (including `.claude/skills` plugins and
   their MCP servers), project subagents' frontmatter `hooks`,
   `permissions.additionalDirectories` from project settings,
-  `extraKnownMarketplaces`. The resolver assumes a trusted folder. Trust is
+  `extraKnownMarketplaces`, and project `permissions.allow` rules (/settings,
+  /permissions; `deny` and `ask` apply right away, and an untracked
+  `settings.local.json` skips the wait). /settings also says "most `env`
+  values", while /permissions lists `env` as used before trust. The
+  resolver assumes a trusted folder, so those allow rules count as live.
+  Trust is
   recorded per project in `~/.claude.json`, so it can be read and shown as
   "needs trust" instead of loaded. `claude -p` never grants trust.
 - **Managed sources other than files.** Server-managed settings (claude.ai or
@@ -36,8 +43,17 @@ Grouped by how much each one changes what the app shows.
 - `@imports` inside the managed `claudeMd` text.
 - A `CLAUDE.md` that symlinks to `AGENTS.md` shows twice: `FileSystemReader`
   can't see symlinks.
-- `permissions.blockReadsOutsideWorkingDirectories` only feeds the sandbox
-  verdict, not the Read verdict.
+- No-rule verdicts (`defaultVerdicts`): auto mode's classifier and plan
+  approval are named, not predicted; a write inside the working directory
+  that a symlink resolves outside it still prompts in Claude Code, but the
+  reader can't see symlinks; the protected-path list is taken from the
+  2.1.329 binary and matched by name only.
+- `settings.local.json` stays in the folder when the repo root, its `.git` or
+  its `.claude` belongs to another user; ownership isn't visible, so the root
+  file is always used.
+- A Windows absolute specifier such as `Read(C:\secrets\**)` is joined
+  onto the settings directory; Claude Code's own handling of that form is
+  unverified (`//c/...` is the documented one).
 - Sandbox details: `$TMPDIR` as a default writable path,
   `network.strictAllowlist`, the exact protected-path list.
 

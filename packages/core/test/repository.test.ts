@@ -104,9 +104,35 @@ describe("a project opened below its repository root", () => {
     const { settings } = await run(nested, "/work/repo/mid/app");
     expect(settings.map((s) => [s.path, s.layer])).toEqual([
       ["/work/repo/mid/app/.claude/settings.json", "project"],
-      ["/work/repo/.claude/settings.local.json", "local"],
       ["/work/repo/mid/app/.claude/settings.local.json", "local"],
+      ["/work/repo/.claude/settings.local.json", "local"],
     ]);
+  });
+
+  // Observed on Claude Code 2.1.329: with defaultMode acceptEdits at the repo
+  // root and plan in the subfolder's file, a session started in the subfolder
+  // reports acceptEdits; with only the subfolder's file, plan. Docs
+  // (/settings): "the root's value applies".
+  it("lets the repo root's settings.local.json win over one left in the folder", async () => {
+    const files = {
+      "/work/repo/.git/HEAD": "",
+      "/work/repo/.claude/settings.local.json": JSON.stringify({ permissions: { defaultMode: "acceptEdits" } }),
+      "/work/repo/sub/.claude/settings.local.json": JSON.stringify({ permissions: { defaultMode: "plan" } }),
+    };
+    expect((await run(files, "/work/repo/sub")).effective.permissionMode.value).toBe("acceptEdits");
+    const folderOnly = { ...files };
+    delete (folderOnly as Record<string, string>)["/work/repo/.claude/settings.local.json"];
+    expect((await run(folderOnly, "/work/repo/sub")).effective.permissionMode.value).toBe("plan");
+  });
+
+  it("keeps local settings in the folder when the repo root is the home directory", async () => {
+    const files = {
+      [`${HOME}/.git/HEAD`]: "",
+      [`${HOME}/.claude/settings.local.json`]: "{}",
+      [`${HOME}/proj/.claude/settings.local.json`]: "{}",
+    };
+    const { settings } = await run(files, `${HOME}/proj`);
+    expect(settings.map((s) => s.path)).toEqual([`${HOME}/proj/.claude/settings.local.json`]);
   });
 
   it("stays inside the folder when there is no repository", async () => {

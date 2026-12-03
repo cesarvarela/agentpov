@@ -373,7 +373,7 @@ export interface EffectiveValue<T> {
   note?: string;
 }
 
-/** `pluginConfigs["agents-md@builtin"].options.instructionFiles`. */
+/** `pluginConfigs["cc-plugin-agents-md@builtin"].options.instructionFiles` (or the legacy `agents-md@builtin`). */
 export type InstructionFilesMode =
   | "claude-md-or-agents-md"
   | "claude-md-and-agents-md"
@@ -453,6 +453,19 @@ export interface SandboxSummary {
   } | null;
 }
 
+/**
+ * What the agent does with a file-tool call on the target when no permission
+ * rule matches it, decided by the agent's resolver (mode, working
+ * directories, protected paths). A matching rule still decides first.
+ */
+export interface DefaultVerdict {
+  /** Tool name as shown in the verdict row, e.g. `Read`, `Edit`. */
+  tool: string;
+  decision: PermissionDecision;
+  /** Short reason, e.g. "acceptEdits approves edits in the working directories". */
+  reason: string;
+}
+
 /** Effective settings merged across all layers, with provenance kept. */
 export interface SettingsEntry extends ConfigSource {
   /** Parsed JSON body of the settings file. */
@@ -484,6 +497,11 @@ export interface ResolvedContext {
   workflows: WorkflowEntry[];
   sandbox: SandboxSummary;
   effective: EffectiveSettings;
+  /**
+   * The no-rule outcome for each file tool, when the agent's resolver models
+   * it (Claude Code does). Absent means the consumer falls back to its own default.
+   */
+  defaultVerdicts?: DefaultVerdict[];
   /** Non-fatal problems hit while resolving (unreadable file, bad JSON, ...). */
   diagnostics: string[];
 }
