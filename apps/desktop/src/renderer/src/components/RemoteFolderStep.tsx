@@ -3,7 +3,7 @@ import { Button } from "@agentpov/ui";
 
 import type { RemoteInfo } from "../../../shared/ipc";
 import { errorMessage } from "../lib/errors";
-import { compactPath, displayPath } from "../lib/paths";
+import { displayPath } from "../lib/paths";
 import {
   crumbsFor,
   filterDirs,
@@ -45,14 +45,17 @@ export function RemoteFolderStep({
 }: RemoteFolderStepProps) {
   const api = window.agentpov;
   const { host, homeDir } = info;
+  // The path field is the one source of truth: Open opens exactly what it says.
   const [input, setInput] = useState(() =>
     initialPath ? displayPath(initialPath, null, homeDir) : "~/",
   );
   const parsed = splitBrowseInput(input, homeDir);
   const dir = parsed?.dir ?? null;
   const query = parsed?.query ?? "";
-  // -1 means no row picked: Enter opens the folder being listed.
-  const [selected, setSelected] = useState(() => (initialPath ? 0 : -1));
+  // What filters the list: what the user typed. Arrow keys write a folder's
+  // name into the field without narrowing the list to it. A remembered folder
+  // starts picked, with its siblings listed.
+  const [filter, setFilter] = useState("");
   const [listing, setListing] = useState<Listing | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
@@ -87,34 +90,31 @@ export function RemoteFolderStep({
   }, [api, host, dir]);
 
   const names = listing?.dir === dir && listing.state === "ready" ? listing.names : null;
-  const items = useMemo(() => (names ? filterDirs(names, query) : []), [names, query]);
-  const highlighted = selected >= 0 ? items[selected] : undefined;
-
-  // What Open and Enter open: the highlighted folder, else the typed path.
-  const target =
-    dir === null
-      ? null
-      : highlighted !== undefined
-        ? joinPath(dir, highlighted)
-        : query
-          ? joinPath(dir, query)
-          : dir;
+  const items = useMemo(() => (names ? filterDirs(names, filter) : []), [names, filter]);
+  const target = dir === null ? null : query ? joinPath(dir, query) : dir;
 
   useEffect(() => {
     listRef.current
-      ?.querySelector('[data-selected="true"]')
+      ?.querySelector('[data-picked="true"]')
       ?.scrollIntoView({ block: "nearest" });
-  }, [selected, items]);
+  }, [query, items]);
 
   const edit = (value: string) => {
     setInput(value);
+    setFilter(splitBrowseInput(value, homeDir)?.query ?? "");
     setError(null);
-    setSelected(splitBrowseInput(value, homeDir)?.query ? 0 : -1);
   };
 
   const enter = (path: string) => {
     edit(inputFor(path, homeDir));
     inputRef.current?.focus();
+  };
+
+  /** Writes a listed folder's name into the field, keeping the list as it is. */
+  const pick = (name: string) => {
+    if (dir === null) return;
+    setInput(displayPath(joinPath(dir, name), null, homeDir));
+    setError(null);
   };
 
   const open = async () => {
@@ -135,15 +135,21 @@ export function RemoteFolderStep({
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "ArrowDown") {
+    const index = items.indexOf(query);
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      setSelected((index) => Math.min(index + 1, items.length - 1));
-    } else if (event.key === "ArrowUp") {
+      if (items.length === 0) return;
+      const next =
+        event.key === "ArrowDown"
+          ? Math.min(index + 1, items.length - 1)
+          : Math.max(index === -1 ? items.length - 1 : index - 1, 0);
+      pick(items[next]!);
+    } else if (event.key === "Tab" && !event.shiftKey && dir !== null) {
+      // Completes the picked folder, else the first match, and goes into it.
+      const name = index >= 0 ? query : items[0];
+      if (name === undefined) return;
       event.preventDefault();
-      setSelected((index) => Math.max(index - 1, query ? 0 : -1));
-    } else if (event.key === "Tab" && !event.shiftKey && dir !== null && highlighted !== undefined) {
-      event.preventDefault();
-      enter(joinPath(dir, highlighted));
+      enter(joinPath(dir, name));
     } else if (event.key === "Enter") {
       event.preventDefault();
       void open();
@@ -151,8 +157,6 @@ export function RemoteFolderStep({
   };
 
   const crumbs = dir === null ? [] : crumbsFor(dir, homeDir);
-  // The footer names the folder Open will open; long paths keep their last segments.
-  const targetLabel = target === null ? null : compactPath(target, homeDir, 3);
 
   let body: React.ReactNode;
   if (dir === null) {
@@ -162,22 +166,20 @@ export function RemoteFolderStep({
   } else if (!names) {
     body = <Notice>Listing {displayPath(dir, null, homeDir)}…</Notice>;
   } else if (items.length === 0) {
-    body = <Notice>{query ? `No folders matching "${query}"` : "No folders here"}</Notice>;
+    body = <Notice>{filter ? `No folders matching "${filter}"` : "No folders here"}</Notice>;
   } else {
     body = (
       <ul ref={listRef} className="py-1">
-        {items.map((name, index) => (
+        {items.map((name) => (
           <li key={name}>
             <button
               type="button"
-              data-selected={index === selected}
-              // Like a system Open panel: click selects, double-click goes in.
-              // The path field keeps focus so the keys keep working.
+              data-picked={name === query}
+              // Clicking goes into the folder; the field keeps focus for the keys.
               onMouseDown={(event) => event.preventDefault()}
-              onClick={() => setSelected(index)}
-              onDoubleClick={() => enter(joinPath(dir, name))}
+              onClick={() => enter(joinPath(dir, name))}
               className={`flex w-full cursor-pointer items-center gap-2 px-2.5 py-1 text-left transition-colors ${
-                index === selected ? "om-prism-row-active" : "hover:bg-om-raised/60"
+                name === query ? "om-prism-row-active" : "hover:bg-om-raised/60"
               }`}
             >
               <FolderIcon className="text-om-muted size-3.5 shrink-0" />
@@ -196,12 +198,6 @@ export function RemoteFolderStep({
       onClose={onClose}
       footer={
         <>
-          <span
-            className="text-om-muted mr-auto min-w-0 flex-1 truncate font-mono text-[11px]"
-            title={target ?? undefined}
-          >
-            {targetLabel}
-          </span>
           <Button variant="ghost" size="sm" onClick={onBack}>
             Back
           </Button>
@@ -265,7 +261,7 @@ export function RemoteFolderStep({
       </div>
       <div className="border-om-border h-[240px] overflow-y-auto rounded-md border">{body}</div>
       <p className="text-om-muted text-[11px]">
-        Click selects, double-click or Tab goes in, Enter opens. Type to filter.
+        Click goes into a folder. ↑↓ picks one, Tab completes, Enter opens the path above.
       </p>
       {error ? (
         <p className="text-om-deny whitespace-pre-wrap font-mono text-[11px]">{error}</p>
