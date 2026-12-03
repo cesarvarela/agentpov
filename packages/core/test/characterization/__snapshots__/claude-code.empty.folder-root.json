@@ -1,0 +1,88 @@
+{
+  "agent": "claude-code",
+  "folder": "/Users/dev/projects/empty",
+  "file": "/Users/dev/projects/empty",
+  "targetKind": "directory",
+  "memory": [],
+  "settings": [],
+  "permissions": [],
+  "hooks": [],
+  "skills": [],
+  "agents": [],
+  "mcpServers": [],
+  "plugins": [],
+  "outputStyles": [],
+  "workflows": [],
+  "sandbox": {
+    "enabled": {
+      "value": false,
+      "key": "sandbox.enabled"
+    },
+    "autoAllowBashIfSandboxed": {
+      "value": true,
+      "key": "sandbox.autoAllowBashIfSandboxed"
+    },
+    "allowUnsandboxedCommands": {
+      "value": true,
+      "key": "sandbox.allowUnsandboxedCommands"
+    },
+    "filesystemDisabled": {
+      "value": false,
+      "key": "sandbox.filesystem.disabled"
+    },
+    "excludedCommands": [],
+    "filesystem": [],
+    "allowedDomains": [],
+    "deniedDomains": [],
+    "target": null
+  },
+  "effective": {
+    "permissionMode": {
+      "value": "default",
+      "key": "permissions.defaultMode"
+    },
+    "outputStyle": {
+      "value": "Default",
+      "key": "outputStyle"
+    },
+    "instructionFiles": {
+      "value": "claude-md-or-agents-md",
+      "key": "pluginConfigs.cc-plugin-agents-md@builtin.options.instructionFiles"
+    },
+    "autoMemory": {
+      "value": true,
+      "key": "autoMemoryEnabled"
+    },
+    "disableAllHooks": {
+      "value": false,
+      "key": "disableAllHooks"
+    },
+    "allowManagedHooksOnly": {
+      "value": false,
+      "key": "allowManagedHooksOnly"
+    },
+    "workflows": {
+      "value": true,
+      "key": "enableWorkflows",
+      "note": "on by default, except on the Pro plan"
+    }
+  },
+  "defaultVerdicts": [
+    {
+      "tool": "Read",
+      "decision": "allow",
+      "reason": "reads inside the working directories don't prompt"
+    },
+    {
+      "tool": "Edit",
+      "decision": "ask",
+      "reason": "Claude Code prompts before edits"
+    },
+    {
+      "tool": "Write",
+      "decision": "ask",
+      "reason": "Claude Code prompts before edits"
+    }
+  ],
+  "diagnostics": []
+}

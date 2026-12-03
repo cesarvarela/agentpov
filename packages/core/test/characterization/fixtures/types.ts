@@ -5,6 +5,8 @@ export interface CharacterizationTarget {
   /** Absolute path of the target. */
   target: string;
   targetKind: "file" | "directory";
+  /** Per-target resolver options, merged over the fixture's (Codex startup directory). */
+  options?: { workingDirectory?: string };
 }
 
 export interface CharacterizationFixture {

@@ -1,0 +1,71 @@
+{
+  "agent": "grok-build",
+  "folder": "/Users/dev/projects/empty",
+  "file": "/Users/dev/projects/empty/src/index.ts",
+  "targetKind": "file",
+  "memory": [],
+  "settings": [],
+  "permissions": [],
+  "hooks": [],
+  "skills": [],
+  "agents": [],
+  "mcpServers": [],
+  "plugins": [],
+  "outputStyles": [],
+  "workflows": [],
+  "sandbox": {
+    "enabled": {
+      "value": false,
+      "key": "sandbox.mode"
+    },
+    "autoAllowBashIfSandboxed": {
+      "value": false,
+      "key": "sandbox.autoAllowBashIfSandboxed"
+    },
+    "allowUnsandboxedCommands": {
+      "value": true,
+      "key": "sandbox.allowUnsandboxedCommands"
+    },
+    "filesystemDisabled": {
+      "value": true,
+      "key": "sandbox.filesystem.disabled"
+    },
+    "excludedCommands": [],
+    "filesystem": [],
+    "allowedDomains": [],
+    "deniedDomains": [],
+    "target": null
+  },
+  "effective": {
+    "permissionMode": {
+      "value": "default",
+      "key": "approvalMode",
+      "note": "unset in CLI config; Grok Build asks unless a rule matches"
+    },
+    "outputStyle": {
+      "value": "Default",
+      "key": "outputStyle"
+    },
+    "instructionFiles": {
+      "value": "claude-md-or-agents-md",
+      "key": "instructionFiles"
+    },
+    "autoMemory": {
+      "value": true,
+      "key": "autoMemoryEnabled"
+    },
+    "disableAllHooks": {
+      "value": false,
+      "key": "disableAllHooks"
+    },
+    "allowManagedHooksOnly": {
+      "value": false,
+      "key": "allowManagedHooksOnly"
+    },
+    "workflows": {
+      "value": true,
+      "key": "enableWorkflows"
+    }
+  },
+  "diagnostics": []
+}

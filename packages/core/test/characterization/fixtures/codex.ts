@@ -22,6 +22,13 @@ export const codexFixture: CharacterizationFixture = {
     { name: "file-src-api-handler", target: `${FOLDER}/src/api/handler.ts`, targetKind: "file" },
     { name: "folder-root", target: FOLDER, targetKind: "directory" },
     { name: "folder-src-api", target: `${FOLDER}/src/api`, targetKind: "directory" },
+    // "Use selected folder": the startup directory moves to src/api.
+    {
+      name: "folder-src-api-started-there",
+      target: `${FOLDER}/src/api`,
+      targetKind: "directory",
+      options: { workingDirectory: `${FOLDER}/src/api` },
+    },
   ],
   files: {
     [`${FOLDER}/.git/HEAD`]: "ref: refs/heads/main\n",

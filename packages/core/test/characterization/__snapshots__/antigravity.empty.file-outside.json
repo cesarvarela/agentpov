@@ -1,0 +1,77 @@
+{
+  "agent": "antigravity",
+  "folder": "/Users/dev/projects/empty",
+  "file": "/Users/dev/notes/todo.md",
+  "targetKind": "file",
+  "memory": [],
+  "settings": [],
+  "permissions": [],
+  "hooks": [],
+  "skills": [],
+  "agents": [],
+  "mcpServers": [],
+  "plugins": [],
+  "outputStyles": [],
+  "workflows": [],
+  "sandbox": {
+    "enabled": {
+      "value": true,
+      "key": "agentMode",
+      "note": "enabled by default in auto/default preset when sandbox is available"
+    },
+    "autoAllowBashIfSandboxed": {
+      "value": true,
+      "key": "agentMode"
+    },
+    "allowUnsandboxedCommands": {
+      "value": true,
+      "key": "allowUnsandboxedCommands",
+      "note": "commands outside the sandbox prompt (or are evaluated in auto mode)"
+    },
+    "filesystemDisabled": {
+      "value": false,
+      "key": "enableTerminalSandbox"
+    },
+    "excludedCommands": [],
+    "filesystem": [],
+    "allowedDomains": [],
+    "deniedDomains": [],
+    "target": {
+      "read": "denied",
+      "write": "denied",
+      "reason": "outside workspace mounts"
+    }
+  },
+  "effective": {
+    "permissionMode": {
+      "value": "auto",
+      "key": "agentMode",
+      "note": "default when terminal sandbox is available"
+    },
+    "outputStyle": {
+      "value": "Default",
+      "key": "outputStyle"
+    },
+    "instructionFiles": {
+      "value": "gemini-md-and-agents-md",
+      "key": "instructionFiles"
+    },
+    "autoMemory": {
+      "value": false,
+      "key": "autoMemory"
+    },
+    "disableAllHooks": {
+      "value": false,
+      "key": "disableAllHooks"
+    },
+    "allowManagedHooksOnly": {
+      "value": false,
+      "key": "allowManagedHooksOnly"
+    },
+    "workflows": {
+      "value": false,
+      "key": "workflows"
+    }
+  },
+  "diagnostics": []
+}

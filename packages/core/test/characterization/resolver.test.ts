@@ -11,10 +11,10 @@ import { describe, expect, it } from "vitest";
 
 import { resolveAgentContext } from "../../src/index.js";
 import { memfs } from "../memfs.js";
-import { FIXTURES } from "./fixtures/index.js";
+import { EMPTY_FIXTURES, FIXTURES } from "./fixtures/index.js";
 
 describe("resolveAgentContext characterization", () => {
-  for (const fixture of FIXTURES) {
+  for (const fixture of [...FIXTURES, ...EMPTY_FIXTURES]) {
     describe(fixture.provider, () => {
       for (const target of fixture.targets) {
         it(target.name, async () => {
@@ -24,6 +24,7 @@ describe("resolveAgentContext characterization", () => {
             platform: "darwin",
             targetKind: target.targetKind,
             ...fixture.options,
+            ...target.options,
           });
           await expect(`${JSON.stringify(context, null, 2)}\n`).toMatchFileSnapshot(
             `__snapshots__/${fixture.provider}.${target.name}.json`,

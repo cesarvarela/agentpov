@@ -13,9 +13,14 @@ same fixtures.
 | Provider | Targets | Exercises |
 |---|---|---|
 | `claude-code` | `src/api/handler.ts`, root, `src/api`, `~/.claude/CLAUDE.md` | managed/user/project/local settings, CLAUDE.md + `@import`, CLAUDE.local.md, directory CLAUDE.md, rules with and without `paths:`, auto memory, permission rules across layers (same rule in two layers, different-path deny vs allow, ignored `Write(path)`), settings and plugin hooks, malformed hook group, personal/project/nested/plugin/command skills with shadowing, subagents with shadowing, `.mcp.json` approved/disabled/unapproved plus a `disabled: true` server, `~/.claude.json` user and local servers, enabled and disabled marketplace plugins, output style, workflow, sandbox, `acceptEdits` mode, `blockReadsOutsideWorkingDirectories`, broken `managed-settings.d` drop-in |
-| `codex` | `src/api/handler.ts`, root, `src/api` (profile `review`) | system/user/profile/trusted project layers, requirements conflict, AGENTS.override.md shadowing AGENTS.md, skills incl. one disabled by `skills.config`, agents with shadowing and a broken TOML agent, hooks.json, rule files, MCP servers incl. `enabled = false`, plugins on/off, `shell_environment_policy.set` |
-| `antigravity` | `src/api/handler.ts`, `.env`, root, `src/api` | GEMINI.md/AGENTS.md with `@[label](path)` include, all rule triggers plus an invalid one (diagnostic), config.json / CLI settings / project grants across layers, named hook groups incl. a disabled group, plugin hooks/rules/MCP, MCP with `disabled: true`, skill and agent shadowing, auto-mode terminal sandbox, sensitive `.env` |
-| `grok-build` | `src/api/handler.ts`, root, `src/api` | AGENTS.md chain, `.cursor/rules` (always/glob/description/manual), CLI permissions across user/project, user + project + plugin hooks, broken managed hooks.json, MCP in both files incl. `disabled: true`, skill/command/agent shadowing, nested skill, local plugin, CLI sandbox |
+| `codex` | `src/api/handler.ts`, root, `src/api`, `src/api` as startup directory (profile `review`) | system/user/profile/trusted project layers, requirements conflict, AGENTS.override.md shadowing AGENTS.md, skills incl. one disabled by `skills.config`, agents with shadowing and a broken TOML agent, hooks.json, rule files, MCP servers incl. `enabled = false`, plugins on/off, `shell_environment_policy.set` |
+| `antigravity` | `src/api/handler.ts`, `README.md` (no rule), `.env`, root, `src/api` | GEMINI.md/AGENTS.md with `@[label](path)` include, all rule triggers plus an invalid one (diagnostic), config.json / CLI settings / project grants across layers, named hook groups incl. a disabled group, plugin hooks/rules/MCP, MCP with `disabled: true`, skill and agent shadowing, auto-mode terminal sandbox, sensitive `.env` |
+| `grok-build` | `src/api/handler.ts`, `README.md` (no rule), root, `src/api` | AGENTS.md chain, `.cursor/rules` (always/glob/description/manual), CLI permissions across user/project, user + project + plugin hooks, broken managed hooks.json, MCP in both files incl. `disabled: true`, skill/command/agent shadowing, nested skill, local plugin, CLI sandbox |
+
+`fixtures/empty.ts` adds a near-empty fixture per provider (a bare git repo at
+`/Users/dev/projects/empty`; targets: a file inside, a file outside, the root
+folder), snapshotted as `<provider>.empty.<target>.json`. They pin the
+defaults: permission mode, no-rule verdicts, sandbox off.
 
 ## Known-wrong behaviour frozen on purpose
 

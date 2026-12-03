@@ -19,6 +19,8 @@ export const grokBuildFixture: CharacterizationFixture = {
   targets: [
     // Known-wrong (c): duplicate Read verdict row, losing allow still "matches this file".
     { name: "file-src-api-handler", target: `${FOLDER}/src/api/handler.ts`, targetKind: "file" },
+    // No rule matches: the verdicts fall back to the agent's default wording.
+    { name: "file-readme-no-rule", target: `${FOLDER}/README.md`, targetKind: "file" },
     { name: "folder-root", target: FOLDER, targetKind: "directory" },
     { name: "folder-src-api", target: `${FOLDER}/src/api`, targetKind: "directory" },
   ],

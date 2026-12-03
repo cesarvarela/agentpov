@@ -1,0 +1,31 @@
+{
+  "agent": "codex",
+  "folder": "/Users/dev/projects/empty",
+  "file": "/Users/dev/notes/todo.md",
+  "targetKind": "file",
+  "workingDirectory": "/Users/dev/projects/empty",
+  "projectRoot": "/Users/dev/projects/empty",
+  "codexHome": "/Users/dev/.codex",
+  "profiles": [],
+  "trust": "unknown",
+  "trustPreview": false,
+  "instructions": [],
+  "settings": [],
+  "effective": {},
+  "effectiveSettings": [],
+  "requirements": [],
+  "skills": [],
+  "agents": [],
+  "mcpServers": [],
+  "hooks": [],
+  "plugins": [],
+  "ruleFiles": [],
+  "diagnostics": [],
+  "startupErrors": [],
+  "limitations": [
+    "Disk configuration preview. Running chats may have CLI overrides, cloud/MDM policies, built-in defaults and session permissions that are not available here.",
+    "Startup checks cover known configuration errors. The installed runtime can reject additional settings.",
+    "Command rules and managed requirements are shown for inspection, not executed. This view does not predict whether a particular tool call will be approved.",
+    "Plugin entries reflect local configuration; plugin-bundled capabilities, account connectors and runtime memory are not expanded. MCP connectivity and hook trust are not checked."
+  ]
+}

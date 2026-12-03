@@ -20,6 +20,8 @@ export const antigravityFixture: CharacterizationFixture = {
   targets: [
     { name: "file-src-api-handler", target: `${FOLDER}/src/api/handler.ts`, targetKind: "file" },
     { name: "file-env", target: `${FOLDER}/.env`, targetKind: "file" },
+    // No rule matches: the verdicts fall back to the agent's default wording.
+    { name: "file-readme-no-rule", target: `${FOLDER}/README.md`, targetKind: "file" },
     { name: "folder-root", target: FOLDER, targetKind: "directory" },
     { name: "folder-src-api", target: `${FOLDER}/src/api`, targetKind: "directory" },
   ],
