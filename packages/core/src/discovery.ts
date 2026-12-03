@@ -34,12 +34,29 @@ function frontmatterBody(content: string): string {
   return match?.[1] ?? "";
 }
 
+/**
+ * Splits `Read, Grep` / `Read Grep` / `[Read, Grep]` into names. Commas and
+ * whitespace separate items only outside parentheses, so a tool specifier
+ * such as `Bash(git status)` stays one item.
+ */
 function splitInlineList(value: string): string[] {
   let text = value.trim();
   if (text.startsWith("[") && text.endsWith("]")) text = text.slice(1, -1);
-  return text
-    .split(/[,\n]/)
-    .flatMap((part) => part.split(/\s+/))
+  const parts: string[] = [];
+  let current = "";
+  let depth = 0;
+  for (const char of text) {
+    if (char === "(") depth += 1;
+    else if (char === ")" && depth > 0) depth -= 1;
+    if (depth === 0 && /[,\s]/.test(char)) {
+      parts.push(current);
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  parts.push(current);
+  return parts
     .map((part) => part.trim().replace(/^["']|["']$/g, ""))
     .filter((part) => part.length > 0);
 }

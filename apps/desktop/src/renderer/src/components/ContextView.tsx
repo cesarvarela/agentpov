@@ -7,6 +7,7 @@ import type {
 
 import {
   editHooks,
+  defaultVerdictFor,
   instructionEntries,
   isInstructionFile,
   layerLabel,
@@ -141,6 +142,7 @@ function FileContextView({
           decision: verdictFor(context, tool),
           call: `${tool}(${rel})`,
           rule,
+          preset: defaultVerdictFor(context, tool),
         };
       })
     : [];
@@ -324,6 +326,8 @@ function FileContextView({
                             folder,
                             homeDir,
                           )}`
+                        : verdict.preset
+                          ? `no rule matches · ${verdict.preset.reason}`
                         : context.agent === "antigravity"
                           ? verdict.decision === "allow"
                             ? "inside workspace · Antigravity allows by default"

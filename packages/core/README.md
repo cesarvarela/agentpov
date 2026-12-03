@@ -50,23 +50,28 @@ as absolute. Missing files are never errors — anything present but unusable
 
 ## Precedence
 
-Layers are applied lowest to highest; a later layer wins:
+For a single setting the strongest file wins, highest first:
 
 ```
-Managed  →  User  →  Project  →  Local  →  Directory
+Managed  >  Local  >  Project  >  User
 ```
 
 | Layer | Typical source |
 |---|---|
 | Managed | system-wide managed policy settings |
+| Local | `<repo root>/.claude/settings.local.json` (git-ignored, per-developer); one left in the folder by an older Claude Code still loads, below the root's |
+| Project | `<folder>/.claude/settings.json`, `<repo>/CLAUDE.md` |
 | User | `~/.claude/` (settings, CLAUDE.md, skills, agents) |
-| Project | `<repo>/.claude/settings.json`, `<repo>/CLAUDE.md` |
-| Local | `<repo>/.claude/settings.local.json` (git-ignored, per-developer) |
-| Directory | `CLAUDE.md` / config in subdirectories on the path to the file |
+| Directory | `CLAUDE.md` and rules in subdirectories on the path to the file |
 
-The exception is `deny`: a deny rule at any layer is not overridden by an
-`allow` at a higher layer. That asymmetry is modelled explicitly rather than
-falling out of a generic merge.
+Permission rules don't follow that order: every layer's rules merge into one
+set evaluated deny → ask → allow, so a deny anywhere beats an allow anywhere.
+List-valued keys merge across files. When no rule matches a file, the
+resolver's `defaultVerdicts` give the permission mode's outcome.
+
+Instructions load in the opposite direction, broad to narrow: managed, user,
+then each folder from the filesystem root down to the target (`CLAUDE.md`,
+`AGENTS.md` per `instructionFiles`, `.claude/rules`, `CLAUDE.local.md`).
 
 ## Design goals
 
@@ -78,8 +83,11 @@ falling out of a generic merge.
   place that talks to `node:fs`.
 - **Provenance always.** Every entry carries the absolute path and layer it came
   from — the UI is built entirely around "why is this here?".
-- **Agent-agnostic shape.** Claude Code first, but the result type deliberately
-  avoids Claude-specific field names where a neutral one exists.
+- **One result type, Claude-shaped for now.** `ResolvedContext` was written for
+  Claude Code: `EffectiveSettings`, `SandboxSummary`, output styles and
+  workflows are Claude session concepts that Antigravity and Grok Build fill
+  with defaults, and Codex returns its own `CodexContext`. Splitting the
+  Claude-only fields out is pending.
 
 ## Scripts
 

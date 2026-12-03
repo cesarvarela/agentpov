@@ -26,6 +26,7 @@ export async function resolveAgentContext(
 import { resolveAntigravityContext } from "./antigravity/index.js";
 import { resolveGrokContext } from "./grok/index.js";
 import { locateRepository, managedDirFor, type ResolveRun } from "./context.js";
+import { claudeDefaultVerdicts } from "./default-verdicts.js";
 import { collectAgents, collectSkills } from "./discovery.js";
 import { collectEffective } from "./effective.js";
 import { collectHooks } from "./hooks.js";
@@ -109,6 +110,7 @@ export async function resolveContext(
   const outputStyles = await collectOutputStyles(run, plugins, effective);
   const workflows = await collectWorkflows(run, plugins, effective);
   const sandbox = collectSandbox(run, settings, permissions);
+  const defaultVerdicts = claudeDefaultVerdicts(run, settings, effective);
 
   return {
     agent: "claude-code",
@@ -127,6 +129,7 @@ export async function resolveContext(
     workflows,
     sandbox,
     effective,
+    defaultVerdicts,
     diagnostics: run.diagnostics,
   };
 }

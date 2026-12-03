@@ -44,10 +44,14 @@ export async function readJsonFile(
  * Load order is not precedence: managed settings override every other layer
  * for single values. Use `settingsByPriority` to decide a single value.
  *
- * Project settings come from `folder` only. Local settings come from `folder`
- * and, when it differs, the main checkout's root: Claude Code 2.1.280 reads
- * `<repoRoot>/.claude/settings.local.json` for a subfolder of a repository
- * and for a linked worktree, and never the `settings.json` next to it.
+ * Project settings come from `folder` only. Local settings live at the main
+ * checkout's root (docs: /settings, "Where Claude Code keeps the local file in
+ * a git repository", v2.1.211+), also for a subfolder and a linked worktree.
+ * A `settings.local.json` left in the folder by an older version is still
+ * read, but the root's value wins for a key both set (observed on 2.1.329), so
+ * the root file loads last. The file stays in the folder when the repo root
+ * is the home directory or on Windows. The docs' fourth exception (the root,
+ * its `.git` or its `.claude` owned by another user) is not modelled.
  */
 export async function collectSettings(run: ResolveRun): Promise<SettingsEntry[]> {
   const { p } = run;
@@ -57,14 +61,16 @@ export async function collectSettings(run: ResolveRun): Promise<SettingsEntry[]>
     ...(await managedDropIns(run)).map((path) => ({ path, layer: "managed" as const })),
     { path: p.join(userClaudeDir(run), "settings.json"), layer: "user" },
     { path: p.join(claudeDir, "settings.json"), layer: "project" },
+    { path: p.join(claudeDir, "settings.local.json"), layer: "local" },
   ];
-  if (run.repoRoot !== run.folder) {
+  const localAtRoot =
+    run.repoRoot !== run.folder && run.repoRoot !== run.homeDir && run.platform !== "win32";
+  if (localAtRoot) {
     candidates.push({
       path: p.join(run.repoRoot, ".claude", "settings.local.json"),
       layer: "local",
     });
   }
-  candidates.push({ path: p.join(claudeDir, "settings.local.json"), layer: "local" });
 
   const out: SettingsEntry[] = [];
   for (const candidate of candidates) {
@@ -98,11 +104,17 @@ const PRIORITY: Record<ConfigLayer, number> = {
   directory: 0,
 };
 
+/** Single-value precedence of a layer: higher wins (managed highest). */
+export function layerPriority(layer: ConfigLayer): number {
+  return PRIORITY[layer];
+}
+
 /**
  * Settings files highest precedence first, for deciding a single value:
  * managed > local > project > user (docs: /settings, "Settings precedence").
  * Within a layer the later-loaded file wins (a later managed drop-in replaces
- * an earlier value; the folder's `settings.local.json` beats the repo root's).
+ * an earlier value; the repo root's `settings.local.json` beats one left in
+ * the folder).
  */
 export function settingsByPriority(settings: SettingsEntry[]): SettingsEntry[] {
   return settings

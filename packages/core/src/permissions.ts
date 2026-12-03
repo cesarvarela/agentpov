@@ -2,7 +2,13 @@ import { ancestorsOf, userClaudeDir, type ResolveRun } from "./context.js";
 import { globCoversDirectory, matchGlob } from "./glob.js";
 import { asStringArray, isRecord } from "./json.js";
 import { toAbsolute, toPosix } from "./paths.js";
-import { asBoolean, effectiveSetting, settingsByPriority, valueAt } from "./settings.js";
+import {
+  asBoolean,
+  effectiveSetting,
+  layerPriority,
+  settingsByPriority,
+  valueAt,
+} from "./settings.js";
 import {
   CONFIG_LAYER_PRECEDENCE,
   type ConfigLayer,
@@ -375,6 +381,23 @@ export function blockReadsOutsideWorkingDirectories(
 }
 
 /**
+ * `permissions.blockWritesOutsideWorkingDirectories`: Write, Edit and
+ * NotebookEdit outside the working directories are refused in every mode
+ * (docs: /permission-modes). Read the same way as the reads block, any `true`
+ * applies; that the two merge alike is assumed, not observed.
+ */
+export function blockWritesOutsideWorkingDirectories(
+  settings: SettingsEntry[],
+): ConfigSource | undefined {
+  for (const entry of settingsByPriority(settings)) {
+    if (valueAt(entry.values, "permissions.blockWritesOutsideWorkingDirectories") === true) {
+      return { path: entry.path, layer: entry.layer };
+    }
+  }
+  return undefined;
+}
+
+/**
  * `permissions.additionalDirectories` from every settings file, resolved:
  * `~/` against the home directory, relative entries against the working
  * directory (docs' example is `../docs/`). Workspace trust for project
@@ -450,7 +473,9 @@ const decisionRank = (decision: PermissionDecision): number =>
  * no same-text competitor) is neither winning nor overridden.
  */
 function markOverrides(rules: PermissionRule[]): void {
-  const rank = (layer: ConfigLayer): number => CONFIG_LAYER_PRECEDENCE.indexOf(layer);
+  // Settings precedence (managed highest), not the load-order ladder, which
+  // lists managed first.
+  const rank = (layer: ConfigLayer): number => layerPriority(layer);
   const live = rules.filter((rule) => !rule.ignored);
 
   for (const rule of live) {

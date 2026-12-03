@@ -54,7 +54,35 @@ function stripCommentsAndTrailingCommas(text: string): string {
     out += char;
   }
 
-  return out.replace(/,(\s*[}\]])/g, "$1");
+  return stripTrailingCommas(out);
+}
+
+/**
+ * Drops a comma that only whitespace separates from a closing `}` or `]`,
+ * leaving commas inside string literals alone. Runs after comments are gone.
+ */
+function stripTrailingCommas(text: string): string {
+  let out = "";
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i]!;
+    if (inString) {
+      out += char;
+      if (escaped) escaped = false;
+      else if (char === "\\") escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') inString = true;
+    if (char === ",") {
+      let j = i + 1;
+      while (j < text.length && /\s/.test(text[j]!)) j += 1;
+      if (text[j] === "}" || text[j] === "]") continue;
+    }
+    out += char;
+  }
+  return out;
 }
 
 /** Parses `text` as lenient JSON, returning `undefined` when it is not valid. */

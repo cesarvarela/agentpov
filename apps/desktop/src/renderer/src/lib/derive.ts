@@ -1,5 +1,6 @@
 import type {
   ConfigLayer,
+  DefaultVerdict,
   EffectiveValue,
   HookEntry,
   InstructionFilesMode,
@@ -315,10 +316,23 @@ function liveRulesFor(ctx: ResolvedContext, tool: string): PermissionRule[] {
 }
 
 /**
+ * The resolver's no-rule outcome for `tool`, when the agent's resolver models
+ * one (`ResolvedContext.defaultVerdicts`; Claude Code fills it from the
+ * permission mode, working directories and protected paths).
+ */
+export function defaultVerdictFor(
+  ctx: ResolvedContext,
+  tool: string,
+): DefaultVerdict | undefined {
+  return ctx.defaultVerdicts?.find((verdict) => verdict.tool === tool);
+}
+
+/**
  * Deny beats ask beats allow — the order the merged rule set is evaluated in.
- * Nothing matching means the agent's default applies: Claude Code asks, while
- * Antigravity auto-allows file reads and writes inside the active workspace
- * (except under `strict` toolPermission).
+ * Nothing matching means the agent's default applies: the resolver's
+ * `defaultVerdicts` when present (Claude Code), else Antigravity auto-allows
+ * file reads and writes inside the active workspace (except under `strict`
+ * toolPermission), and anything else asks.
  */
 export function verdictFor(
   ctx: ResolvedContext,
@@ -328,6 +342,8 @@ export function verdictFor(
   for (const decision of DECISION_STRENGTH) {
     if (rules.some((rule) => rule.decision === decision)) return decision;
   }
+  const preset = defaultVerdictFor(ctx, tool);
+  if (preset) return preset.decision;
   if (ctx.agent === "antigravity" && (tool === "read_file" || tool === "write_file")) {
     const mode = ctx.effective?.permissionMode.value;
     if (mode === "strict") return "ask";

@@ -166,6 +166,22 @@ describe("verdicts", () => {
     expect(verdictFor(ctx, "Write")).toBe("allow");
     expect(verdictFor(ctx, "Read")).toBe("ask");
   });
+
+  it("falls back to the resolver's no-rule verdicts, and a matching rule still wins", () => {
+    const defaults = [
+      { tool: "Read", decision: "allow" as const, reason: "reads inside the working directories don't prompt" },
+      { tool: "Edit", decision: "allow" as const, reason: "acceptEdits approves edits in the working directories" },
+      { tool: "Write", decision: "allow" as const, reason: "acceptEdits approves edits in the working directories" },
+    ];
+    const ctx = context({ defaultVerdicts: defaults });
+    expect(verdictFor(ctx, "Edit")).toBe("allow");
+    expect(verdictFor(ctx, "Read")).toBe("allow");
+    expect(contextMarkdown(ctx, HOME)).toContain("Edit(src/a.ts): ALLOW");
+
+    const denied = context({ defaultVerdicts: defaults, permissions: [rule("Edit(src/**)", "deny")] });
+    expect(verdictFor(denied, "Edit")).toBe("deny");
+    expect(verdictFor(denied, "Write")).toBe("deny");
+  });
 });
 
 describe("plugins and session", () => {
