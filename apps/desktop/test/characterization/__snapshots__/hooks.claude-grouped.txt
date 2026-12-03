@@ -1,0 +1,84 @@
+# /Users/dev/.claude/settings.json
+
+## readHooks(root.hooks, "claude-code")
+[
+  {
+    "event": "PostToolUse",
+    "groups": [
+      {
+        "matcher": "Edit|Write",
+        "entries": [
+          {
+            "type": "command",
+            "command": "prettier --write",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": "Stop",
+    "groups": [
+      {
+        "entries": [
+          {
+            "type": "command",
+            "command": "notify.sh"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+## readHooks(root.hooks) — no agent
+[
+  {
+    "event": "PostToolUse",
+    "groups": [
+      {
+        "matcher": "Edit|Write",
+        "entries": [
+          {
+            "type": "command",
+            "command": "prettier --write",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": "Stop",
+    "groups": [
+      {
+        "entries": [
+          {
+            "type": "command",
+            "command": "notify.sh"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+## SettingsViewer (agent claude-code), visible text
+Hooks
+PostToolUse
+matcher Edit|Write
+prettier --write
+timeout 30s
+Stop
+matcher any tool
+notify.sh
+open
+Permissions
+allow Read(./src/**)
+allow Bash(npm run test:*)
+defaultMode acceptEdits
+blockReadsOutsideWorkingDirectories true
+Plugins
+guard@official enabled
+old@official disabled

@@ -1,0 +1,5 @@
+# /Users/dev/projects/acme/.agents/mcp_config.json (agent antigravity)
+
+MCP servers
+localdb stdio
+sqlite-mcp dev.db

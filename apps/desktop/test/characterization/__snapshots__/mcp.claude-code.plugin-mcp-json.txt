@@ -1,0 +1,7 @@
+# /Users/dev/.claude/plugins/cache/official/guard/1.0.0/.mcp.json (agent claude-code)
+
+MCP servers
+No servers declared.
+Other
+scanner
+command scan-mcp

@@ -1,0 +1,52 @@
+acme folder
+What Grok Build sees before it touches any file here.
+CLI mode unrestricted
+trust assumed trusted
+Instructions 7 entries · ordered by precedence, lowest first
+User ~/.cursor/plugins/local/review/rules/style.mdc 40 B
+Project acme/AGENTS.md AGENTS.md 28 B
+Project acme/.cursor/rules/always.mdc 36 B
+Project acme/.cursor/rules/manual.mdc 38 B
+Project acme/.cursor/rules/migrations.mdc 71 B
+Project acme/.cursor/rules/py.mdc **/*.py 54 B
+Project acme/.cursor/rules/ts.mdc src/api/**/*.ts 60 B
+Memory
+No memory files for this project.
+Permissions 5 of 7 rules could apply here
+project
+allow Read(src/api/**) Project acme/.cursor/cli.json matches this folder
+deny Write(src/api/generated/**) Project acme/.cursor/cli.json matches this folder
+user
+allow Write(src/**) User ~/.cursor/cli-config.json matches this folder
+deny Read(src/**) User ~/.cursor/cli-config.json matches this folder
+deny Read(.env*) User ~/.cursor/cli-config.json matches this folder
+CLI sandbox CLI sandbox.mode · not the editor sandbox
+paths
+No sandbox path rules; writes stay inside the project.
+Hooks 5 hooks
+afterFileEdit * .cursor/hooks/format.sh Project
+preToolUse Write|Edit ./hooks/check.sh Project
+beforeShellExecution rm ./hooks/shell.sh Project
+stop * prompt Was this finished? User
+afterFileEdit * ./scripts/format.py plugin review plugin
+Plugins 1 plugin
+User review directory · 1.2.0 Review plugin 1 rule · 1 skill · 1 subagent · 1 hook · 1 MCP activation unknown
+Skills 6 skills · 2 shadowed · 1 disabled
+nested ~~deploy-web~~ Deploy web scoped to apps/web; not surfaced for this file
+project ship Ship the project
+command ~~ship~~ acme/.cursor/commands/ship.md shadowed by project
+personal ~~ship~~ User copy shadowed by project
+plugin review-pr Review a pull request
+managed create-rule Built in
+Subagents 3 subagents · 1 shadowed
+Project review Review changes inherit
+Project ~~review~~ Claude copy shadowed by project
+plugin security-reviewer Security
+MCP servers 4 servers · 1 disabled
+User github stdio npx -y github-mcp
+Project github http https://example.com/mcp
+Project docs sse https://example.com/sse disabled in mcp.json disabled
+plugin review stdio review-mcp
+/Library/Application Support/Cursor/hooks.json: invalid JSON in hooks file
+MCP server github is declared in both /Users/dev/.cursor/mcp.json and /Users/dev/projects/acme/.cursor/mcp.json
+always loaded loaded when a file under it is read recalled on demand

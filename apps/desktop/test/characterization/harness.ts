@@ -1,0 +1,189 @@
+/**
+ * The one seam between the characterization tests and the app's source.
+ *
+ * Every `src/` import the characterization tests need lives here, so a
+ * refactor that moves a component or function only has to update this file;
+ * the tests and their snapshots stay as they are.
+ */
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { resolveAgentContext, type AgentContext, type AgentId, type CodexContext, type ResolvedContext } from "@agentpov/core";
+
+import { CodexContextView } from "../../src/renderer/src/components/CodexContextView";
+import { ContextView } from "../../src/renderer/src/components/ContextView";
+import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
+import { SettingsViewer, readHooks } from "../../src/renderer/src/viewers/SettingsViewer";
+import { viewerKindFor } from "../../src/renderer/src/viewers";
+import { marksForName } from "../../src/main/tree";
+import { memfs } from "../../../../packages/core/test/memfs";
+import type {
+  CharacterizationFixture,
+  CharacterizationTarget,
+} from "../../../../packages/core/test/characterization/fixtures";
+
+export { FIXTURES } from "../../../../packages/core/test/characterization/fixtures";
+export type { CharacterizationFixture, CharacterizationTarget };
+export { readHooks, viewerKindFor, marksForName };
+
+/** Fixed file detail, so the header line never depends on the machine. */
+const DETAIL = { lines: 1, bytes: 33, truncated: false };
+
+/**
+ * Resolves a fixture target with the real resolver, then round-trips it
+ * through JSON the way it crosses the IPC boundary into the renderer.
+ */
+export async function resolveFixture(
+  fixture: CharacterizationFixture,
+  target: CharacterizationTarget,
+): Promise<AgentContext> {
+  const context = await resolveAgentContext(fixture.agent, fixture.folder, target.target, {
+    fs: memfs(fixture.files),
+    homeDir: fixture.homeDir,
+    platform: "darwin",
+    targetKind: target.targetKind,
+    ...fixture.options,
+  });
+  return JSON.parse(JSON.stringify(context)) as AgentContext;
+}
+
+const noop = () => {};
+
+/** Static markup of the screen `App.tsx` shows for this agent and target. */
+export function renderScreen(
+  fixture: CharacterizationFixture,
+  target: CharacterizationTarget,
+  context: AgentContext,
+): string {
+  if (context.agent === "codex") {
+    return renderToStaticMarkup(
+      createElement(CodexContextView, {
+        context: context as CodexContext,
+        detail: target.targetKind === "file" ? DETAIL : null,
+        homeDir: fixture.homeDir,
+        loading: false,
+        session: fixture.options.profile ? { profile: fixture.options.profile } : {},
+        onSessionChange: noop,
+        onRefresh: noop,
+        onOpenSource: noop,
+        activeSourceKey: null,
+      }),
+    );
+  }
+  return renderToStaticMarkup(
+    createElement(ContextView, {
+      context: context as ResolvedContext,
+      detail: target.targetKind === "file" ? DETAIL : null,
+      folder: fixture.folder,
+      target: { path: target.target, kind: target.targetKind },
+      homeDir: fixture.homeDir,
+      loading: false,
+      activeSourceKey: null,
+      onOpenSource: noop,
+    }),
+  );
+}
+
+/** Static markup of the MCP viewer for one file, as the source pane shows it. */
+export function renderMcpViewer(
+  agent: AgentId,
+  path: string,
+  content: string,
+  folder: string,
+  homeDir: string,
+): string {
+  return renderToStaticMarkup(
+    createElement(McpViewer, { path, content, folder, homeDir, agent, onOpenPath: noop }),
+  );
+}
+
+/** Static markup of the settings viewer (hook cards) for one file. */
+export function renderSettingsViewer(
+  agent: AgentId,
+  path: string,
+  content: string,
+  folder: string,
+  homeDir: string,
+): string {
+  return renderToStaticMarkup(
+    createElement(SettingsViewer, { path, content, folder, homeDir, agent, onOpenPath: noop }),
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Markup → readable text
+
+const BLOCK = new Set([
+  "article", "aside", "button", "details", "div", "fieldset", "footer", "h1", "h2", "h3",
+  "h4", "h5", "h6", "header", "label", "legend", "li", "main", "nav", "ol", "option", "p",
+  "pre", "section", "select", "summary", "table", "tr", "ul",
+]);
+const VOID = new Set(["br", "hr", "img", "input", "meta", "link", "source", "wbr"]);
+const STRIKE_OPEN = "\u0001";
+const STRIKE_CLOSE = "\u0002";
+
+function decode(text: string): string {
+  return text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#x27;|&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
+}
+
+/**
+ * The visible text of static markup: tags stripped, whitespace collapsed, one
+ * line per block element. Struck-through text (a `line-through` class) is
+ * wrapped in `~~…~~`, and each `<option>` is prefixed `[x]` when selected,
+ * `[ ]` otherwise, so states carried only by styling still show in a diff.
+ */
+export function visibleText(html: string): string {
+  const lines: string[] = [];
+  let line = "";
+  const flush = () => {
+    const text = line
+      .replace(/\s+/g, " ")
+      .replace(new RegExp(`${STRIKE_OPEN}\\s*`, "g"), "~~")
+      .replace(new RegExp(`\\s*${STRIKE_CLOSE}`, "g"), "~~")
+      .trim();
+    if (text) lines.push(text);
+    line = "";
+  };
+  const stack: { tag: string; strike: boolean }[] = [];
+  let svgDepth = 0;
+  const token = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>|([^<]+)/g;
+  for (const match of html.matchAll(token)) {
+    const [, closing, rawTag, attrs = "", text] = match;
+    if (text !== undefined) {
+      if (svgDepth === 0) line += decode(text);
+      continue;
+    }
+    if (!rawTag) continue; // comment
+    const tag = rawTag.toLowerCase();
+    if (tag === "svg") svgDepth += closing ? -1 : attrs.trimEnd().endsWith("/") ? 0 : 1;
+    if (svgDepth > 0 || tag === "svg") continue;
+    if (closing) {
+      let popped: { tag: string; strike: boolean } | undefined;
+      while ((popped = stack.pop()) && popped.tag !== tag) {
+        if (popped.strike) line += STRIKE_CLOSE;
+      }
+      if (popped?.strike) line += STRIKE_CLOSE;
+      if (BLOCK.has(tag)) flush();
+      else line += " ";
+      continue;
+    }
+    if (tag === "br") {
+      flush();
+      continue;
+    }
+    if (BLOCK.has(tag)) flush();
+    else line += " ";
+    if (tag === "option") line += /\sselected(?:=|\s|$)/.test(attrs) ? "[x] " : "[ ] ";
+    if (VOID.has(tag) || attrs.trimEnd().endsWith("/")) continue;
+    const strike = /\bclass="[^"]*\bline-through\b/.test(attrs);
+    if (strike) line += STRIKE_OPEN;
+    stack.push({ tag, strike });
+  }
+  flush();
+  return `${lines.join("\n")}\n`;
+}

@@ -1,0 +1,5 @@
+# /Users/dev/.cursor/mcp.json (agent grok-build)
+
+MCP servers
+github stdio
+npx -y github-mcp

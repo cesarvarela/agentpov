@@ -1,0 +1,42 @@
+~/projects/acme/src/api/ handler.ts
+TypeScript · 1 lines
+mode auto
+trust assumed trusted Antigravity CLI setting
+Instructions 8 files · 4 rules · ordered by precedence, lowest first
+User ~/.gemini/GEMINI.md 32 B
+Project acme/AGENTS.md AGENTS.md 45 B
+import acme/docs/api.md inlined at line 2 of AGENTS.md
+Project acme/GEMINI.md 35 B
+Project acme/.agents/rules/always.md 41 B
+Project acme/.agents/rules/manual.md 42 B
+Project acme/.agents/rules/model.md 76 B
+Project acme/.agents/rules/ts.md src/api/**/*.ts 61 B
+User ~/.gemini/config/plugins/alpha/rules/AGENTS.md AGENTS.md 11 B
+Permissions 2 matching of 9 rules
+ALLOW read_file from read_file(src) · User · ~/.gemini/antigravity-cli/settings.json
+ALLOW write_file from write_file(src/api) · Local · ~/.gemini/config/projects/proj-1.json
+Matching rules
+allow read_file(src) User ~/.gemini/antigravity-cli/settings.json matches this file
+allow write_file(src/api) Local ~/.gemini/config/projects/proj-1.json matches this file
+Settings files
+Local ~/.gemini/config/projects/proj-1.json 4 rules
+User ~/.gemini/config/config.json 2 rules
+User ~/.gemini/antigravity-cli/settings.json 3 rules
+Terminal sandbox Terminal commands only · read_file and write_file follow permission rules
+allow Terminal read this file inside workspace (mounted read-write)
+allow Terminal write this file inside workspace (mounted read-write)
+auto-allow commands on
+unsandboxed retry on
+paths
+read src from read_file(src) User matches this file
+write src/api from write_file(src/api) Local matches this file
+read .env from read_file(.env) User ~/.gemini/antigravity-cli/settings.json
+write src/api/generated from write_file(src/api/generated) Local ~/.gemini/config/projects/proj-1.json
+write .env from write_file(.env) Local ~/.gemini/config/projects/proj-1.json
+commands and network
+domains allowed antigravity.google
+Hooks on file edit of this path
+PostToolUse edit_file|write_file ./lint.sh hook "global-edit-lint" User timeout 10s
+PreToolUse * node ./policy.mjs plugin guard · hook "plugin-guard" plugin no timeout
+/Users/dev/projects/acme/.agents/rules/bad.md: skipped by Antigravity — rules/*.md requires frontmatter trigger (always_on | model_decision | glob | manual)
+always loaded loaded when a file under it is read recalled on demand

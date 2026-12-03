@@ -1,0 +1,14 @@
+# /Users/dev/.gemini/config/plugins/guard/hooks.json
+
+## readHooks(root.hooks, "antigravity")
+[]
+
+## readHooks(root.hooks) — no agent
+[]
+
+## SettingsViewer (agent antigravity), visible text
+Hooks
+PreToolUse · plugin-guard
+matcher any tool
+node ./policy.mjs
+open

@@ -1,0 +1,94 @@
+# /Users/dev/projects/acme/.cursor/hooks.json
+
+## readHooks(root.hooks, "grok-build")
+[
+  {
+    "event": "afterFileEdit",
+    "groups": [
+      {
+        "entries": [
+          {
+            "command": ".cursor/hooks/format.sh"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": "preToolUse",
+    "groups": [
+      {
+        "matcher": "Write|Edit",
+        "entries": [
+          {
+            "command": "./hooks/check.sh",
+            "matcher": "Write|Edit"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": "beforeShellExecution",
+    "groups": [
+      {
+        "matcher": "rm",
+        "entries": [
+          {
+            "command": "./hooks/shell.sh",
+            "matcher": "rm"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+## readHooks(root.hooks) — no agent
+[
+  {
+    "event": "afterFileEdit",
+    "groups": [
+      {
+        "entries": []
+      }
+    ]
+  },
+  {
+    "event": "preToolUse",
+    "groups": [
+      {
+        "matcher": "Write|Edit",
+        "entries": []
+      }
+    ]
+  },
+  {
+    "event": "beforeShellExecution",
+    "groups": [
+      {
+        "matcher": "rm",
+        "entries": []
+      }
+    ]
+  }
+]
+
+## SettingsViewer (agent grok-build), visible text
+Hooks
+afterFileEdit
+matcher any tool
+.cursor/hooks/format.sh
+open
+preToolUse
+matcher Write|Edit
+./hooks/check.sh
+open
+matcher Write|Edit
+beforeShellExecution
+matcher rm
+./hooks/shell.sh
+open
+matcher rm
+Other
+version 1

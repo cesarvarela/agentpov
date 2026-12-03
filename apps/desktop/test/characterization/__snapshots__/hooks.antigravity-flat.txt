@@ -1,0 +1,63 @@
+# /Users/dev/projects/acme/.agents/settings.json
+
+## readHooks(root.hooks, "antigravity")
+[
+  {
+    "event": "Stop",
+    "groups": [
+      {
+        "entries": [
+          {
+            "agent": "reviewer"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "event": "PreToolUse",
+    "groups": [
+      {
+        "matcher": "run_command",
+        "entries": [
+          {
+            "matcher": "run_command",
+            "command": "./check.sh"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+## readHooks(root.hooks) — no agent
+[
+  {
+    "event": "Stop",
+    "groups": [
+      {
+        "entries": []
+      }
+    ]
+  },
+  {
+    "event": "PreToolUse",
+    "groups": [
+      {
+        "matcher": "run_command",
+        "entries": []
+      }
+    ]
+  }
+]
+
+## SettingsViewer (agent antigravity), visible text
+Hooks
+Stop
+matcher any tool
+reviewer
+PreToolUse
+matcher run_command
+./check.sh
+open
+matcher run_command

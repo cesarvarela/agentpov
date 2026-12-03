@@ -1,0 +1,9 @@
+# /Users/dev/.gemini/config/mcp_config.json (agent antigravity)
+
+MCP servers
+remote http
+https://mcp.example.com/mcp
+headers
+Authorization •••• (hidden)
+~~off~~ disabled stdio
+echo

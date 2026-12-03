@@ -1,0 +1,74 @@
+src/api/ folder
+Inherits the project root, plus what is listed first.
+mode acceptEdits
+output style terse
+trust assumed trusted
+Instructions 1 added here · 6 inherited
+added by this folder
+Directory src/api/CLAUDE.md 28 B
+inherited
+User ~/.claude/CLAUDE.md 40 B
+Project acme/CLAUDE.md 43 B
+import acme/docs/conventions.md inlined at line 2 of CLAUDE.md
+Local acme/CLAUDE.local.md 40 B
+Project acme/.claude/rules/api.md src/api/** 64 B
+Project acme/.claude/rules/general.md 29 B
+Memory ~/.claude/projects/-Users-dev-projects-acme/memory/
+User MEMORY.md - [Ports](ports.md) — dev ports
+User ports.md Dev ports for acme
+Permissions 1 for this folder · 2 inherited · of 9 rules · 1 ignored
+this folder
+ask Edit(./src/api/**) Project acme/.claude/settings.json matches this folder
+inherited
+local
+allow ~~Edit(./src/**)~~ Local acme/.claude/settings.local.json overridden by ask in project settings
+user
+allow Read(./src/**) User ~/.claude/settings.json matches this folder
+Bash sandbox Bash commands only · Read, Edit and Write follow permission rules
+allow Bash read in this folder allowed by default (sandboxed commands can read the whole filesystem)
+allow Bash write in this folder allowed inside the working directory
+auto-allow Bash on unsandboxed retry on
+paths
+write ./src/** from Edit(./src/**) Local matches this folder
+write ./dist Project acme/.claude/settings.json
+read ./secrets Project acme/.claude/settings.json
+read ./secrets/** from Read(./secrets/**) Project acme/.claude/settings.json
+write ./.env from Edit(./.env) Project acme/.claude/settings.json
+commands and network
+excluded docker
+domains allowed github.com
+domains denied evil.example.com
+Hooks project-wide · 4 hooks
+PostToolUse Edit|Write prettier --write User
+Stop * notify.sh User
+PreToolUse Bash ./scripts/guard-bash.sh Project
+PreToolUse Edit /Users/dev/.claude/plugins/cache/official/guard/1.0.0/check.sh plugin guard plugin
+Plugins project-wide · 2 plugins · 1 off
+User guard official · 1.0.0 Guard rails 1 skill · 1 hook · 1 MCP
+User ~~old~~ official · 1.0.0 Retired disabled by enabledPlugins in /Users/dev/.claude/settings.json
+Skills project-wide · 6 skills · 1 shadowed
+personal deploy Personal deploy skill
+project ~~deploy~~ Project deploy skill shadowed by user
+project release Cut a release
+nested src/api:api-docs Document the API
+plugin guard:scan Scan for secrets
+command lint Run the linter
+Subagents project-wide · 3 subagents · 1 shadowed
+User ~~reviewer~~ User reviewer shadowed by project
+Project reviewer Project reviewer sonnet · 2 tools
+Project tester Runs tests
+MCP servers project-wide · 7 servers · 1 disabled · 2 unapproved
+User memory stdio mcp-memory --fast
+Project db stdio db-mcp needs approval
+Project github http https://api.githubcopilot.com/mcp/
+Project legacy stdio legacy-mcp disabled by disabledMcpjsonServers in /Users/dev/projects/acme/.claude/settings.local.json disabled
+Project pending stdio pending-mcp needs approval
+Local scratch http https://scratch.example.com/mcp
+plugin plugin:guard:scanner stdio scan-mcp
+Output styles active: terse
+Project outputStyle terse acme/.claude/settings.json
+Project terse Short answers
+Workflows project-wide · 1 workflow
+Project release Release workflow
+/Library/Application Support/ClaudeCode/managed-settings.d/20-broken.json: invalid JSON
+always loaded loaded when a file under it is read recalled on demand

@@ -1,0 +1,5 @@
+# /Users/dev/.gemini/config/plugins/alpha/mcp_config.json (agent antigravity)
+
+MCP servers
+tools stdio
+node ${PLUGIN_ROOT}/server.mjs

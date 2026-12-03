@@ -1,0 +1,7 @@
+# /Users/dev/projects/acme/.cursor/mcp.json (agent grok-build)
+
+MCP servers
+github http
+https://example.com/mcp
+~~docs~~ disabled sse
+https://example.com/sse

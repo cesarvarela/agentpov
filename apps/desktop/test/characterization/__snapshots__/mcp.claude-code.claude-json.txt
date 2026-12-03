@@ -1,0 +1,9 @@
+# /Users/dev/.claude.json (agent claude-code)
+
+MCP servers
+memory stdio
+mcp-memory --fast
+scratch acme http
+https://scratch.example.com/mcp
+Other
+Other keys (1)

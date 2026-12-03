@@ -1,0 +1,89 @@
+acme folder
+Codex reads project instructions from the startup directory and its parents.
+model gpt-5-review
+Refresh
+Copy summary
+Startup directory acme
+Session preview
+Profile
+[ ] Base configuration
+[x] review
+Project trust
+[x] Recorded · trusted
+[ ] Preview trusted
+[ ] Preview untrusted
+Instructions 2 · startup chain
+user ~/.codex/AGENTS.override.md 25 B
+user ~/.codex/AGENTS.md shadowed 42 B
+project AGENTS.md 25 B
+Included at startup
+Permissions configured approval policy
+user approval_policy on-request
+requirements /etc/codex/requirements.toml managed constraints
+Sandbox requested configuration · runtime may constrain
+user sandbox_mode danger-full-access
+user sandbox_workspace_write.network_access false
+Hooks 2 · 2 needs review · plugin contributions excluded · non-managed hooks require review
+user SessionStart command · matcher all needs review
+project PreToolUse command · matcher Bash needs review
+Plugins 2 · 1 disabled · local configuration · bundled capabilities excluded
+user linear openai
+user ~~old~~ openai disabled
+Skills 3 · 1 disabled · invocation-based · plugin contributions excluded
+user ~~legacy~~ Old skill disabled
+user lint Lint the code
+project deploy Deploy the project
+Subagents 3 · 1 shadowed · 1 invalid · local definitions · built-ins and plugin contributions excluded
+user broken.toml broken.toml invalid
+user ~~reviewer~~ User reviewer ~/.codex/agents/reviewer.toml shadowed
+project reviewer Project reviewer .codex/agents/reviewer.toml
+MCP servers 4 · 1 disabled · configured servers · plugin contributions excluded
+profile demo stdio
+Sources for demo · 2 fields
+system command /etc/codex/config.toml
+profile args ~/.codex/review.config.toml
+user docs Streamable HTTP
+Sources for docs · 1 fields
+user url ~/.codex/config.toml
+user ~~off~~ stdio disabled
+Sources for off · 2 fields
+user command ~/.codex/config.toml
+user enabled ~/.codex/config.toml
+project projectdb stdio
+Sources for projectdb · 1 fields
+project command .codex/config.toml
+Command rule files 1 · source inspection; rules are not evaluated
+user default.rules default.rules
+Settings layers from lower to higher precedence
+system /etc/codex/config.toml
+user ~/.codex/config.toml
+profile ~/.codex/review.config.toml
+project .codex/config.toml
+Merged settings · 18
+profile model gpt-5-review
+system mcp_servers.demo.command ••••••
+profile mcp_servers.demo.args ••••••
+user mcp_servers.docs.url ••••••
+user mcp_servers.off.command ••••••
+user mcp_servers.off.enabled false
+project mcp_servers.projectdb.command ••••••
+user approval_policy on-request
+user sandbox_mode danger-full-access
+user sandbox_workspace_write.network_access false
+user projects."/Users/dev/projects/acme".trust_level trusted
+user shell_environment_policy.inherit core
+user shell_environment_policy.set.DB_PASS hunter2
+user shell_environment_policy.set.NODE_ENV development
+user plugins."linear@openai".enabled true
+user plugins."old@openai".enabled false
+user skills.config [{"name": legacy, "enabled": false}]
+project model_reasoning_effort high
+Invalid TOML in /Users/dev/.codex/agents/broken.toml at line 1, column 15.
+sandbox_mode = danger-full-access conflicts with /etc/codex/requirements.toml (allowed_sandbox_modes); the requested setting is not an effective permission grant.
+Inspection coverage
+Disk configuration preview. Running chats may have CLI overrides, cloud/MDM policies, built-in defaults and session permissions that are not available here.
+Startup checks cover known configuration errors. The installed runtime can reject additional settings.
+Command rules and managed requirements are shown for inspection, not executed. This view does not predict whether a particular tool call will be approved.
+Plugin entries reflect local configuration; plugin-bundled capabilities, account connectors and runtime memory are not expanded. MCP connectivity and hook trust are not checked.
+Codex home: /Users/dev/.codex
+Project root: /Users/dev/projects/acme

@@ -1,0 +1,23 @@
+# /Users/dev/projects/acme/.agents/hooks.json
+
+## readHooks(root.hooks, "antigravity")
+[]
+
+## readHooks(root.hooks) — no agent
+[]
+
+## SettingsViewer (agent antigravity), visible text
+Hooks
+PreToolUse · safety-gate (disabled)
+matcher run_command
+./check.sh
+open
+SessionStart · session-init
+matcher any tool
+./init.sh
+open
+Stop · session-init
+matcher any tool
+./verify.sh
+open
+timeout 15s

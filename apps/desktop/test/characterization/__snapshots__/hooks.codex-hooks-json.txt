@@ -1,0 +1,42 @@
+# /Users/dev/.codex/hooks.json
+
+## readHooks(root.hooks, "codex")
+[
+  {
+    "event": "SessionStart",
+    "groups": [
+      {
+        "entries": [
+          {
+            "type": "command",
+            "command": "./user-start.sh"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+## readHooks(root.hooks) — no agent
+[
+  {
+    "event": "SessionStart",
+    "groups": [
+      {
+        "entries": [
+          {
+            "type": "command",
+            "command": "./user-start.sh"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+## SettingsViewer (agent codex), visible text
+Hooks
+SessionStart
+matcher any tool
+./user-start.sh
+open

@@ -1,0 +1,44 @@
+~/.claude/ CLAUDE.md
+Markdown · 1 lines
+mode acceptEdits
+output style terse
+trust assumed trusted
+Instructions 4 files · 1 rule · ordered by precedence, lowest first
+User ~/.claude/CLAUDE.md 40 B
+Project acme/CLAUDE.md 43 B
+import acme/docs/conventions.md inlined at line 2 of CLAUDE.md
+Local acme/CLAUDE.local.md 40 B
+Project acme/.claude/rules/general.md 29 B
+Memory ~/.claude/projects/-Users-dev-projects-acme/memory/
+User MEMORY.md - [Ports](ports.md) — dev ports
+User ports.md Dev ports for acme
+Permissions 0 matching of 9 rules · 1 ignored
+ASK Edit no rule matches · protected path, so acceptEdits still prompts
+DENY Read no rule matches · the file tools refuse reads outside the working directories (/Users/dev/.claude/settings.json)
+ASK Write no rule matches · protected path, so acceptEdits still prompts
+Matching rules
+No rule matches this file.
+Settings files
+Managed /Library/Application Support/ClaudeCode/managed-settings.json 1 rule
+Local acme/.claude/settings.local.json 1 rule
+Project acme/.claude/settings.json 5 rules
+User ~/.claude/settings.json 2 rules
+Bash sandbox Bash commands only · Read, Edit and Write follow permission rules
+deny Bash read this file denied by permissions.blockReadsOutsideWorkingDirectories (user settings), which blocks /Users/dev
+deny Bash write this file denied: /Users/dev/.claude is a protected path no allowWrite or Edit allow can open
+auto-allow Bash on unsandboxed retry on
+paths
+write ./dist Project acme/.claude/settings.json
+read ./secrets Project acme/.claude/settings.json
+read ./secrets/** from Read(./secrets/**) Project acme/.claude/settings.json
+write ./.env from Edit(./.env) Project acme/.claude/settings.json
+write ./src/** from Edit(./src/**) Local acme/.claude/settings.local.json
+commands and network
+excluded docker
+domains allowed github.com
+domains denied evil.example.com
+Hooks on Edit of this path
+PostToolUse Edit|Write prettier --write User timeout 30s
+PreToolUse Edit /Users/dev/.claude/plugins/cache/official/guard/1.0.0/check.sh plugin guard plugin no timeout
+/Library/Application Support/ClaudeCode/managed-settings.d/20-broken.json: invalid JSON
+always loaded loaded when a file under it is read recalled on demand

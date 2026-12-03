@@ -1,0 +1,45 @@
+# /Users/dev/projects/acme/.claude/settings.json
+
+## readHooks(root.hooks, "claude-code")
+[
+  {
+    "event": "PreToolUse",
+    "groups": [
+      {
+        "matcher": "Bash",
+        "entries": []
+      }
+    ]
+  },
+  {
+    "event": "Stop",
+    "groups": [],
+    "malformed": true
+  }
+]
+
+## readHooks(root.hooks) — no agent
+[
+  {
+    "event": "PreToolUse",
+    "groups": [
+      {
+        "matcher": "Bash",
+        "entries": []
+      }
+    ]
+  },
+  {
+    "event": "Stop",
+    "groups": [],
+    "malformed": true
+  }
+]
+
+## SettingsViewer (agent claude-code), visible text
+Hooks
+PreToolUse
+matcher Bash
+no hooks
+Stop
+not a list of matcher groups — see the raw file

@@ -1,0 +1,36 @@
+# /Users/dev/.cursor/plugins/local/review/hooks/hooks.json
+
+## readHooks(root.hooks, "grok-build")
+[
+  {
+    "event": "afterFileEdit",
+    "groups": [
+      {
+        "entries": [
+          {
+            "command": "./scripts/format.py"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+## readHooks(root.hooks) — no agent
+[
+  {
+    "event": "afterFileEdit",
+    "groups": [
+      {
+        "entries": []
+      }
+    ]
+  }
+]
+
+## SettingsViewer (agent grok-build), visible text
+Hooks
+afterFileEdit
+matcher any tool
+./scripts/format.py
+open

@@ -1,0 +1,63 @@
+src/api/ folder
+Inherits the project root, plus what is listed first.
+mode auto
+trust assumed trusted Antigravity CLI setting
+Instructions 0 added here · 10 inherited
+Nothing added by this folder.
+inherited
+User ~/.gemini/GEMINI.md 32 B
+Project acme/AGENTS.md AGENTS.md 45 B
+import acme/docs/api.md inlined at line 2 of AGENTS.md
+Project acme/GEMINI.md 35 B
+Project acme/.agents/rules/always.md 41 B
+Project acme/.agents/rules/manual.md 42 B
+Project acme/.agents/rules/model.md 76 B
+Project acme/.agents/rules/py.md *.py 48 B
+Project acme/.agents/rules/ts.md src/api/**/*.ts 61 B
+User ~/.gemini/config/plugins/alpha/rules/AGENTS.md AGENTS.md 11 B
+Permissions 2 for this folder · 1 inherited · of 9 rules
+this folder
+deny write_file(src/api/generated) Local ~/.gemini/config/projects/proj-1.json matches this folder
+allow write_file(src/api) Local ~/.gemini/config/projects/proj-1.json matches this folder
+inherited
+user
+allow read_file(src) User ~/.gemini/antigravity-cli/settings.json matches this folder
+Terminal sandbox Terminal commands only · read_file and write_file follow permission rules
+allow Terminal read in this folder inside workspace (mounted read-write)
+allow Terminal write in this folder inside workspace (mounted read-write)
+auto-allow commands on
+unsandboxed retry on
+paths
+read src from read_file(src) User matches this folder
+write src/api/generated from write_file(src/api/generated) Local matches this folder
+write src/api from write_file(src/api) Local matches this folder
+read .env from read_file(.env) User ~/.gemini/antigravity-cli/settings.json
+write .env from write_file(.env) Local ~/.gemini/config/projects/proj-1.json
+commands and network
+domains allowed antigravity.google
+Hooks project-wide · 5 hooks · 1 disabled
+PostToolUse edit_file|write_file ./lint.sh hook "global-edit-lint" User
+PreToolUse run_command ~~./check.sh~~ hook "safety-gate" · requires workspace trust · disabled: disabled in hooks.json ("safety-gate".enabled: false) Project
+SessionStart * ./init.sh hook "session-init" · requires workspace trust Project
+Stop * ./verify.sh hook "session-init" · requires workspace trust Project
+PreToolUse * node ./policy.mjs plugin guard · hook "plugin-guard" plugin
+Plugins project-wide · 3 plugins · 1 off
+User alpha antigravity-plugins-official · 2.0.0 Enabled by user override 1 rule · 1 MCP
+User guard directory 1 hook
+User ~~beta~~ directory disabled in config.json (plugins.beta.enabled)
+Skills project-wide · 4 skills · 2 shadowed
+personal cli-wins CLI skill
+project ~~cli-wins~~ Workspace shadowed by CLI shadowed by user
+project shared Workspace skill
+personal ~~shared~~ Global skill shadowed by project
+Subagents project-wide · 3 subagents · 1 shadowed
+Project code-auditor Security reviewer pro · 2 tools
+User ~~code-auditor~~ Global shadowed shadowed by project
+User helper Global helper flash
+MCP servers project-wide · 4 servers · 1 disabled
+User remote http https://mcp.example.com/mcp header Authorization
+User off stdio echo disabled in mcp_config.json ("disabled": true) disabled
+Project localdb stdio sqlite-mcp dev.db
+plugin alpha_tools stdio node /Users/dev/.gemini/config/plugins/alpha/server.mjs
+/Users/dev/projects/acme/.agents/rules/bad.md: skipped by Antigravity — rules/*.md requires frontmatter trigger (always_on | model_decision | glob | manual)
+always loaded loaded when a file under it is read recalled on demand

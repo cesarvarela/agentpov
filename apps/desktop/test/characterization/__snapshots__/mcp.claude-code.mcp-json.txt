@@ -1,0 +1,11 @@
+# /Users/dev/projects/acme/.mcp.json (agent claude-code)
+
+MCP servers
+github http
+https://api.githubcopilot.com/mcp/
+legacy stdio
+legacy-mcp
+pending stdio
+pending-mcp
+db stdio
+db-mcp

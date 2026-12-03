@@ -1,0 +1,5 @@
+# /Users/dev/.cursor/plugins/local/review/mcp.json (agent grok-build)
+
+MCP servers
+review stdio
+review-mcp

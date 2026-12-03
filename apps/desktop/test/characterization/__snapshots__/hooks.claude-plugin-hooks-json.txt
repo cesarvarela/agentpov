@@ -1,0 +1,43 @@
+# /Users/dev/.claude/plugins/cache/official/guard/1.0.0/hooks/hooks.json
+
+## readHooks(root.hooks, "claude-code")
+[
+  {
+    "event": "PreToolUse",
+    "groups": [
+      {
+        "matcher": "Edit",
+        "entries": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/check.sh"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+## readHooks(root.hooks) — no agent
+[
+  {
+    "event": "PreToolUse",
+    "groups": [
+      {
+        "matcher": "Edit",
+        "entries": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/check.sh"
+          }
+        ]
+      }
+    ]
+  }
+]
+
+## SettingsViewer (agent claude-code), visible text
+Hooks
+PreToolUse
+matcher Edit
+${CLAUDE_PLUGIN_ROOT}/check.sh
