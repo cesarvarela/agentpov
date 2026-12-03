@@ -4,7 +4,7 @@ import { Badge } from "@agentpov/ui";
 import type { SourceTarget } from "../hooks/useSource";
 import { layerLabel } from "../lib/derive";
 import { basename, displayPath, formatBytes } from "../lib/paths";
-import { VIEWERS, viewerKindFor } from "../viewers";
+import { VIEWERS, viewerKindFor, type ViewerKind } from "../viewers";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -42,6 +42,18 @@ function highlightLine(target: SourceTarget, lines: string[]): number | null {
     if (index !== -1) return index + 1;
   }
   return null;
+}
+
+/**
+ * Whether the rendered view keeps the viewer's own scroll instead of the pane
+ * resetting to the top: Codex TOML keys and Codex hook events scroll to their
+ * key. The reset effect depends on this value, not on `source.matches`, which
+ * is a new array on every click: child effects run first, so depending on it
+ * would undo the `scrollIntoView` a viewer just did for a second row in the
+ * same file.
+ */
+export function viewerHoldsScroll(source: SourceTarget, kind: ViewerKind): boolean {
+  return Boolean(source.tomlKey) || (kind === "codex-hooks" && Boolean(source.matches?.length));
 }
 
 function isMissing(message: string): boolean {
@@ -192,11 +204,10 @@ export function SourcePane({
     return source.tomlKey ? tomlKeyLine(fresh.content, source.tomlKey) : highlightLine(source, fresh.lines);
   }, [fresh, mode, source]);
 
+  const holdScroll = viewerHoldsScroll(source, kind);
   useEffect(() => {
-    if (!source.tomlKey && !(kind === "codex-hooks" && source.matches?.length)) {
-      renderedRef.current?.scrollTo({ top: 0 });
-    }
-  }, [path, mode, fresh, source.tomlKey, source.matches, kind]);
+    if (!holdScroll) renderedRef.current?.scrollTo({ top: 0 });
+  }, [path, mode, fresh, holdScroll]);
 
   const label = displayPath(path, folder, homeDir);
   const size = fresh ? formatBytes(fresh.bytes) : null;
