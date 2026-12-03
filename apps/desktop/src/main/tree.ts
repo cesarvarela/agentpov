@@ -22,7 +22,7 @@ export function marksForName(name: string, kind: "file" | "dir"): FileMark[] {
   const marks: FileMark[] = [];
 
   if (kind === "dir") {
-    if ([".claude", ".codex", ".agents", ".agent"].includes(name)) {
+    if ([".claude", ".codex", ".agents", ".agent", ".cursor", ".grok"].includes(name)) {
       marks.push("instructions");
     }
     return marks;
@@ -36,16 +36,18 @@ export function marksForName(name: string, kind: "file" | "dir"): FileMark[] {
       "AGENTS.override.md",
       "GEMINI.md",
       "hooks.json",
+      "cli.json",
       "config.toml",
       "requirements.toml",
     ].includes(name) ||
     name.endsWith(".config.toml") ||
-    name.endsWith(".rules")
+    name.endsWith(".rules") ||
+    name.endsWith(".mdc")
   ) {
     marks.push("instructions");
   } else if (name.startsWith("settings") && name.endsWith(".json")) {
     marks.push("instructions");
-  } else if (name === ".mcp.json" || name === "mcp_config.json") {
+  } else if (name === ".mcp.json" || name === "mcp_config.json" || name === "mcp.json") {
     marks.push("mcp");
   }
 

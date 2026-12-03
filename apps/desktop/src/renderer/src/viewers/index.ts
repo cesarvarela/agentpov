@@ -27,14 +27,21 @@ export function viewerKindFor(path: string): ViewerKind {
   const slash = path.lastIndexOf("/");
   const name = path.slice(slash + 1).toLowerCase();
   const parent = path.slice(path.lastIndexOf("/", slash - 1) + 1, slash);
-  if (name.endsWith(".md") || name.endsWith(".markdown")) return "markdown";
+  if (name.endsWith(".md") || name.endsWith(".markdown") || name.endsWith(".mdc")) {
+    return "markdown";
+  }
   if (name.endsWith(".toml")) return "toml";
   if (SETTINGS_NAMES.has(name)) return "settings";
   if (name.endsWith(".json") && parent === "managed-settings.d") return "settings";
   if (name === "hooks.json") return "settings";
   // `~/.claude.json` declares MCP servers too, at the root and per project;
   // Antigravity uses `mcp_config.json`.
-  if (name === ".mcp.json" || name === ".claude.json" || name === "mcp_config.json") {
+  if (
+    name === ".mcp.json" ||
+    name === ".claude.json" ||
+    name === "mcp_config.json" ||
+    name === "mcp.json"
+  ) {
     return "mcp";
   }
   if (name.endsWith(".json")) return "json";

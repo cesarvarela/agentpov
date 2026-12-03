@@ -100,6 +100,8 @@ describe("Grok Build resolver", () => {
           "---\nname: review\ndescription: Review changes\nmodel: inherit\n---\nLook hard",
         [`${FOLDER}/.claude/agents/review.md`]:
           "---\nname: review\ndescription: Claude copy\n---\nOther",
+        [`${FOLDER}/apps/web/.cursor/agents/review.md`]:
+          "---\nname: review\ndescription: Web only\n---\nWeb",
         [`${HOME}/.cursor/skills-cursor/create-rule/SKILL.md`]:
           "---\nname: create-rule\ndescription: Built in\n---\nRules",
       });
@@ -124,10 +126,14 @@ describe("Grok Build resolver", () => {
       );
 
       const review = ctx.agents.filter((agent) => agent.name === "review");
-      expect(review).toHaveLength(2);
-      expect(review[0]?.path).toBe(`${FOLDER}/.cursor/agents/review.md`);
-      expect(review[0]?.shadowedBy).toBeUndefined();
-      expect(review[1]?.shadowedBy?.path).toBe(`${FOLDER}/.cursor/agents/review.md`);
+      const rootReview = review.find((agent) => agent.path === `${FOLDER}/.cursor/agents/review.md`);
+      const webReview = review.find((agent) => agent.path.endsWith("apps/web/.cursor/agents/review.md"));
+      const claudeReview = review.find((agent) => agent.path.endsWith(".claude/agents/review.md"));
+      expect(rootReview?.shadowedBy).toBeUndefined();
+      expect(rootReview?.disabled).toBeUndefined();
+      expect(webReview?.disabled).toMatch(/scoped to apps\/web/);
+      expect(webReview?.shadowedBy).toBeUndefined();
+      expect(claudeReview?.shadowedBy?.path).toBe(`${FOLDER}/.cursor/agents/review.md`);
     });
   });
 
@@ -191,11 +197,11 @@ describe("Grok Build resolver", () => {
           [`${HOME}/.cursor/cli-config.json`]: JSON.stringify({
             approvalMode: "allowlist",
             sandbox: { mode: "disabled", networkAccess: "user_config_with_defaults" },
-            permissions: { allow: ["Read(src/**/*.ts)"], deny: ["Read(.env*)"] },
+            permissions: { deny: ["Read(src/**)", "Read(.env*)"] },
           }),
           [`${FOLDER}/.cursor/cli.json`]: JSON.stringify({
             approvalMode: "unrestricted",
-            permissions: { deny: ["Write(src/api/**)"] },
+            permissions: { allow: ["Read(src/**)"], deny: ["Write(src/api/**)"] },
           }),
         },
         "src/api/handler.ts",
@@ -205,14 +211,55 @@ describe("Grok Build resolver", () => {
       expect(ctx.effective.permissionMode.source?.layer).toBe("project");
       expect(ctx.sandbox.enabled.value).toBe(false);
       expect(ctx.sandbox.enabled.source?.path).toBe(`${HOME}/.cursor/cli-config.json`);
+      expect(ctx.sandbox.enabled.key).toBe("sandbox.mode");
 
-      const read = ctx.permissions.find((rule) => rule.rule === "Read(src/**/*.ts)");
+      const userRead = ctx.permissions.find(
+        (rule) => rule.rule === "Read(src/**)" && rule.layer === "user",
+      );
+      const projectRead = ctx.permissions.find(
+        (rule) => rule.rule === "Read(src/**)" && rule.layer === "project",
+      );
       const env = ctx.permissions.find((rule) => rule.rule === "Read(.env*)");
       const write = ctx.permissions.find((rule) => rule.rule === "Write(src/api/**)");
-      expect(read?.matchesFile).toBe(true);
+      expect(userRead?.matchesFile).toBe(true);
+      expect(userRead?.decision).toBe("deny");
+      expect(userRead?.overridden).toBe(true);
+      expect(userRead?.overriddenBy).toBe("project");
+      expect(projectRead?.matchesFile).toBe(true);
+      expect(projectRead?.decision).toBe("allow");
+      expect(projectRead?.overridden).toBe(false);
+      expect(projectRead?.path).toBe(`${FOLDER}/.cursor/cli.json`);
       expect(env?.matchesFile).toBe(false);
       expect(write?.matchesFile).toBe(true);
       expect(write?.decision).toBe("deny");
+      expect(write?.overridden).toBe(false);
+    });
+
+    it("keeps a project-root directory glob that could match a file inside", async () => {
+      const ctx = await run(
+        {
+          [`${FOLDER}/.cursor/rules/ts.mdc`]:
+            "---\nglobs: src/**/*.ts\n---\nTypeScript files",
+        },
+        FOLDER,
+        { targetKind: "directory" },
+      );
+      expect(ctx.memory.map((entry) => entry.path)).toContain(`${FOLDER}/.cursor/rules/ts.mdc`);
+    });
+
+    it("expands a home glob before matching", async () => {
+      const ctx = await resolveContext("/Users/dev/app", "src/a.ts", {
+        agent: "grok-build",
+        fs: memfs({
+          ["/Users/dev/.cursor/cli-config.json"]: JSON.stringify({
+            permissions: { allow: ["Read(~/app/src/**)"] },
+          }),
+        }),
+        homeDir: HOME,
+        platform: "darwin",
+      });
+      const rule = ctx.permissions.find((item) => item.rule === "Read(~/app/src/**)");
+      expect(rule?.matchesFile).toBe(true);
     });
 
     it("reports a malformed hooks file and still returns a context", async () => {
@@ -248,6 +295,8 @@ describe("Grok Build resolver", () => {
       });
 
       expect(ctx.plugins.map((plugin) => plugin.id)).toEqual(["review@directory"]);
+      expect(ctx.plugins[0]?.uncertain).toBe(true);
+      expect(ctx.plugins[0]?.reason).toMatch(/activation unknown/);
       expect(ctx.skills.some((skill) => skill.shortName === "review-pr" && skill.plugin === "review")).toBe(
         true,
       );

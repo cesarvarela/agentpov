@@ -398,6 +398,7 @@ export function ruleNote(
   rule: PermissionRule,
   targetKind: TargetKind,
   strongerDecision?: PermissionDecision,
+  agent?: string,
 ): { text: string; className: string } {
   // Dropped before evaluation, so it neither wins nor loses anything.
   if (rule.ignored) {
@@ -411,7 +412,10 @@ export function ruleNote(
       ? `${layerLabel(rule.overriddenBy).toLowerCase()} settings`
       : "another settings file";
     return {
-      text: `overridden by ${strongerDecision ?? "a stronger rule"} in ${where}`,
+      text:
+        agent === "grok-build"
+          ? `replaced by the same tool and specifier in ${where}`
+          : `overridden by ${strongerDecision ?? "a stronger rule"} in ${where}`,
       className: "text-om-amber",
     };
   }
@@ -435,6 +439,7 @@ export function PermissionRow({
   rule,
   targetKind,
   strongerDecision,
+  agent,
   folder,
   homeDir,
   active,
@@ -444,12 +449,14 @@ export function PermissionRow({
   targetKind: TargetKind;
   /** Decision that overrode this rule, when it was overridden. */
   strongerDecision?: PermissionDecision;
+  /** Which agent produced the rule. Grok replaces by layer, not by decision strength. */
+  agent?: string;
   folder: string;
   homeDir: string;
   active: boolean;
   onOpen: () => void;
 }) {
-  const note = ruleNote(rule, targetKind, strongerDecision);
+  const note = ruleNote(rule, targetKind, strongerDecision, agent);
   const outOfPlay = rule.overridden || rule.ignored !== undefined;
 
   return (
@@ -1068,7 +1075,7 @@ export function PluginRow({
   return (
     <RowButton
       active={active}
-      dim={!plugin.enabled}
+      dim={!plugin.enabled && !plugin.uncertain}
       height="min-h-[42px] py-1.5"
       title={plugin.reason}
       onClick={onOpen}
@@ -1079,7 +1086,7 @@ export function PluginRow({
       <span className="flex w-[170px] shrink-0 flex-col">
         <span
           className={`truncate font-mono text-xs ${
-            plugin.enabled ? "" : "text-om-muted line-through"
+            plugin.enabled || plugin.uncertain ? "" : "text-om-muted line-through"
           }`}
           title={plugin.id}
         >
@@ -1098,7 +1105,11 @@ export function PluginRow({
           <span className="text-om-muted truncate font-mono text-[11px]">{brings}</span>
         ) : null}
       </span>
-      {plugin.enabled ? null : <OffNote text={plugin.reason} />}
+      {plugin.uncertain ? (
+        <OffNote text="activation unknown" />
+      ) : plugin.enabled ? null : (
+        <OffNote text={plugin.reason} />
+      )}
     </RowButton>
   );
 }

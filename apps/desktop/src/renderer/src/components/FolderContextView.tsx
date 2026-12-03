@@ -168,11 +168,13 @@ function PermissionRows({
   homeDir,
   activeSourceKey,
   onOpenSource,
+  agent,
 }: RowListProps & {
   rules: PermissionRule[];
   /** Every rule in the context, so an overridden row can name what beat it. */
   allRules: PermissionRule[];
   keyPrefix: string;
+  agent?: string;
 }) {
   return (
     <>
@@ -184,6 +186,7 @@ function PermissionRows({
             rule={rule}
             targetKind="directory"
             strongerDecision={overridingDecisionFor(allRules, rule)}
+            agent={agent}
             folder={folder}
             homeDir={homeDir}
             active={activeSourceKey === key}
@@ -436,6 +439,7 @@ export function FolderContextView({
                     rules={folderRules}
                     allRules={allRules}
                     keyPrefix="folder-permission"
+                    agent={context?.agent}
                     {...rowProps}
                   />
                 </>
@@ -451,6 +455,7 @@ export function FolderContextView({
                     rules={group.rules}
                     allRules={allRules}
                     keyPrefix="permission"
+                    agent={context?.agent}
                     {...rowProps}
                   />
                 </div>

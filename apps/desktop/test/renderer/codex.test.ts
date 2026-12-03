@@ -9,6 +9,8 @@ describe("Codex presentation", () => {
     expect(viewerKindFor("/repo/.codex/agents/reviewer.toml")).toBe("toml");
     expect(viewerKindFor("/repo/.codex/rules/default.rules")).toBe("text");
     expect(viewerKindFor("/repo/.claude/settings.json")).toBe("settings");
+    expect(viewerKindFor("/repo/.cursor/mcp.json")).toBe("mcp");
+    expect(viewerKindFor("/repo/.cursor/rules/style.mdc")).toBe("markdown");
   });
   it("masks secrets without hiding token budgets or environment variable names", () => {
     expect(codexDisplayValue("mcp_servers.foo.http_headers.Authorization", "secret")).toBe("••••••");

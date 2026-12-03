@@ -40,13 +40,16 @@ is not the Terminal UI, which reads a different set of rule files.
   in these files.
 - Local plugins in `~/.cursor/plugins/local/<name>/` (`.cursor-plugin/plugin.json`
   or a root `plugin.json`), including their rules, skills, agents, commands,
-  hooks and MCP servers. They are listed as enabled. They load only when local
-  plugin imports are allowed, and that switch is not on disk.
+  hooks and MCP servers. The row says activation is unknown: the import
+  switch is not on disk, so the preview does not claim the plugin is on.
 - CLI `permissions.allow` / `permissions.deny` from `~/.cursor/cli-config.json`
-  and `<project>/.cursor/cli.json`. A project rule for the same tool and
-  specifier replaces the user rule. `Read` and `Write` globs are matched
-  against the target; deny wins in the verdict. `approvalMode` is the session
-  mode. `sandbox.mode` is the sandbox switch.
+  and `<project>/.cursor/cli.json`. These are the CLI's lists, not the
+  editor's allowlist. A project rule for the same tool and specifier replaces
+  the user rule, whichever decision it is. The file verdict is that
+  replacement, for `Read` and `Write` only. When two different specifiers in
+  the same file both match, the higher layer wins and a deny in that layer is
+  the one shown. `approvalMode` is the CLI mode. `sandbox.mode` is the CLI
+  sandbox switch.
 
 ## Not on disk
 

@@ -31,8 +31,13 @@ describe("marksForName", () => {
     expect(marksForName(".codex", "dir")).toEqual(["instructions"]);
     expect(marksForName(".agents", "dir")).toEqual(["instructions"]);
     expect(marksForName(".agent", "dir")).toEqual(["instructions"]);
+    expect(marksForName(".cursor", "dir")).toEqual(["instructions"]);
+    expect(marksForName(".grok", "dir")).toEqual(["instructions"]);
+    expect(marksForName("cli.json", "file")).toEqual(["instructions"]);
+    expect(marksForName("style.mdc", "file")).toEqual(["instructions"]);
     expect(marksForName(".mcp.json", "file")).toEqual(["mcp"]);
     expect(marksForName("mcp_config.json", "file")).toEqual(["mcp"]);
+    expect(marksForName("mcp.json", "file")).toEqual(["mcp"]);
   });
 
   it("leaves other names unmarked", () => {
