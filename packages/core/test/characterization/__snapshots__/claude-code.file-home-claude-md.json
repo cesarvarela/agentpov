@@ -1,0 +1,711 @@
+{
+  "agent": "claude-code",
+  "folder": "/Users/dev/projects/acme",
+  "file": "/Users/dev/.claude/CLAUDE.md",
+  "targetKind": "file",
+  "memory": [
+    {
+      "path": "/Users/dev/.claude/CLAUDE.md",
+      "layer": "user",
+      "kind": "claude-md",
+      "content": "# User instructions\nPrefer small diffs.\n",
+      "bytes": 40,
+      "reason": "always loaded",
+      "loading": "always",
+      "scopedToFile": false,
+      "summary": "# User instructions"
+    },
+    {
+      "path": "/Users/dev/.claude/projects/-Users-dev-projects-acme/memory/MEMORY.md",
+      "layer": "user",
+      "kind": "memory-index",
+      "content": "- [Ports](ports.md) — dev ports\n",
+      "bytes": 34,
+      "reason": "always loaded",
+      "loading": "always",
+      "scopedToFile": false,
+      "summary": "- [Ports](ports.md) — dev ports"
+    },
+    {
+      "path": "/Users/dev/.claude/projects/-Users-dev-projects-acme/memory/ports.md",
+      "layer": "user",
+      "kind": "memory-file",
+      "content": "---\ndescription: Dev ports for acme\n---\nUse 4000.\n",
+      "bytes": 50,
+      "reason": "recalled on demand",
+      "loading": "on-demand",
+      "scopedToFile": false,
+      "summary": "Dev ports for acme"
+    },
+    {
+      "path": "/Users/dev/projects/acme/CLAUDE.md",
+      "layer": "project",
+      "kind": "claude-md",
+      "content": "# Acme\nSee @docs/conventions.md for style.\n",
+      "bytes": 43,
+      "reason": "always loaded",
+      "loading": "always",
+      "scopedToFile": false,
+      "summary": "# Acme"
+    },
+    {
+      "path": "/Users/dev/projects/acme/docs/conventions.md",
+      "layer": "project",
+      "kind": "import",
+      "content": "# Conventions\nTabs, not spaces.\n",
+      "bytes": 32,
+      "reason": "inlined at line 2 of CLAUDE.md",
+      "loading": "always",
+      "scopedToFile": false,
+      "summary": "# Conventions",
+      "importedBy": "/Users/dev/projects/acme/CLAUDE.md",
+      "importedAtLine": 2
+    },
+    {
+      "path": "/Users/dev/projects/acme/CLAUDE.local.md",
+      "layer": "local",
+      "kind": "claude-md",
+      "content": "# Local notes\nMy sandbox DB is on 5433.\n",
+      "bytes": 40,
+      "reason": "always loaded",
+      "loading": "always",
+      "scopedToFile": false,
+      "summary": "# Local notes"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/rules/general.md",
+      "layer": "project",
+      "kind": "rule",
+      "content": "# General\nWrite tests first.\n",
+      "bytes": 29,
+      "reason": "always loaded",
+      "loading": "always",
+      "scopedToFile": false,
+      "summary": "# General"
+    }
+  ],
+  "settings": [
+    {
+      "path": "/Library/Application Support/ClaudeCode/managed-settings.json",
+      "layer": "managed",
+      "values": {
+        "permissions": {
+          "deny": [
+            "Bash(rm -rf:*)"
+          ]
+        },
+        "sandbox": {
+          "network": {
+            "deniedDomains": [
+              "evil.example.com"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "path": "/Users/dev/.claude/settings.json",
+      "layer": "user",
+      "values": {
+        "permissions": {
+          "defaultMode": "acceptEdits",
+          "blockReadsOutsideWorkingDirectories": true,
+          "allow": [
+            "Read(./src/**)",
+            "Bash(npm run test:*)"
+          ]
+        },
+        "enabledPlugins": {
+          "guard@official": true,
+          "old@official": false
+        },
+        "hooks": {
+          "PostToolUse": [
+            {
+              "matcher": "Edit|Write",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "prettier --write",
+                  "timeout": 30
+                }
+              ]
+            }
+          ],
+          "Stop": [
+            {
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "notify.sh"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/settings.json",
+      "layer": "project",
+      "values": {
+        "permissions": {
+          "deny": [
+            "Read(./secrets/**)",
+            "Edit(./.env)"
+          ],
+          "ask": [
+            "Edit(./src/api/**)"
+          ],
+          "allow": [
+            "Bash(npm run test:*)",
+            "Write(./docs/**)"
+          ]
+        },
+        "enabledMcpjsonServers": [
+          "github"
+        ],
+        "outputStyle": "terse",
+        "sandbox": {
+          "enabled": true,
+          "excludedCommands": [
+            "docker"
+          ],
+          "filesystem": {
+            "allowWrite": [
+              "./dist"
+            ],
+            "denyRead": [
+              "./secrets"
+            ]
+          },
+          "network": {
+            "allowedDomains": [
+              "github.com"
+            ]
+          }
+        },
+        "hooks": {
+          "PreToolUse": [
+            {
+              "matcher": "Bash",
+              "hooks": [
+                {
+                  "type": "command",
+                  "command": "./scripts/guard-bash.sh"
+                }
+              ]
+            }
+          ],
+          "PostToolUse": [
+            {
+              "matcher": "Edit",
+              "command": "./scripts/flat.sh"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/settings.local.json",
+      "layer": "local",
+      "values": {
+        "permissions": {
+          "allow": [
+            "Edit(./src/**)"
+          ]
+        },
+        "disabledMcpjsonServers": [
+          "legacy"
+        ]
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "path": "/Library/Application Support/ClaudeCode/managed-settings.json",
+      "layer": "managed",
+      "rule": "Bash(rm -rf:*)",
+      "tool": "Bash",
+      "decision": "deny",
+      "matchesFile": false,
+      "overridden": false,
+      "specifier": "rm -rf:*"
+    },
+    {
+      "path": "/Users/dev/.claude/settings.json",
+      "layer": "user",
+      "rule": "Read(./src/**)",
+      "tool": "Read",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": false,
+      "specifier": "./src/**"
+    },
+    {
+      "path": "/Users/dev/.claude/settings.json",
+      "layer": "user",
+      "rule": "Bash(npm run test:*)",
+      "tool": "Bash",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": false,
+      "specifier": "npm run test:*"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/settings.json",
+      "layer": "project",
+      "rule": "Bash(npm run test:*)",
+      "tool": "Bash",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": false,
+      "specifier": "npm run test:*"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/settings.json",
+      "layer": "project",
+      "rule": "Write(./docs/**)",
+      "tool": "Write",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": false,
+      "specifier": "./docs/**",
+      "ignored": "Claude Code never consults Write(path) rules; use Edit(...) or Read(...)"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/settings.json",
+      "layer": "project",
+      "rule": "Edit(./src/api/**)",
+      "tool": "Edit",
+      "decision": "ask",
+      "matchesFile": false,
+      "overridden": false,
+      "specifier": "./src/api/**"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/settings.json",
+      "layer": "project",
+      "rule": "Read(./secrets/**)",
+      "tool": "Read",
+      "decision": "deny",
+      "matchesFile": false,
+      "overridden": false,
+      "specifier": "./secrets/**"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/settings.json",
+      "layer": "project",
+      "rule": "Edit(./.env)",
+      "tool": "Edit",
+      "decision": "deny",
+      "matchesFile": false,
+      "overridden": false,
+      "specifier": "./.env"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/settings.local.json",
+      "layer": "local",
+      "rule": "Edit(./src/**)",
+      "tool": "Edit",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": false,
+      "specifier": "./src/**"
+    }
+  ],
+  "hooks": [
+    {
+      "path": "/Users/dev/.claude/settings.json",
+      "layer": "user",
+      "event": "PostToolUse",
+      "command": "prettier --write",
+      "type": "command",
+      "firesOnEdit": true,
+      "matcher": "Edit|Write",
+      "timeoutSeconds": 30
+    },
+    {
+      "path": "/Users/dev/.claude/settings.json",
+      "layer": "user",
+      "event": "Stop",
+      "command": "notify.sh",
+      "type": "command",
+      "firesOnEdit": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/settings.json",
+      "layer": "project",
+      "event": "PreToolUse",
+      "command": "./scripts/guard-bash.sh",
+      "type": "command",
+      "firesOnEdit": false,
+      "matcher": "Bash"
+    },
+    {
+      "path": "/Users/dev/.claude/plugins/cache/official/guard/1.0.0/hooks/hooks.json",
+      "layer": "user",
+      "event": "PreToolUse",
+      "command": "/Users/dev/.claude/plugins/cache/official/guard/1.0.0/check.sh",
+      "type": "command",
+      "firesOnEdit": true,
+      "matcher": "Edit",
+      "source": "plugin",
+      "plugin": "guard"
+    }
+  ],
+  "skills": [
+    {
+      "path": "/Users/dev/.claude/skills/deploy/SKILL.md",
+      "layer": "user",
+      "name": "deploy",
+      "shortName": "deploy",
+      "source": "personal",
+      "description": "Personal deploy skill"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/skills/deploy/SKILL.md",
+      "layer": "project",
+      "name": "deploy",
+      "shortName": "deploy",
+      "source": "project",
+      "description": "Project deploy skill",
+      "shadowedBy": {
+        "path": "/Users/dev/.claude/skills/deploy/SKILL.md",
+        "layer": "user"
+      }
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/skills/release/SKILL.md",
+      "layer": "project",
+      "name": "release",
+      "shortName": "release",
+      "source": "project",
+      "description": "Cut a release",
+      "allowedTools": [
+        "Bash",
+        "Read"
+      ]
+    },
+    {
+      "path": "/Users/dev/.claude/plugins/cache/official/guard/1.0.0/skills/scan/SKILL.md",
+      "layer": "user",
+      "name": "guard:scan",
+      "shortName": "scan",
+      "source": "plugin",
+      "description": "Scan for secrets",
+      "plugin": "guard"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/commands/lint.md",
+      "layer": "project",
+      "name": "lint",
+      "shortName": "lint",
+      "source": "command",
+      "description": "Run the linter"
+    }
+  ],
+  "agents": [
+    {
+      "path": "/Users/dev/.claude/agents/reviewer.md",
+      "layer": "user",
+      "name": "reviewer",
+      "description": "User reviewer",
+      "shadowedBy": {
+        "path": "/Users/dev/projects/acme/.claude/agents/reviewer.md",
+        "layer": "project"
+      }
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/agents/reviewer.md",
+      "layer": "project",
+      "name": "reviewer",
+      "description": "Project reviewer",
+      "tools": [
+        "Read",
+        "Grep"
+      ],
+      "model": "sonnet"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.claude/agents/tester.md",
+      "layer": "project",
+      "name": "tester",
+      "description": "Runs tests"
+    }
+  ],
+  "mcpServers": [
+    {
+      "path": "/Users/dev/.claude.json",
+      "layer": "user",
+      "name": "memory",
+      "transport": "stdio",
+      "state": "enabled",
+      "reason": "declared in /Users/dev/.claude.json; user-scoped servers need no approval",
+      "target": "mcp-memory --fast",
+      "stateSource": "/Users/dev/.claude.json"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.mcp.json",
+      "layer": "project",
+      "name": "db",
+      "transport": "stdio",
+      "state": "unapproved",
+      "reason": "not approved in any settings file (no enableAllProjectMcpServers, not in enabledMcpjsonServers); Claude Code would prompt on first use",
+      "target": "db-mcp"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.mcp.json",
+      "layer": "project",
+      "name": "github",
+      "transport": "http",
+      "state": "enabled",
+      "reason": "approved by enabledMcpjsonServers in /Users/dev/projects/acme/.claude/settings.json",
+      "type": "http",
+      "target": "https://api.githubcopilot.com/mcp/",
+      "stateSource": "/Users/dev/projects/acme/.claude/settings.json",
+      "stateKey": "enabledMcpjsonServers"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.mcp.json",
+      "layer": "project",
+      "name": "legacy",
+      "transport": "stdio",
+      "state": "disabled",
+      "reason": "disabled by disabledMcpjsonServers in /Users/dev/projects/acme/.claude/settings.local.json",
+      "target": "legacy-mcp",
+      "stateSource": "/Users/dev/projects/acme/.claude/settings.local.json",
+      "stateKey": "disabledMcpjsonServers"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.mcp.json",
+      "layer": "project",
+      "name": "pending",
+      "transport": "stdio",
+      "state": "unapproved",
+      "reason": "not approved in any settings file (no enableAllProjectMcpServers, not in enabledMcpjsonServers); Claude Code would prompt on first use",
+      "target": "pending-mcp"
+    },
+    {
+      "path": "/Users/dev/.claude.json",
+      "layer": "local",
+      "name": "scratch",
+      "transport": "http",
+      "state": "enabled",
+      "reason": "declared in /Users/dev/.claude.json; user-scoped servers need no approval",
+      "type": "http",
+      "target": "https://scratch.example.com/mcp",
+      "stateSource": "/Users/dev/.claude.json"
+    },
+    {
+      "path": "/Users/dev/.claude/plugins/cache/official/guard/1.0.0/.mcp.json",
+      "layer": "user",
+      "name": "plugin:guard:scanner",
+      "transport": "stdio",
+      "state": "enabled",
+      "reason": "from the enabled plugin guard@official; plugin servers need no approval",
+      "target": "scan-mcp",
+      "plugin": "guard",
+      "stateSource": "/Users/dev/.claude/settings.json"
+    }
+  ],
+  "plugins": [
+    {
+      "path": "/Users/dev/.claude/plugins/installed_plugins.json",
+      "layer": "user",
+      "id": "guard@official",
+      "name": "guard",
+      "origin": "marketplace",
+      "enabled": true,
+      "reason": "enabled by enabledPlugins in /Users/dev/.claude/settings.json",
+      "stateSource": "/Users/dev/.claude/settings.json",
+      "marketplace": "official",
+      "root": "/Users/dev/.claude/plugins/cache/official/guard/1.0.0",
+      "version": "1.0.0",
+      "description": "Guard rails"
+    },
+    {
+      "path": "/Users/dev/.claude/plugins/installed_plugins.json",
+      "layer": "user",
+      "id": "old@official",
+      "name": "old",
+      "origin": "marketplace",
+      "enabled": false,
+      "reason": "disabled by enabledPlugins in /Users/dev/.claude/settings.json",
+      "stateSource": "/Users/dev/.claude/settings.json",
+      "marketplace": "official",
+      "root": "/Users/dev/.claude/plugins/cache/official/old/1.0.0",
+      "version": "1.0.0",
+      "description": "Retired"
+    }
+  ],
+  "outputStyles": [
+    {
+      "path": "/Users/dev/projects/acme/.claude/output-styles/terse.md",
+      "layer": "project",
+      "name": "terse",
+      "active": true,
+      "description": "Short answers"
+    }
+  ],
+  "workflows": [
+    {
+      "path": "/Users/dev/projects/acme/.claude/workflows/release.js",
+      "layer": "project",
+      "name": "release",
+      "description": "Release workflow"
+    }
+  ],
+  "sandbox": {
+    "enabled": {
+      "value": true,
+      "key": "sandbox.enabled",
+      "source": {
+        "path": "/Users/dev/projects/acme/.claude/settings.json",
+        "layer": "project"
+      }
+    },
+    "autoAllowBashIfSandboxed": {
+      "value": true,
+      "key": "sandbox.autoAllowBashIfSandboxed"
+    },
+    "allowUnsandboxedCommands": {
+      "value": true,
+      "key": "sandbox.allowUnsandboxedCommands"
+    },
+    "filesystemDisabled": {
+      "value": false,
+      "key": "sandbox.filesystem.disabled"
+    },
+    "excludedCommands": [
+      {
+        "path": "/Users/dev/projects/acme/.claude/settings.json",
+        "layer": "project",
+        "value": "docker"
+      }
+    ],
+    "filesystem": [
+      {
+        "path": "/Users/dev/projects/acme/.claude/settings.json",
+        "layer": "project",
+        "kind": "allowWrite",
+        "pattern": "./dist",
+        "resolved": "/Users/dev/projects/acme/dist",
+        "matchesTarget": false
+      },
+      {
+        "path": "/Users/dev/projects/acme/.claude/settings.json",
+        "layer": "project",
+        "kind": "denyRead",
+        "pattern": "./secrets",
+        "resolved": "/Users/dev/projects/acme/secrets",
+        "matchesTarget": false
+      },
+      {
+        "path": "/Users/dev/projects/acme/.claude/settings.json",
+        "layer": "project",
+        "kind": "denyRead",
+        "pattern": "./secrets/**",
+        "resolved": "/Users/dev/projects/acme/secrets",
+        "matchesTarget": false,
+        "fromPermission": "Read(./secrets/**)"
+      },
+      {
+        "path": "/Users/dev/projects/acme/.claude/settings.json",
+        "layer": "project",
+        "kind": "denyWrite",
+        "pattern": "./.env",
+        "resolved": "/Users/dev/projects/acme/.env",
+        "matchesTarget": false,
+        "fromPermission": "Edit(./.env)"
+      },
+      {
+        "path": "/Users/dev/projects/acme/.claude/settings.local.json",
+        "layer": "local",
+        "kind": "allowWrite",
+        "pattern": "./src/**",
+        "resolved": "/Users/dev/projects/acme/src",
+        "matchesTarget": false,
+        "fromPermission": "Edit(./src/**)"
+      }
+    ],
+    "allowedDomains": [
+      {
+        "path": "/Users/dev/projects/acme/.claude/settings.json",
+        "layer": "project",
+        "value": "github.com"
+      }
+    ],
+    "deniedDomains": [
+      {
+        "path": "/Library/Application Support/ClaudeCode/managed-settings.json",
+        "layer": "managed",
+        "value": "evil.example.com"
+      }
+    ],
+    "target": {
+      "read": "denied",
+      "write": "denied",
+      "reason": "Read: denied by permissions.blockReadsOutsideWorkingDirectories (user settings), which blocks /Users/dev. Write: denied: /Users/dev/.claude is a protected path no allowWrite or Edit allow can open."
+    }
+  },
+  "effective": {
+    "permissionMode": {
+      "value": "acceptEdits",
+      "key": "permissions.defaultMode",
+      "source": {
+        "path": "/Users/dev/.claude/settings.json",
+        "layer": "user"
+      }
+    },
+    "outputStyle": {
+      "value": "terse",
+      "key": "outputStyle",
+      "source": {
+        "path": "/Users/dev/projects/acme/.claude/settings.json",
+        "layer": "project"
+      }
+    },
+    "instructionFiles": {
+      "value": "claude-md-or-agents-md",
+      "key": "pluginConfigs.cc-plugin-agents-md@builtin.options.instructionFiles"
+    },
+    "autoMemory": {
+      "value": true,
+      "key": "autoMemoryEnabled"
+    },
+    "disableAllHooks": {
+      "value": false,
+      "key": "disableAllHooks"
+    },
+    "allowManagedHooksOnly": {
+      "value": false,
+      "key": "allowManagedHooksOnly"
+    },
+    "workflows": {
+      "value": true,
+      "key": "enableWorkflows",
+      "note": "on by default, except on the Pro plan"
+    }
+  },
+  "defaultVerdicts": [
+    {
+      "tool": "Read",
+      "decision": "deny",
+      "reason": "the file tools refuse reads outside the working directories (/Users/dev/.claude/settings.json)"
+    },
+    {
+      "tool": "Edit",
+      "decision": "ask",
+      "reason": "protected path, so acceptEdits still prompts"
+    },
+    {
+      "tool": "Write",
+      "decision": "ask",
+      "reason": "protected path, so acceptEdits still prompts"
+    }
+  ],
+  "diagnostics": [
+    "/Library/Application Support/ClaudeCode/managed-settings.d/20-broken.json: invalid JSON"
+  ]
+}

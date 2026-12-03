@@ -1,0 +1,463 @@
+{
+  "agent": "grok-build",
+  "folder": "/Users/dev/projects/acme",
+  "file": "/Users/dev/projects/acme",
+  "targetKind": "directory",
+  "memory": [
+    {
+      "path": "/Users/dev/.cursor/plugins/local/review/rules/style.mdc",
+      "layer": "user",
+      "kind": "rule",
+      "content": "---\nalwaysApply: true\n---\nNo semicolons\n",
+      "bytes": 40,
+      "summary": "No semicolons",
+      "reason": "always applied",
+      "loading": "always",
+      "scopedToFile": false,
+      "plugin": "review"
+    },
+    {
+      "path": "/Users/dev/projects/acme/AGENTS.md",
+      "layer": "project",
+      "kind": "agents-md",
+      "content": "# Acme\nProject instructions\n",
+      "bytes": 28,
+      "summary": "# Acme",
+      "reason": "loaded for the project",
+      "loading": "always",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.cursor/rules/always.mdc",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\nalwaysApply: true\n---\nAlways on\n",
+      "bytes": 36,
+      "summary": "Always on",
+      "reason": "always applied",
+      "loading": "always",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.cursor/rules/manual.mdc",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\nalwaysApply: false\n---\nMention me\n",
+      "bytes": 38,
+      "summary": "Mention me",
+      "reason": "only when @-mentioned in chat",
+      "loading": "on-demand",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.cursor/rules/migrations.mdc",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\ndescription: Database migrations\nalwaysApply: false\n---\nUse expand\n",
+      "bytes": 71,
+      "summary": "Database migrations",
+      "reason": "Grok Build reads the description and pulls this in when it is relevant",
+      "loading": "on-demand",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.cursor/rules/py.mdc",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\nglobs: **/*.py\nalwaysApply: false\n---\nPython only\n",
+      "bytes": 54,
+      "summary": "Python only",
+      "appliesToGlobs": [
+        "**/*.py"
+      ],
+      "reason": "applied because this file matches its globs",
+      "loading": "on-read",
+      "scopedToFile": true
+    },
+    {
+      "path": "/Users/dev/projects/acme/.cursor/rules/ts.mdc",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\nglobs: src/api/**/*.ts\nalwaysApply: false\n---\nStrict TS\n",
+      "bytes": 60,
+      "summary": "Strict TS",
+      "appliesToGlobs": [
+        "src/api/**/*.ts"
+      ],
+      "reason": "applied because this file matches its globs",
+      "loading": "on-read",
+      "scopedToFile": true
+    }
+  ],
+  "settings": [
+    {
+      "path": "/Users/dev/.cursor/cli-config.json",
+      "layer": "user",
+      "values": {
+        "approvalMode": "allowlist",
+        "sandbox": {
+          "mode": "enabled",
+          "networkAccess": "user_config_with_defaults"
+        },
+        "permissions": {
+          "allow": [
+            "Shell(git)",
+            "Write(src/**)"
+          ],
+          "deny": [
+            "Read(src/**)",
+            "Read(.env*)"
+          ]
+        }
+      }
+    },
+    {
+      "path": "/Users/dev/projects/acme/.cursor/cli.json",
+      "layer": "project",
+      "values": {
+        "approvalMode": "unrestricted",
+        "permissions": {
+          "allow": [
+            "Shell(git)",
+            "Read(src/api/**)"
+          ],
+          "deny": [
+            "Write(src/api/generated/**)"
+          ]
+        }
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "rule": "Shell(git)",
+      "tool": "Shell",
+      "specifier": "git",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": true,
+      "path": "/Users/dev/.cursor/cli-config.json",
+      "layer": "user",
+      "overriddenBy": "project"
+    },
+    {
+      "rule": "Write(src/**)",
+      "tool": "Write",
+      "specifier": "src/**",
+      "decision": "allow",
+      "matchesFile": true,
+      "overridden": false,
+      "path": "/Users/dev/.cursor/cli-config.json",
+      "layer": "user"
+    },
+    {
+      "rule": "Read(src/**)",
+      "tool": "Read",
+      "specifier": "src/**",
+      "decision": "deny",
+      "matchesFile": true,
+      "overridden": false,
+      "path": "/Users/dev/.cursor/cli-config.json",
+      "layer": "user"
+    },
+    {
+      "rule": "Read(.env*)",
+      "tool": "Read",
+      "specifier": ".env*",
+      "decision": "deny",
+      "matchesFile": true,
+      "overridden": false,
+      "path": "/Users/dev/.cursor/cli-config.json",
+      "layer": "user"
+    },
+    {
+      "rule": "Shell(git)",
+      "tool": "Shell",
+      "specifier": "git",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": false,
+      "path": "/Users/dev/projects/acme/.cursor/cli.json",
+      "layer": "project"
+    },
+    {
+      "rule": "Read(src/api/**)",
+      "tool": "Read",
+      "specifier": "src/api/**",
+      "decision": "allow",
+      "matchesFile": true,
+      "overridden": false,
+      "path": "/Users/dev/projects/acme/.cursor/cli.json",
+      "layer": "project"
+    },
+    {
+      "rule": "Write(src/api/generated/**)",
+      "tool": "Write",
+      "specifier": "src/api/generated/**",
+      "decision": "deny",
+      "matchesFile": true,
+      "overridden": false,
+      "path": "/Users/dev/projects/acme/.cursor/cli.json",
+      "layer": "project"
+    }
+  ],
+  "hooks": [
+    {
+      "path": "/Users/dev/projects/acme/.cursor/hooks.json",
+      "layer": "project",
+      "event": "afterFileEdit",
+      "command": ".cursor/hooks/format.sh",
+      "firesOnEdit": true,
+      "source": "settings"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.cursor/hooks.json",
+      "layer": "project",
+      "event": "preToolUse",
+      "matcher": "Write|Edit",
+      "command": "./hooks/check.sh",
+      "firesOnEdit": true,
+      "source": "settings"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.cursor/hooks.json",
+      "layer": "project",
+      "event": "beforeShellExecution",
+      "matcher": "rm",
+      "command": "./hooks/shell.sh",
+      "firesOnEdit": false,
+      "source": "settings"
+    },
+    {
+      "path": "/Users/dev/.cursor/hooks.json",
+      "layer": "user",
+      "event": "stop",
+      "command": "Was this finished?",
+      "type": "prompt",
+      "timeoutSeconds": 10,
+      "firesOnEdit": false,
+      "source": "settings"
+    },
+    {
+      "path": "/Users/dev/.cursor/plugins/local/review/hooks/hooks.json",
+      "layer": "user",
+      "event": "afterFileEdit",
+      "command": "./scripts/format.py",
+      "firesOnEdit": true,
+      "source": "plugin",
+      "plugin": "review"
+    }
+  ],
+  "skills": [
+    {
+      "name": "deploy-web",
+      "shortName": "deploy-web",
+      "description": "Deploy web",
+      "source": "nested",
+      "subdir": "apps/web",
+      "disabled": "scoped to apps/web; not surfaced for this file",
+      "path": "/Users/dev/projects/acme/apps/web/.cursor/skills/deploy-web/SKILL.md",
+      "layer": "project"
+    },
+    {
+      "name": "ship",
+      "shortName": "ship",
+      "description": "Ship the project",
+      "source": "project",
+      "path": "/Users/dev/projects/acme/.cursor/skills/ship/SKILL.md",
+      "layer": "project"
+    },
+    {
+      "name": "ship",
+      "shortName": "ship",
+      "source": "command",
+      "path": "/Users/dev/projects/acme/.cursor/commands/ship.md",
+      "layer": "project",
+      "shadowedBy": {
+        "path": "/Users/dev/projects/acme/.cursor/skills/ship/SKILL.md",
+        "layer": "project"
+      }
+    },
+    {
+      "name": "ship",
+      "shortName": "ship",
+      "description": "User copy",
+      "source": "personal",
+      "path": "/Users/dev/.cursor/skills/ship/SKILL.md",
+      "layer": "user",
+      "shadowedBy": {
+        "path": "/Users/dev/projects/acme/.cursor/skills/ship/SKILL.md",
+        "layer": "project"
+      }
+    },
+    {
+      "name": "review-pr",
+      "shortName": "review-pr",
+      "description": "Review a pull request",
+      "source": "plugin",
+      "plugin": "review",
+      "path": "/Users/dev/.cursor/plugins/local/review/skills/review-pr/SKILL.md",
+      "layer": "user"
+    },
+    {
+      "name": "create-rule",
+      "shortName": "create-rule",
+      "description": "Built in",
+      "source": "managed",
+      "path": "/Users/dev/.cursor/skills-cursor/create-rule/SKILL.md",
+      "layer": "user"
+    }
+  ],
+  "agents": [
+    {
+      "name": "review",
+      "description": "Review changes",
+      "model": "inherit",
+      "path": "/Users/dev/projects/acme/.cursor/agents/review.md",
+      "layer": "project"
+    },
+    {
+      "name": "review",
+      "description": "Claude copy",
+      "path": "/Users/dev/projects/acme/.claude/agents/review.md",
+      "layer": "project",
+      "shadowedBy": {
+        "path": "/Users/dev/projects/acme/.cursor/agents/review.md",
+        "layer": "project"
+      }
+    },
+    {
+      "name": "security-reviewer",
+      "description": "Security",
+      "plugin": "review",
+      "path": "/Users/dev/.cursor/plugins/local/review/agents/security-reviewer.md",
+      "layer": "user"
+    }
+  ],
+  "mcpServers": [
+    {
+      "name": "github",
+      "transport": "stdio",
+      "target": "npx -y github-mcp",
+      "type": "stdio",
+      "state": "enabled",
+      "reason": "listed in mcp.json",
+      "path": "/Users/dev/.cursor/mcp.json",
+      "layer": "user"
+    },
+    {
+      "name": "github",
+      "transport": "http",
+      "target": "https://example.com/mcp",
+      "type": "http",
+      "state": "enabled",
+      "reason": "listed in mcp.json",
+      "path": "/Users/dev/projects/acme/.cursor/mcp.json",
+      "layer": "project"
+    },
+    {
+      "name": "docs",
+      "transport": "sse",
+      "target": "https://example.com/sse",
+      "type": "sse",
+      "state": "disabled",
+      "reason": "disabled in mcp.json",
+      "path": "/Users/dev/projects/acme/.cursor/mcp.json",
+      "layer": "project"
+    },
+    {
+      "name": "review",
+      "transport": "stdio",
+      "target": "review-mcp",
+      "type": "stdio",
+      "state": "enabled",
+      "reason": "listed in mcp.json",
+      "path": "/Users/dev/.cursor/plugins/local/review/mcp.json",
+      "layer": "user",
+      "plugin": "review"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "review@directory",
+      "name": "review",
+      "origin": "directory",
+      "root": "/Users/dev/.cursor/plugins/local/review",
+      "version": "1.2.0",
+      "description": "Review plugin",
+      "enabled": true,
+      "uncertain": true,
+      "reason": "activation unknown; found in ~/.cursor/plugins/local, and the import switch is not on disk",
+      "path": "/Users/dev/.cursor/plugins/local/review/.cursor-plugin/plugin.json",
+      "layer": "user"
+    }
+  ],
+  "outputStyles": [],
+  "workflows": [],
+  "sandbox": {
+    "enabled": {
+      "value": true,
+      "key": "sandbox.mode",
+      "source": {
+        "path": "/Users/dev/.cursor/cli-config.json",
+        "layer": "user"
+      },
+      "note": "network user_config_with_defaults"
+    },
+    "autoAllowBashIfSandboxed": {
+      "value": false,
+      "key": "sandbox.autoAllowBashIfSandboxed"
+    },
+    "allowUnsandboxedCommands": {
+      "value": true,
+      "key": "sandbox.allowUnsandboxedCommands"
+    },
+    "filesystemDisabled": {
+      "value": false,
+      "key": "sandbox.filesystem.disabled"
+    },
+    "excludedCommands": [],
+    "filesystem": [],
+    "allowedDomains": [],
+    "deniedDomains": [],
+    "target": null
+  },
+  "effective": {
+    "permissionMode": {
+      "value": "unrestricted",
+      "key": "approvalMode",
+      "source": {
+        "path": "/Users/dev/projects/acme/.cursor/cli.json",
+        "layer": "project"
+      }
+    },
+    "outputStyle": {
+      "value": "Default",
+      "key": "outputStyle"
+    },
+    "instructionFiles": {
+      "value": "claude-md-or-agents-md",
+      "key": "instructionFiles"
+    },
+    "autoMemory": {
+      "value": true,
+      "key": "autoMemoryEnabled"
+    },
+    "disableAllHooks": {
+      "value": false,
+      "key": "disableAllHooks"
+    },
+    "allowManagedHooksOnly": {
+      "value": false,
+      "key": "allowManagedHooksOnly"
+    },
+    "workflows": {
+      "value": true,
+      "key": "enableWorkflows"
+    }
+  },
+  "diagnostics": [
+    "/Library/Application Support/Cursor/hooks.json: invalid JSON in hooks file",
+    "MCP server github is declared in both /Users/dev/.cursor/mcp.json and /Users/dev/projects/acme/.cursor/mcp.json"
+  ]
+}

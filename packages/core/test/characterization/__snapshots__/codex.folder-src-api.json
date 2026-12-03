@@ -1,0 +1,542 @@
+{
+  "agent": "codex",
+  "folder": "/Users/dev/projects/acme",
+  "file": "/Users/dev/projects/acme/src/api",
+  "targetKind": "directory",
+  "workingDirectory": "/Users/dev/projects/acme",
+  "projectRoot": "/Users/dev/projects/acme",
+  "codexHome": "/Users/dev/.codex",
+  "profiles": [
+    "review"
+  ],
+  "trust": "trusted",
+  "trustPreview": false,
+  "instructions": [
+    {
+      "path": "/Users/dev/.codex/AGENTS.override.md",
+      "layer": "user",
+      "content": "Global override guidance\n",
+      "bytes": 25,
+      "includedBytes": 25,
+      "state": "loaded",
+      "reason": "Included in the startup instruction chain."
+    },
+    {
+      "path": "/Users/dev/.codex/AGENTS.md",
+      "layer": "user",
+      "content": "Global guidance, shadowed by the override\n",
+      "bytes": 42,
+      "includedBytes": 0,
+      "state": "shadowed",
+      "reason": "AGENTS.override.md takes precedence in this directory."
+    },
+    {
+      "path": "/Users/dev/projects/acme/AGENTS.md",
+      "layer": "project",
+      "content": "# Acme\nRoot instructions\n",
+      "bytes": 25,
+      "includedBytes": 25,
+      "state": "loaded",
+      "reason": "Included in the startup instruction chain."
+    }
+  ],
+  "settings": [
+    {
+      "path": "/etc/codex/config.toml",
+      "layer": "system",
+      "values": {
+        "model": "system-model",
+        "mcp_servers": {
+          "demo": {
+            "command": "demo-server",
+            "args": [
+              "--old"
+            ]
+          }
+        }
+      },
+      "active": true
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "values": {
+        "model": "gpt-5",
+        "approval_policy": "on-request",
+        "sandbox_mode": "danger-full-access",
+        "sandbox_workspace_write": {
+          "network_access": false
+        },
+        "projects": {
+          "/Users/dev/projects/acme": {
+            "trust_level": "trusted"
+          }
+        },
+        "shell_environment_policy": {
+          "inherit": "core",
+          "set": {
+            "DB_PASS": "hunter2",
+            "NODE_ENV": "development"
+          }
+        },
+        "mcp_servers": {
+          "docs": {
+            "url": "https://docs.example.com/mcp"
+          },
+          "off": {
+            "command": "off-mcp",
+            "enabled": false
+          }
+        },
+        "plugins": {
+          "linear@openai": {
+            "enabled": true
+          },
+          "old@openai": {
+            "enabled": false
+          }
+        },
+        "skills": {
+          "config": [
+            {
+              "name": "legacy",
+              "enabled": false
+            }
+          ]
+        }
+      },
+      "active": true
+    },
+    {
+      "path": "/Users/dev/.codex/review.config.toml",
+      "layer": "profile",
+      "values": {
+        "model": "gpt-5-review",
+        "mcp_servers": {
+          "demo": {
+            "args": [
+              "--new"
+            ]
+          }
+        }
+      },
+      "active": true
+    },
+    {
+      "path": "/Users/dev/projects/acme/.codex/config.toml",
+      "layer": "project",
+      "values": {
+        "model_reasoning_effort": "high",
+        "mcp_servers": {
+          "projectdb": {
+            "command": "db-mcp"
+          }
+        }
+      },
+      "active": true
+    }
+  ],
+  "effective": {
+    "model": "gpt-5-review",
+    "mcp_servers": {
+      "demo": {
+        "command": "demo-server",
+        "args": [
+          "--new"
+        ]
+      },
+      "docs": {
+        "url": "https://docs.example.com/mcp"
+      },
+      "off": {
+        "command": "off-mcp",
+        "enabled": false
+      },
+      "projectdb": {
+        "command": "db-mcp"
+      }
+    },
+    "approval_policy": "on-request",
+    "sandbox_mode": "danger-full-access",
+    "sandbox_workspace_write": {
+      "network_access": false
+    },
+    "projects": {
+      "/Users/dev/projects/acme": {
+        "trust_level": "trusted"
+      }
+    },
+    "shell_environment_policy": {
+      "inherit": "core",
+      "set": {
+        "DB_PASS": "hunter2",
+        "NODE_ENV": "development"
+      }
+    },
+    "plugins": {
+      "linear@openai": {
+        "enabled": true
+      },
+      "old@openai": {
+        "enabled": false
+      }
+    },
+    "skills": {
+      "config": [
+        {
+          "name": "legacy",
+          "enabled": false
+        }
+      ]
+    },
+    "model_reasoning_effort": "high"
+  },
+  "effectiveSettings": [
+    {
+      "path": "/Users/dev/.codex/review.config.toml",
+      "layer": "profile",
+      "key": "model",
+      "value": "gpt-5-review"
+    },
+    {
+      "path": "/etc/codex/config.toml",
+      "layer": "system",
+      "key": "mcp_servers.demo.command",
+      "value": "demo-server"
+    },
+    {
+      "path": "/Users/dev/.codex/review.config.toml",
+      "layer": "profile",
+      "key": "mcp_servers.demo.args",
+      "value": [
+        "--new"
+      ]
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "mcp_servers.docs.url",
+      "value": "https://docs.example.com/mcp"
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "mcp_servers.off.command",
+      "value": "off-mcp"
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "mcp_servers.off.enabled",
+      "value": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.codex/config.toml",
+      "layer": "project",
+      "key": "mcp_servers.projectdb.command",
+      "value": "db-mcp"
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "approval_policy",
+      "value": "on-request"
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "sandbox_mode",
+      "value": "danger-full-access"
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "sandbox_workspace_write.network_access",
+      "value": false
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "projects.\"/Users/dev/projects/acme\".trust_level",
+      "value": "trusted"
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "shell_environment_policy.inherit",
+      "value": "core"
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "shell_environment_policy.set.DB_PASS",
+      "value": "hunter2"
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "shell_environment_policy.set.NODE_ENV",
+      "value": "development"
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "plugins.\"linear@openai\".enabled",
+      "value": true
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "plugins.\"old@openai\".enabled",
+      "value": false
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "key": "skills.config",
+      "value": [
+        {
+          "name": "legacy",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "path": "/Users/dev/projects/acme/.codex/config.toml",
+      "layer": "project",
+      "key": "model_reasoning_effort",
+      "value": "high"
+    }
+  ],
+  "requirements": [
+    {
+      "path": "/etc/codex/requirements.toml",
+      "layer": "requirements",
+      "values": {
+        "allowed_approval_policies": [
+          "on-request",
+          "never"
+        ],
+        "allowed_sandbox_modes": [
+          "read-only",
+          "workspace-write"
+        ]
+      },
+      "active": true
+    }
+  ],
+  "skills": [
+    {
+      "path": "/Users/dev/.agents/skills/legacy/SKILL.md",
+      "layer": "user",
+      "name": "legacy",
+      "description": "Old skill",
+      "state": "disabled",
+      "reason": "Disabled by skills.config."
+    },
+    {
+      "path": "/Users/dev/.agents/skills/lint/SKILL.md",
+      "layer": "user",
+      "name": "lint",
+      "description": "Lint the code",
+      "state": "configured",
+      "reason": "Metadata is discoverable; full instructions load when the skill is invoked."
+    },
+    {
+      "path": "/Users/dev/projects/acme/.agents/skills/deploy/SKILL.md",
+      "layer": "project",
+      "name": "deploy",
+      "description": "Deploy the project",
+      "state": "configured",
+      "reason": "Metadata is discoverable; full instructions load when the skill is invoked."
+    }
+  ],
+  "agents": [
+    {
+      "path": "/Users/dev/.codex/agents/broken.toml",
+      "layer": "user",
+      "name": "broken.toml",
+      "details": {},
+      "state": "invalid",
+      "reason": "Invalid TOML in /Users/dev/.codex/agents/broken.toml at line 1, column 15."
+    },
+    {
+      "path": "/Users/dev/.codex/agents/reviewer.toml",
+      "layer": "user",
+      "name": "reviewer",
+      "description": "User reviewer",
+      "details": {
+        "name": "reviewer",
+        "description": "User reviewer",
+        "developer_instructions": "Read carefully"
+      },
+      "state": "shadowed",
+      "reason": "Replaced by /Users/dev/projects/acme/.codex/agents/reviewer.toml"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.codex/agents/reviewer.toml",
+      "layer": "project",
+      "name": "reviewer",
+      "description": "Project reviewer",
+      "details": {
+        "name": "reviewer",
+        "description": "Project reviewer",
+        "developer_instructions": "Read carefully"
+      },
+      "state": "configured",
+      "reason": "Custom agent; permissions and MCP servers inherit from the parent chat."
+    }
+  ],
+  "mcpServers": [
+    {
+      "path": "/Users/dev/.codex/review.config.toml",
+      "layer": "profile",
+      "name": "demo",
+      "details": {
+        "command": "demo-server",
+        "args": [
+          "--new"
+        ]
+      },
+      "sources": {
+        "command": {
+          "path": "/etc/codex/config.toml",
+          "layer": "system"
+        },
+        "args": {
+          "path": "/Users/dev/.codex/review.config.toml",
+          "layer": "profile"
+        }
+      },
+      "state": "configured",
+      "description": "Local command (stdio)",
+      "reason": "Configured on disk; connection, credentials and managed policy have not been verified."
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "name": "docs",
+      "details": {
+        "url": "https://docs.example.com/mcp"
+      },
+      "sources": {
+        "url": {
+          "path": "/Users/dev/.codex/config.toml",
+          "layer": "user"
+        }
+      },
+      "state": "configured",
+      "description": "Remote HTTP server",
+      "reason": "Configured on disk; connection, credentials and managed policy have not been verified."
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "name": "off",
+      "details": {
+        "command": "off-mcp",
+        "enabled": false
+      },
+      "sources": {
+        "command": {
+          "path": "/Users/dev/.codex/config.toml",
+          "layer": "user"
+        },
+        "enabled": {
+          "path": "/Users/dev/.codex/config.toml",
+          "layer": "user"
+        }
+      },
+      "state": "disabled",
+      "description": "Local command (stdio)",
+      "reason": "Disabled in configuration."
+    },
+    {
+      "path": "/Users/dev/projects/acme/.codex/config.toml",
+      "layer": "project",
+      "name": "projectdb",
+      "details": {
+        "command": "db-mcp"
+      },
+      "sources": {
+        "command": {
+          "path": "/Users/dev/projects/acme/.codex/config.toml",
+          "layer": "project"
+        }
+      },
+      "state": "configured",
+      "description": "Local command (stdio)",
+      "reason": "Configured on disk; connection, credentials and managed policy have not been verified."
+    }
+  ],
+  "hooks": [
+    {
+      "path": "/Users/dev/.codex/hooks.json",
+      "layer": "user",
+      "name": "SessionStart",
+      "description": "./user-start.sh",
+      "state": "needs-review",
+      "reason": "Hook definition found; runtime trust and matching are not evaluated.",
+      "details": {
+        "type": "command",
+        "command": "./user-start.sh"
+      }
+    },
+    {
+      "path": "/Users/dev/projects/acme/.codex/hooks.json",
+      "layer": "project",
+      "name": "PreToolUse",
+      "description": "./guard.sh",
+      "state": "needs-review",
+      "reason": "Hook definition found; runtime trust and matching are not evaluated.",
+      "details": {
+        "type": "command",
+        "command": "./guard.sh",
+        "matcher": "Bash"
+      }
+    }
+  ],
+  "plugins": [
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "name": "linear@openai",
+      "details": {
+        "enabled": true
+      },
+      "state": "configured",
+      "reason": "Plugin configuration only; installation and bundled capabilities are not verified."
+    },
+    {
+      "path": "/Users/dev/.codex/config.toml",
+      "layer": "user",
+      "name": "old@openai",
+      "details": {
+        "enabled": false
+      },
+      "state": "disabled",
+      "reason": "Plugin configuration only; installation and bundled capabilities are not verified."
+    }
+  ],
+  "ruleFiles": [
+    {
+      "path": "/Users/dev/.codex/rules/default.rules",
+      "layer": "user",
+      "name": "default.rules",
+      "state": "configured",
+      "reason": "Starlark command rules; open source to inspect. No command verdict is inferred."
+    }
+  ],
+  "diagnostics": [
+    "Invalid TOML in /Users/dev/.codex/agents/broken.toml at line 1, column 15.",
+    "sandbox_mode = danger-full-access conflicts with /etc/codex/requirements.toml (allowed_sandbox_modes); the requested setting is not an effective permission grant."
+  ],
+  "startupErrors": [],
+  "limitations": [
+    "Disk configuration preview. Running chats may have CLI overrides, cloud/MDM policies, built-in defaults and session permissions that are not available here.",
+    "Startup checks cover known configuration errors. The installed runtime can reject additional settings.",
+    "Command rules and managed requirements are shown for inspection, not executed. This view does not predict whether a particular tool call will be approved.",
+    "Plugin entries reflect local configuration; plugin-bundled capabilities, account connectors and runtime memory are not expanded. MCP connectivity and hook trust are not checked."
+  ],
+  "profile": "review"
+}

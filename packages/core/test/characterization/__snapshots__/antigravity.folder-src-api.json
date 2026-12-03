@@ -1,0 +1,644 @@
+{
+  "agent": "antigravity",
+  "folder": "/Users/dev/projects/acme",
+  "file": "/Users/dev/projects/acme/src/api",
+  "targetKind": "directory",
+  "memory": [
+    {
+      "path": "/Users/dev/.gemini/GEMINI.md",
+      "layer": "user",
+      "kind": "gemini-md",
+      "content": "# Global\nGlobal gemini guidance\n",
+      "bytes": 32,
+      "summary": "# Global",
+      "reason": "global GEMINI.md (always loaded)",
+      "loading": "always",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/AGENTS.md",
+      "layer": "project",
+      "kind": "agents-md",
+      "content": "# Acme\nFollow @[API Standards](docs/api.md).\n",
+      "bytes": 45,
+      "summary": "# Acme",
+      "reason": "workspace AGENTS.md (always loaded)",
+      "loading": "always",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/docs/api.md",
+      "layer": "project",
+      "kind": "import",
+      "content": "---\ntitle: API\n---\nAlways validate input.\n",
+      "bytes": 42,
+      "summary": "Always validate input.",
+      "importedBy": "/Users/dev/projects/acme/AGENTS.md",
+      "importedAtLine": 2,
+      "reason": "inlined at line 2 of AGENTS.md",
+      "loading": "always",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/GEMINI.md",
+      "layer": "project",
+      "kind": "gemini-md",
+      "content": "# Acme gemini\nRoot gemini guidance\n",
+      "bytes": 35,
+      "summary": "# Acme gemini",
+      "reason": "workspace GEMINI.md (always loaded)",
+      "loading": "always",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.agents/rules/always.md",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\ntrigger: always_on\n---\nAlways active\n",
+      "bytes": 41,
+      "summary": "Always active",
+      "reason": "always_on rule",
+      "loading": "always",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.agents/rules/manual.md",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\ntrigger: manual\n---\nRelease checklist\n",
+      "bytes": 42,
+      "summary": "Release checklist",
+      "reason": "manual rule (loaded on @mention only)",
+      "loading": "on-demand",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.agents/rules/model.md",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\ntrigger: model_decision\ndescription: DB migrations\n---\nUse CONCURRENTLY\n",
+      "bytes": 76,
+      "summary": "DB migrations",
+      "reason": "model_decision rule (loaded when description matches)",
+      "loading": "on-demand",
+      "scopedToFile": false
+    },
+    {
+      "path": "/Users/dev/projects/acme/.agents/rules/py.md",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\ntrigger: glob\nglobs: \"*.py\"\n---\nPython only\n",
+      "bytes": 48,
+      "summary": "Python only",
+      "appliesToGlobs": [
+        "*.py"
+      ],
+      "reason": "glob rule (*.py)",
+      "loading": "on-read",
+      "scopedToFile": true
+    },
+    {
+      "path": "/Users/dev/projects/acme/.agents/rules/ts.md",
+      "layer": "project",
+      "kind": "rule",
+      "content": "---\ntrigger: glob\nglobs: \"src/api/**/*.ts\"\n---\nUse strict TS\n",
+      "bytes": 61,
+      "summary": "Use strict TS",
+      "appliesToGlobs": [
+        "src/api/**/*.ts"
+      ],
+      "reason": "glob rule (src/api/**/*.ts)",
+      "loading": "on-read",
+      "scopedToFile": true
+    },
+    {
+      "path": "/Users/dev/.gemini/config/plugins/alpha/rules/AGENTS.md",
+      "layer": "user",
+      "kind": "agents-md",
+      "content": "Alpha rule\n",
+      "bytes": 11,
+      "summary": "Alpha rule",
+      "reason": "plugin alpha rule AGENTS.md (always loaded)",
+      "loading": "always",
+      "scopedToFile": false,
+      "plugin": "alpha"
+    }
+  ],
+  "settings": [
+    {
+      "path": "/Users/dev/.gemini/config/config.json",
+      "layer": "user",
+      "values": {
+        "userSettings": {
+          "permissionPreset": "AGENT_PERMISSION_PRESET_AUTO",
+          "globalPermissionGrants": {
+            "allow": [
+              "read_url(antigravity.google)"
+            ],
+            "deny": [
+              "command(rm -rf)"
+            ]
+          }
+        },
+        "plugins": {
+          "alpha": {
+            "enabled": true,
+            "installedFrom": {
+              "marketplace": "antigravity-plugins-official",
+              "version": "2.0.0"
+            }
+          },
+          "beta": {
+            "enabled": false
+          }
+        }
+      }
+    },
+    {
+      "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+      "layer": "user",
+      "values": {
+        "agentMode": "auto",
+        "permissions": {
+          "allow": [
+            "command(git)",
+            "read_file(src)"
+          ],
+          "deny": [
+            "read_file(.env)"
+          ]
+        }
+      }
+    },
+    {
+      "path": "/Users/dev/.gemini/config/projects/proj-1.json",
+      "layer": "local",
+      "values": {
+        "id": "proj-1",
+        "name": "acme",
+        "projectResources": {
+          "resources": [
+            {
+              "gitFolder": {
+                "folderUri": "file:///Users/dev/projects/acme"
+              }
+            }
+          ]
+        },
+        "permissionGrants": {
+          "ask": [
+            "command(git)"
+          ],
+          "allow": [
+            "write_file(src/api)",
+            "write_file(.env)"
+          ],
+          "deny": [
+            "write_file(src/api/generated)"
+          ]
+        }
+      }
+    }
+  ],
+  "permissions": [
+    {
+      "rule": "command(rm -rf)",
+      "tool": "command",
+      "specifier": "rm -rf",
+      "decision": "deny",
+      "matchesFile": false,
+      "overridden": false,
+      "path": "/Users/dev/.gemini/config/config.json",
+      "layer": "user"
+    },
+    {
+      "rule": "read_url(antigravity.google)",
+      "tool": "read_url",
+      "specifier": "antigravity.google",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": false,
+      "path": "/Users/dev/.gemini/config/config.json",
+      "layer": "user"
+    },
+    {
+      "rule": "read_file(.env)",
+      "tool": "read_file",
+      "specifier": ".env",
+      "decision": "deny",
+      "matchesFile": false,
+      "overridden": false,
+      "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+      "layer": "user"
+    },
+    {
+      "rule": "command(git)",
+      "tool": "command",
+      "specifier": "git",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": true,
+      "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+      "layer": "user",
+      "overriddenBy": "local"
+    },
+    {
+      "rule": "read_file(src)",
+      "tool": "read_file",
+      "specifier": "src",
+      "decision": "allow",
+      "matchesFile": true,
+      "overridden": false,
+      "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+      "layer": "user"
+    },
+    {
+      "rule": "write_file(src/api/generated)",
+      "tool": "write_file",
+      "specifier": "src/api/generated",
+      "decision": "deny",
+      "matchesFile": true,
+      "overridden": false,
+      "path": "/Users/dev/.gemini/config/projects/proj-1.json",
+      "layer": "local"
+    },
+    {
+      "rule": "command(git)",
+      "tool": "command",
+      "specifier": "git",
+      "decision": "ask",
+      "matchesFile": false,
+      "overridden": false,
+      "path": "/Users/dev/.gemini/config/projects/proj-1.json",
+      "layer": "local"
+    },
+    {
+      "rule": "write_file(src/api)",
+      "tool": "write_file",
+      "specifier": "src/api",
+      "decision": "allow",
+      "matchesFile": true,
+      "overridden": false,
+      "path": "/Users/dev/.gemini/config/projects/proj-1.json",
+      "layer": "local"
+    },
+    {
+      "rule": "write_file(.env)",
+      "tool": "write_file",
+      "specifier": ".env",
+      "decision": "allow",
+      "matchesFile": false,
+      "overridden": false,
+      "path": "/Users/dev/.gemini/config/projects/proj-1.json",
+      "layer": "local"
+    }
+  ],
+  "hooks": [
+    {
+      "path": "/Users/dev/.gemini/config/hooks.json",
+      "layer": "user",
+      "event": "PostToolUse",
+      "matcher": "edit_file|write_file",
+      "command": "./lint.sh",
+      "type": "command",
+      "timeoutSeconds": 10,
+      "firesOnEdit": true,
+      "owner": "global-edit-lint",
+      "note": "hook \"global-edit-lint\""
+    },
+    {
+      "path": "/Users/dev/projects/acme/.agents/hooks.json",
+      "layer": "project",
+      "event": "PreToolUse",
+      "matcher": "run_command",
+      "command": "./check.sh",
+      "type": "command",
+      "firesOnEdit": false,
+      "owner": "safety-gate",
+      "note": "hook \"safety-gate\" · requires workspace trust",
+      "disabled": "disabled in hooks.json (\"safety-gate\".enabled: false)"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.agents/hooks.json",
+      "layer": "project",
+      "event": "SessionStart",
+      "command": "./init.sh",
+      "type": "command",
+      "firesOnEdit": false,
+      "owner": "session-init",
+      "note": "hook \"session-init\" · requires workspace trust"
+    },
+    {
+      "path": "/Users/dev/projects/acme/.agents/hooks.json",
+      "layer": "project",
+      "event": "Stop",
+      "command": "./verify.sh",
+      "type": "command",
+      "timeoutSeconds": 15,
+      "firesOnEdit": false,
+      "owner": "session-init",
+      "note": "hook \"session-init\" · requires workspace trust"
+    },
+    {
+      "path": "/Users/dev/.gemini/config/plugins/guard/hooks.json",
+      "layer": "user",
+      "event": "PreToolUse",
+      "matcher": "*",
+      "command": "node ./policy.mjs",
+      "type": "command",
+      "firesOnEdit": true,
+      "source": "plugin",
+      "plugin": "guard",
+      "owner": "plugin-guard",
+      "note": "hook \"plugin-guard\""
+    }
+  ],
+  "skills": [
+    {
+      "name": "cli-wins",
+      "shortName": "cli-wins",
+      "description": "CLI skill",
+      "source": "personal",
+      "path": "/Users/dev/.gemini/antigravity-cli/skills/cli-wins/SKILL.md",
+      "layer": "user"
+    },
+    {
+      "name": "cli-wins",
+      "shortName": "cli-wins",
+      "description": "Workspace shadowed by CLI",
+      "source": "project",
+      "path": "/Users/dev/projects/acme/.agents/skills/cli-wins/SKILL.md",
+      "layer": "project",
+      "shadowedBy": {
+        "path": "/Users/dev/.gemini/antigravity-cli/skills/cli-wins/SKILL.md",
+        "layer": "user"
+      }
+    },
+    {
+      "name": "shared",
+      "shortName": "shared",
+      "description": "Workspace skill",
+      "source": "project",
+      "path": "/Users/dev/projects/acme/.agents/skills/shared/SKILL.md",
+      "layer": "project"
+    },
+    {
+      "name": "shared",
+      "shortName": "shared",
+      "description": "Global skill",
+      "source": "personal",
+      "path": "/Users/dev/.gemini/config/skills/shared/SKILL.md",
+      "layer": "user",
+      "shadowedBy": {
+        "path": "/Users/dev/projects/acme/.agents/skills/shared/SKILL.md",
+        "layer": "project"
+      }
+    }
+  ],
+  "agents": [
+    {
+      "name": "code-auditor",
+      "description": "Security reviewer",
+      "tools": [
+        "read_file",
+        "run_command"
+      ],
+      "model": "pro",
+      "permissionMode": "sandbox",
+      "path": "/Users/dev/projects/acme/.agents/agents/auditor.md",
+      "layer": "project"
+    },
+    {
+      "name": "code-auditor",
+      "description": "Global shadowed",
+      "path": "/Users/dev/.gemini/config/agents/code-auditor.md",
+      "layer": "user",
+      "shadowedBy": {
+        "path": "/Users/dev/projects/acme/.agents/agents/auditor.md",
+        "layer": "project"
+      }
+    },
+    {
+      "name": "helper",
+      "description": "Global helper",
+      "model": "flash",
+      "path": "/Users/dev/.gemini/config/agents/helper/agent.md",
+      "layer": "user"
+    }
+  ],
+  "mcpServers": [
+    {
+      "name": "remote",
+      "transport": "http",
+      "target": "https://mcp.example.com/mcp",
+      "type": "http",
+      "headers": {
+        "Authorization": "Bearer x"
+      },
+      "state": "enabled",
+      "reason": "configured in mcp_config.json",
+      "path": "/Users/dev/.gemini/config/mcp_config.json",
+      "layer": "user"
+    },
+    {
+      "name": "off",
+      "transport": "stdio",
+      "target": "echo",
+      "type": "stdio",
+      "state": "disabled",
+      "reason": "disabled in mcp_config.json (\"disabled\": true)",
+      "stateSource": "/Users/dev/.gemini/config/mcp_config.json",
+      "stateKey": "mcpServers.off.disabled",
+      "path": "/Users/dev/.gemini/config/mcp_config.json",
+      "layer": "user"
+    },
+    {
+      "name": "localdb",
+      "transport": "stdio",
+      "target": "sqlite-mcp dev.db",
+      "type": "stdio",
+      "state": "enabled",
+      "reason": "configured in mcp_config.json",
+      "path": "/Users/dev/projects/acme/.agents/mcp_config.json",
+      "layer": "project"
+    },
+    {
+      "name": "alpha_tools",
+      "transport": "stdio",
+      "target": "node /Users/dev/.gemini/config/plugins/alpha/server.mjs",
+      "type": "stdio",
+      "state": "enabled",
+      "reason": "bundled in enabled plugin alpha",
+      "plugin": "alpha",
+      "path": "/Users/dev/.gemini/config/plugins/alpha/mcp_config.json",
+      "layer": "user"
+    }
+  ],
+  "plugins": [
+    {
+      "id": "alpha@antigravity-plugins-official",
+      "name": "alpha",
+      "origin": "marketplace",
+      "marketplace": "antigravity-plugins-official",
+      "root": "/Users/dev/.gemini/config/plugins/alpha",
+      "version": "2.0.0",
+      "description": "Enabled by user override",
+      "enabled": true,
+      "reason": "enabled in config.json (plugins.alpha.enabled)",
+      "stateSource": "/Users/dev/.gemini/config/config.json",
+      "path": "/Users/dev/.gemini/config/plugins/alpha/.antigravity-plugin/plugin.json",
+      "layer": "user"
+    },
+    {
+      "id": "beta@user",
+      "name": "beta",
+      "origin": "directory",
+      "root": "/Users/dev/.gemini/config/plugins/beta",
+      "enabled": false,
+      "reason": "disabled in config.json (plugins.beta.enabled)",
+      "stateSource": "/Users/dev/.gemini/config/config.json",
+      "path": "/Users/dev/.gemini/config/plugins/beta/plugin.json",
+      "layer": "user"
+    },
+    {
+      "id": "guard@user",
+      "name": "guard",
+      "origin": "directory",
+      "root": "/Users/dev/.gemini/config/plugins/guard",
+      "enabled": true,
+      "reason": "enabled by default",
+      "path": "/Users/dev/.gemini/config/plugins/guard/plugin.json",
+      "layer": "user"
+    }
+  ],
+  "outputStyles": [],
+  "workflows": [],
+  "sandbox": {
+    "enabled": {
+      "value": true,
+      "key": "agentMode",
+      "source": {
+        "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+        "layer": "user"
+      },
+      "note": "auto mode enables the terminal sandbox"
+    },
+    "autoAllowBashIfSandboxed": {
+      "value": true,
+      "key": "agentMode",
+      "source": {
+        "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+        "layer": "user"
+      }
+    },
+    "allowUnsandboxedCommands": {
+      "value": true,
+      "key": "allowUnsandboxedCommands",
+      "note": "commands outside the sandbox prompt (or are evaluated in auto mode)"
+    },
+    "filesystemDisabled": {
+      "value": false,
+      "key": "enableTerminalSandbox"
+    },
+    "excludedCommands": [],
+    "filesystem": [
+      {
+        "kind": "denyRead",
+        "pattern": ".env",
+        "resolved": "/Users/dev/projects/acme/.env",
+        "matchesTarget": false,
+        "fromPermission": "read_file(.env)",
+        "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+        "layer": "user"
+      },
+      {
+        "kind": "allowRead",
+        "pattern": "src",
+        "resolved": "/Users/dev/projects/acme/src",
+        "matchesTarget": true,
+        "fromPermission": "read_file(src)",
+        "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+        "layer": "user"
+      },
+      {
+        "kind": "denyWrite",
+        "pattern": "src/api/generated",
+        "resolved": "/Users/dev/projects/acme/src/api/generated",
+        "matchesTarget": true,
+        "fromPermission": "write_file(src/api/generated)",
+        "path": "/Users/dev/.gemini/config/projects/proj-1.json",
+        "layer": "local"
+      },
+      {
+        "kind": "allowWrite",
+        "pattern": "src/api",
+        "resolved": "/Users/dev/projects/acme/src/api",
+        "matchesTarget": true,
+        "fromPermission": "write_file(src/api)",
+        "path": "/Users/dev/.gemini/config/projects/proj-1.json",
+        "layer": "local"
+      },
+      {
+        "kind": "allowWrite",
+        "pattern": ".env",
+        "resolved": "/Users/dev/projects/acme/.env",
+        "matchesTarget": false,
+        "fromPermission": "write_file(.env)",
+        "path": "/Users/dev/.gemini/config/projects/proj-1.json",
+        "layer": "local"
+      }
+    ],
+    "allowedDomains": [
+      {
+        "value": "antigravity.google",
+        "fromPermission": "read_url(antigravity.google)",
+        "path": "/Users/dev/.gemini/config/config.json",
+        "layer": "user"
+      }
+    ],
+    "deniedDomains": [],
+    "target": {
+      "read": "allowed",
+      "write": "allowed",
+      "reason": "inside workspace (mounted read-write)"
+    }
+  },
+  "effective": {
+    "permissionMode": {
+      "value": "auto",
+      "key": "agentMode",
+      "source": {
+        "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+        "layer": "user"
+      },
+      "note": "Antigravity CLI setting"
+    },
+    "outputStyle": {
+      "value": "Default",
+      "key": "outputStyle"
+    },
+    "instructionFiles": {
+      "value": "gemini-md-and-agents-md",
+      "key": "instructionFiles"
+    },
+    "autoMemory": {
+      "value": false,
+      "key": "autoMemory"
+    },
+    "disableAllHooks": {
+      "value": false,
+      "key": "disableAllHooks"
+    },
+    "allowManagedHooksOnly": {
+      "value": false,
+      "key": "allowManagedHooksOnly"
+    },
+    "workflows": {
+      "value": false,
+      "key": "workflows"
+    }
+  },
+  "diagnostics": [
+    "/Users/dev/projects/acme/.agents/rules/bad.md: skipped by Antigravity — rules/*.md requires frontmatter trigger (always_on | model_decision | glob | manual)"
+  ]
+}
