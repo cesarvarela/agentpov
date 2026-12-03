@@ -1,5 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
-import { homedir } from "node:os";
+import { homedir, userInfo } from "node:os";
 import { createNodeFileSystem, type FileSystemReader } from "@agentpov/core";
 
 import {
@@ -22,16 +22,27 @@ export interface Backend {
   host: string | null;
   homeDir: string;
   platform: NodeJS.Platform;
+  /** OS username on this backend (used for `{user}` expansion). */
+  user?: string;
   fs: FileSystemReader;
   clearCache?(): void;
   listTree(folder: string): Promise<FileNode>;
   readFile(path: string): Promise<ReadFileResult>;
 }
 
+function localUsername(): string | undefined {
+  try {
+    return userInfo().username || process.env["USER"] || process.env["USERNAME"] || undefined;
+  } catch {
+    return process.env["USER"] || process.env["USERNAME"] || undefined;
+  }
+}
+
 export const localBackend: Backend = {
   host: null,
   homeDir: homedir(),
   platform: process.platform,
+  user: localUsername(),
   fs: createNodeFileSystem(),
   listTree,
   async readFile(path) {
@@ -82,6 +93,7 @@ function remoteBackend(remote: RemoteHost, info: RemoteInfo, windowId: number): 
     host: remote.host,
     homeDir: info.homeDir,
     platform: info.platform,
+    ...(info.user ? { user: info.user } : {}),
     fs: remoteFileSystem(request),
     clearCache: () => remote.clearCache(),
     async listTree(folder) {

@@ -9,7 +9,7 @@
 //   --config-dir resolves the user layer from <dir> (CLAUDE_CONFIG_DIR or
 //   Antigravity global config dir), to match an adapter run with the same flag.
 
-import { homedir } from "node:os";
+import { homedir, userInfo } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -30,8 +30,17 @@ const option = (flag) => {
 const agent = option("--agent") ?? "claude-code";
 const configArg = option("--config-dir");
 const configDir = configArg ? resolve(configArg) : undefined;
+const userArg =
+  option("--user") ??
+  (() => {
+    try {
+      return userInfo().username || undefined;
+    } catch {
+      return undefined;
+    }
+  })();
 const [folderArg, targetArg] = args.filter(
-  (a, i) => !a.startsWith("--") && !["--config-dir", "--agent"].includes(args[i - 1]),
+  (a, i) => !a.startsWith("--") && !["--config-dir", "--agent", "--user"].includes(args[i - 1]),
 );
 if (!folderArg) {
   console.error("usage: node app-view.mjs <folder> [target] [--dir] [--agent claude-code|antigravity|codex]");
@@ -43,7 +52,10 @@ const target = targetArg ? resolve(folder, targetArg) : folder;
 const ctx = await core.resolveAgentContext(agent, folder, target, {
   fs: core.createNodeFileSystem(),
   homeDir: homedir(),
-  ...(agent === "codex" ? { codexHome: configDir ?? process.env.CODEX_HOME } : { configDir }),
+  ...(agent === "codex"
+    ? { codexHome: configDir ?? process.env.CODEX_HOME }
+    : configDir ? { configDir } : {}),
+  ...(userArg ? { user: userArg } : {}),
   targetKind: dir || !targetArg ? "directory" : "file",
 });
 

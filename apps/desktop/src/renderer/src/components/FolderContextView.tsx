@@ -370,48 +370,50 @@ export function FolderContextView({
           )}
         </Panel>
 
-        <Panel
-          icon={<MemoryIcon className="text-om-muted" />}
-          title="Memory"
-          note={
-            memoryFiles[0] ? (
-              <span className="font-mono">
-                {displayPath(dirname(memoryFiles[0].path), null, homeDir)}/
-              </span>
-            ) : undefined
-          }
-        >
-          {memoryFiles.length === 0 ? (
-            <EmptyRow text="No memory files for this project." />
-          ) : (
-            memoryFiles.map((entry) => (
-              <RowButton
-                key={entry.path}
-                active={activeSourceKey === `memory:${entry.path}`}
-                height="h-8"
-                title={entry.path}
-                onClick={() =>
-                  onOpenSource({
-                    key: `memory:${entry.path}`,
-                    path: entry.path,
-                    layer: entry.layer,
-                  })
-                }
-              >
-                <Badge className="w-[66px] shrink-0 justify-center">
-                  {layerLabel(entry.layer)}
-                </Badge>
-                <LoadingGlyph loading={entry.loading} reason={entry.reason} />
-                <span className="w-[150px] shrink-0 truncate font-mono text-xs">
-                  {basename(entry.path)}
+        {context?.agent !== "antigravity" || memoryFiles.length > 0 ? (
+          <Panel
+            icon={<MemoryIcon className="text-om-muted" />}
+            title="Memory"
+            note={
+              memoryFiles[0] ? (
+                <span className="font-mono">
+                  {displayPath(dirname(memoryFiles[0].path), null, homeDir)}/
                 </span>
-                <span className="text-om-muted min-w-0 flex-1 truncate text-[11px]">
-                  {entry.summary}
-                </span>
-              </RowButton>
-            ))
-          )}
-        </Panel>
+              ) : undefined
+            }
+          >
+            {memoryFiles.length === 0 ? (
+              <EmptyRow text="No memory files for this project." />
+            ) : (
+              memoryFiles.map((entry) => (
+                <RowButton
+                  key={entry.path}
+                  active={activeSourceKey === `memory:${entry.path}`}
+                  height="h-8"
+                  title={entry.path}
+                  onClick={() =>
+                    onOpenSource({
+                      key: `memory:${entry.path}`,
+                      path: entry.path,
+                      layer: entry.layer,
+                    })
+                  }
+                >
+                  <Badge className="w-[66px] shrink-0 justify-center">
+                    {layerLabel(entry.layer)}
+                  </Badge>
+                  <LoadingGlyph loading={entry.loading} reason={entry.reason} />
+                  <span className="w-[150px] shrink-0 truncate font-mono text-xs">
+                    {basename(entry.path)}
+                  </span>
+                  <span className="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+                    {entry.summary}
+                  </span>
+                </RowButton>
+              ))
+            )}
+          </Panel>
+        ) : null}
 
         <Panel
           icon={<ShieldIcon className="text-om-muted" />}
@@ -466,6 +468,7 @@ export function FolderContextView({
 
         <SandboxPanel
           sandbox={context?.sandbox}
+          agent={context?.agent}
           targetKind="directory"
           {...rowProps}
         />

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Badge } from "@agentpov/ui";
 
 import { ChevronRightIcon } from "../components/Icons";
 import { basename, displayPath } from "../lib/paths";
@@ -128,6 +129,7 @@ function ServerCard({
   const { config } = server;
   const transport = transportOf(config);
   const target = targetOf(config);
+  const disabled = config["disabled"] === true;
   const env = isRecord(config["env"]) ? config["env"] : undefined;
   const headers = isRecord(config["headers"]) ? config["headers"] : undefined;
   const unknown = Object.fromEntries(
@@ -137,9 +139,14 @@ function ServerCard({
   return (
     <Card innerRef={innerRef}>
       <div className="flex items-center gap-2">
-        <span className="text-om-text min-w-0 flex-1 truncate font-mono text-xs font-semibold">
+        <span
+          className={`min-w-0 flex-1 truncate font-mono text-xs font-semibold ${
+            disabled ? "text-om-muted line-through" : "text-om-text"
+          }`}
+        >
           {server.name}
         </span>
+        {disabled ? <Badge variant="ask">disabled</Badge> : null}
         <ScopeLabel scope={server.scope} />
         {transport ? (
           <span className="text-om-muted shrink-0 text-[11px]">

@@ -2,7 +2,7 @@ import { type FileSystemReader } from "../src/index.js";
 
 /**
  * Builds a `FileSystemReader` over a flat `path → contents` map. Directories
- * are inferred from the file paths; everything is posix.
+ * are inferred from the file paths; supports both POSIX and Windows paths.
  */
 export function memfs(files: Record<string, string>): FileSystemReader {
   const normalised = new Map<string, string>();
@@ -33,7 +33,7 @@ export function memfs(files: Record<string, string>): FileSystemReader {
       entries.set(name, entries.get(name) === true || isDirectory);
       isDirectory = true;
       child = parent;
-      if (parent === "/") break;
+      if (parent === "/" || /^[A-Za-z]:$/.test(parent)) break;
     }
   }
 
@@ -55,7 +55,7 @@ export function memfs(files: Record<string, string>): FileSystemReader {
 }
 
 function normalise(path: string): string {
-  const collapsed = path.replace(/\/+/g, "/");
+  const collapsed = path.replace(/\\/g, "/").replace(/\/+/g, "/");
   return collapsed.length > 1 && collapsed.endsWith("/")
     ? collapsed.slice(0, -1)
     : collapsed;

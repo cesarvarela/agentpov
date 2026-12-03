@@ -66,12 +66,13 @@ describe("RemoteHost", () => {
       await rm(root, { recursive: true, force: true });
     });
 
-    it("reports the remote home and OS", async () => {
+    it("reports the remote home, OS and username", async () => {
       const info = await remote.connect();
 
       expect(info.host).toBe("stub");
       expect(info.homeDir).toBe(homedir());
       expect(info.platform).toBe(process.platform === "darwin" ? "darwin" : "linux");
+      expect(info.user).toBeTruthy();
     });
 
     it("skips login banners before the handshake", async () => {

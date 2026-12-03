@@ -36,11 +36,12 @@ export interface ReadFileResult {
   truncated: boolean;
 }
 
-/** An SSH host the window is connected to, with the remote user's home and OS. */
+/** An SSH host the window is connected to, with the remote user's home, OS and username. */
 export interface RemoteInfo {
   host: string;
   homeDir: string;
   platform: NodeJS.Platform;
+  user?: string;
 }
 
 /** A question ssh asks while connecting: passphrase, password, 2FA or host key. */

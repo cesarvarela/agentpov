@@ -18,7 +18,7 @@ const FILE_ACTIONS = new Set(["read_file", "write_file"]);
 /** Parses Antigravity's `action(target)` rule syntax (no space before `(`). */
 function parseAgyRule(raw: string): { tool: string; specifier?: string } | null {
   const trimmed = raw.trim();
-  const match = /^([a-z_]+)\((.+)\)$/.exec(trimmed);
+  const match = /^([a-z_][a-z0-9_]*)\((.+)\)$/.exec(trimmed);
   if (!match) return null;
   const tool = match[1]!;
   const specifier = match[2]!.trim();
@@ -33,25 +33,48 @@ function resolveFileRulePath(run: AgyRun, specifier: string): string {
   return toAbsolute(run.p, run.folder, expanded);
 }
 
-/** True when `path` is equal to `root` or sits underneath it. */
-function isUnderOrEqual(path: string, root: string): boolean {
-  if (root === "/") return path.startsWith("/");
-  return path === root || path.startsWith(`${root}/`);
+/**
+ * True when `target` is equal to `root` or sits underneath it.
+ * Separator-aware across POSIX (`/`) and Windows (`\`, case-insensitive).
+ */
+export function isUnderOrEqual(run: AgyRun, target: string, root: string): boolean {
+  const cleanTarget = tidy(run.p, target);
+  const cleanRoot = tidy(run.p, root);
+  const cmpTarget = run.platform === "win32" ? cleanTarget.toLowerCase() : cleanTarget;
+  const cmpRoot = run.platform === "win32" ? cleanRoot.toLowerCase() : cleanRoot;
+  if (cmpTarget === cmpRoot) return true;
+  const sep = run.p.sep;
+  if (cmpRoot === "/" || cmpRoot === "\\" || /^[a-z]:\\$/i.test(cmpRoot)) {
+    return cmpTarget.startsWith(cmpRoot);
+  }
+  const prefix = cmpRoot.endsWith(sep) ? cmpRoot : `${cmpRoot}${sep}`;
+  return cmpTarget.startsWith(prefix);
 }
 
 /**
  * Does a `read_file(...)` or `write_file(...)` specifier cover `run.file`?
  * Antigravity grants recursive access to contained files and folders.
- * For a directory target, also matches when the rule points inside the dir.
+ * For a directory target, also matches when the rule points inside the dir so
+ * the folder view can list rules that apply to files underneath it.
  */
 function agyPathMatchesTarget(run: AgyRun, specifier: string): boolean {
   if (specifier === "*") return true;
   const resolved = resolveFileRulePath(run, specifier);
-  if (isUnderOrEqual(run.file, resolved)) return true;
-  if (run.targetKind === "directory" && isUnderOrEqual(resolved, run.file)) {
+  if (isUnderOrEqual(run, run.file, resolved)) return true;
+  if (run.targetKind === "directory" && isUnderOrEqual(run, resolved, run.file)) {
     return true;
   }
   return false;
+}
+
+/** True when file rule `other` covers `rule`'s path scope. */
+function fileRuleCovers(run: AgyRun, rule: PermissionRule, other: PermissionRule): boolean {
+  if (!rule.specifier || !other.specifier) return false;
+  if (other.specifier === "*") return true;
+  if (rule.specifier === "*") return false;
+  const ruleResolved = resolveFileRulePath(run, rule.specifier);
+  const otherResolved = resolveFileRulePath(run, other.specifier);
+  return isUnderOrEqual(run, ruleResolved, otherResolved);
 }
 
 function readGrantsFromObject(
@@ -65,7 +88,12 @@ function readGrantsFromObject(
   for (const decision of DECISION_STRENGTH) {
     for (const rawRule of asStringArray(obj[decision])) {
       const parsed = parseAgyRule(rawRule);
-      if (!parsed) continue;
+      if (!parsed) {
+        run.diagnostics.push(
+          `${path}: ignored malformed permission rule "${rawRule}" (expected action(target))`,
+        );
+        continue;
+      }
       const matchesFile =
         FILE_ACTIONS.has(parsed.tool) && parsed.specifier !== undefined
           ? agyPathMatchesTarget(run, parsed.specifier)
@@ -85,23 +113,32 @@ function readGrantsFromObject(
 }
 
 /**
- * Do two Antigravity rules compete for the resolved target?
- * - Same action and both match the file (or identical rule string for non-file rules)
- * - Implicit rule: `deny read_file(path)` blocks `write_file(path)`!
+ * Does `other` compete with (and potentially override) `rule` for the resolved
+ * target?
+ * - Same action: for a file target, both match the file; for a directory
+ *   target, `other` must actually cover `rule`'s path (so `deny read_file(.env)`
+ *   does not mark an unrelated `allow read_file(src/api)` as overridden).
+ * - Implicit rule: `deny read_file(path)` blocks `write_file(path)`.
+ * - Non-file rules: identical rule string.
  */
-function agyCompetes(a: PermissionRule, b: PermissionRule): boolean {
-  if (a.ignored || b.ignored) return false;
-  if (a.tool !== b.tool) {
-    return (
-      b.tool === "read_file" &&
-      b.decision === "deny" &&
-      b.matchesFile &&
-      a.tool === "write_file" &&
-      a.matchesFile
-    );
+function agyCompetes(run: AgyRun, rule: PermissionRule, other: PermissionRule): boolean {
+  if (rule.ignored || other.ignored) return false;
+  if (rule.tool !== other.tool) {
+    if (
+      other.tool === "read_file" &&
+      other.decision === "deny" &&
+      other.matchesFile &&
+      rule.tool === "write_file" &&
+      rule.matchesFile
+    ) {
+      return run.targetKind === "file" ? true : fileRuleCovers(run, rule, other);
+    }
+    return false;
   }
-  if (a.matchesFile && b.matchesFile) return true;
-  return a.rule === b.rule;
+  if (FILE_ACTIONS.has(rule.tool) && rule.matchesFile && other.matchesFile) {
+    return run.targetKind === "file" ? true : fileRuleCovers(run, rule, other);
+  }
+  return rule.rule === other.rule;
 }
 
 /**
@@ -157,7 +194,7 @@ export function collectAgyPermissions(
     for (const other of rules) {
       if (other === rule) continue;
       const otherStrength = DECISION_STRENGTH.indexOf(other.decision);
-      if (otherStrength < bestStrength && agyCompetes(rule, other)) {
+      if (otherStrength < bestStrength && agyCompetes(run, rule, other)) {
         bestStrength = otherStrength;
         winnerLayer = other.layer;
       }
@@ -178,9 +215,16 @@ export function collectAgyPermissions(
 function resolveSandboxEnabled(
   settings: AgySettingsBundle,
 ): EffectiveValue<boolean> {
-  // 1. Project-level Antigravity App settings override.
+  // 1. Project-level Antigravity App settings override (explicit boolean beats preset).
   if (settings.projectConfig && isRecord(settings.projectConfig.values["settings"])) {
     const ps = settings.projectConfig.values["settings"];
+    if (typeof ps["enableTerminalSandbox"] === "boolean") {
+      return {
+        value: ps["enableTerminalSandbox"],
+        key: "settings.enableTerminalSandbox",
+        source: { path: settings.projectConfig.path, layer: "local" },
+      };
+    }
     const preset = ps["permissionPreset"];
     if (preset === "AGENT_PERMISSION_PRESET_DEFAULT" || preset === "AGENT_PERMISSION_PRESET_AUTO") {
       return {
@@ -196,18 +240,34 @@ function resolveSandboxEnabled(
         source: { path: settings.projectConfig.path, layer: "local" },
       };
     }
-    if (typeof ps["enableTerminalSandbox"] === "boolean") {
-      return {
-        value: ps["enableTerminalSandbox"],
-        key: "settings.enableTerminalSandbox",
-        source: { path: settings.projectConfig.path, layer: "local" },
-      };
-    }
   }
 
-  // 2. CLI `settings.json`.
+  // 2. CLI `settings.json` (explicit boolean beats mode; `toolPermission` override beats `agentMode`).
   if (settings.cliSettings) {
     const cs = settings.cliSettings.values;
+    if (typeof cs["enableTerminalSandbox"] === "boolean") {
+      return {
+        value: cs["enableTerminalSandbox"],
+        key: "enableTerminalSandbox",
+        source: { path: settings.cliSettings.path, layer: "user" },
+      };
+    }
+    const toolPerm = cs["toolPermission"];
+    if (toolPerm === "always-proceed" || toolPerm === "strict") {
+      return {
+        value: false,
+        key: "toolPermission",
+        source: { path: settings.cliSettings.path, layer: "user" },
+        note: `${toolPerm} tool permission disables the default sandbox`,
+      };
+    }
+    if (toolPerm === "proceed-in-sandbox") {
+      return {
+        value: true,
+        key: "toolPermission",
+        source: { path: settings.cliSettings.path, layer: "user" },
+      };
+    }
     if (cs["agentMode"] === "auto") {
       return {
         value: true,
@@ -216,18 +276,18 @@ function resolveSandboxEnabled(
         note: "auto mode enables the terminal sandbox",
       };
     }
-    if (typeof cs["enableTerminalSandbox"] === "boolean") {
-      return {
-        value: cs["enableTerminalSandbox"],
-        key: "enableTerminalSandbox",
-        source: { path: settings.cliSettings.path, layer: "user" },
-      };
-    }
   }
 
-  // 3. Global Antigravity App `config.json`.
+  // 3. Global Antigravity App `config.json` (explicit boolean beats preset).
   if (settings.globalConfig && isRecord(settings.globalConfig.values["userSettings"])) {
     const us = settings.globalConfig.values["userSettings"];
+    if (typeof us["enableTerminalSandbox"] === "boolean") {
+      return {
+        value: us["enableTerminalSandbox"],
+        key: "userSettings.enableTerminalSandbox",
+        source: { path: settings.globalConfig.path, layer: "user" },
+      };
+    }
     const preset = us["permissionPreset"];
     if (preset === "AGENT_PERMISSION_PRESET_DEFAULT" || preset === "AGENT_PERMISSION_PRESET_AUTO") {
       return {
@@ -240,13 +300,6 @@ function resolveSandboxEnabled(
       return {
         value: false,
         key: "userSettings.permissionPreset",
-        source: { path: settings.globalConfig.path, layer: "user" },
-      };
-    }
-    if (typeof us["enableTerminalSandbox"] === "boolean") {
-      return {
-        value: us["enableTerminalSandbox"],
-        key: "userSettings.enableTerminalSandbox",
         source: { path: settings.globalConfig.path, layer: "user" },
       };
     }
@@ -265,7 +318,7 @@ function isDefaultBlockedSensitivePath(run: AgyRun, target: string): boolean {
   if (base === ".env" || base.startsWith(".env.")) return true;
   const sshDir = tidy(run.p, run.p.join(run.homeDir, ".ssh"));
   const gitCreds = tidy(run.p, run.p.join(run.homeDir, ".git-credentials"));
-  if (isUnderOrEqual(target, sshDir) || target === gitCreds) return true;
+  if (isUnderOrEqual(run, target, sshDir) || isUnderOrEqual(run, target, gitCreds)) return true;
   return false;
 }
 
@@ -333,11 +386,17 @@ export function collectAgySandbox(
 
   let target: SandboxSummary["target"] = null;
   if (enabled.value) {
-    const insideWorkspace = isUnderOrEqual(run.file, run.folder);
-    const matchingDenyRead = filesystem.find((r) => r.kind === "denyRead" && r.matchesTarget);
-    const matchingDenyWrite = filesystem.find((r) => r.kind === "denyWrite" && r.matchesTarget);
-    const matchingAllowRead = filesystem.find((r) => r.kind === "allowRead" && r.matchesTarget);
-    const matchingAllowWrite = filesystem.find((r) => r.kind === "allowWrite" && r.matchesTarget);
+    // A rule decides the target's sandbox verdict only when it actually covers
+    // `run.file` (for directories, a nested `deny read_file(.env)` applies to
+    // `.env` underneath, not to the entire parent directory).
+    const coversTarget = (rule: SandboxPathRule): boolean =>
+      rule.pattern === "*" || isUnderOrEqual(run, run.file, rule.resolved);
+
+    const insideWorkspace = isUnderOrEqual(run, run.file, run.folder);
+    const matchingDenyRead = filesystem.find((r) => r.kind === "denyRead" && coversTarget(r));
+    const matchingDenyWrite = filesystem.find((r) => r.kind === "denyWrite" && coversTarget(r));
+    const matchingAllowRead = filesystem.find((r) => r.kind === "allowRead" && coversTarget(r));
+    const matchingAllowWrite = filesystem.find((r) => r.kind === "allowWrite" && coversTarget(r));
     const sensitive = isDefaultBlockedSensitivePath(run, run.file);
 
     let read: "allowed" | "denied";
@@ -348,10 +407,14 @@ export function collectAgySandbox(
       read = "denied";
       write = "denied";
       reasons.push(`read & write denied by ${matchingDenyRead.fromPermission}`);
-    } else if (sensitive && !matchingAllowRead && !matchingAllowWrite) {
+    } else if (sensitive && !matchingAllowRead) {
       read = "denied";
-      write = "denied";
-      reasons.push("sensitive path blocked by sandbox default");
+      write = matchingAllowWrite ? "allowed" : "denied";
+      reasons.push(
+        matchingAllowWrite
+          ? `read blocked by sandbox default; write allowed via ${matchingAllowWrite.fromPermission}`
+          : "sensitive path blocked by sandbox default",
+      );
     } else {
       if (insideWorkspace || matchingAllowRead || matchingAllowWrite) {
         read = "allowed";

@@ -1,5 +1,9 @@
 import { listDir, readText } from "../context.js";
-import { frontmatterList, parseFrontmatterFields } from "../frontmatter.js";
+import {
+  frontmatterList,
+  parseFrontmatterFields,
+  type FrontmatterValue,
+} from "../frontmatter.js";
 import { tidy, toAbsolute } from "../paths.js";
 import {
   type AgentEntry,
@@ -9,6 +13,7 @@ import {
   type SkillSource,
 } from "../types.js";
 import {
+  compareCodepoint,
   dotDirsIn,
   expandManifest,
   matchesManifestFilter,
@@ -16,12 +21,44 @@ import {
 } from "./paths.js";
 import { type LoadedAgyPlugin } from "./plugins.js";
 
+/**
+ * Reads a frontmatter list field supporting both YAML lists and comma-separated
+ * strings (`tools: read_file, run_command`) without splitting inside parens.
+ */
+function splitAgyFrontmatterList(
+  fields: Record<string, FrontmatterValue>,
+  key: string,
+): string[] {
+  const raw = frontmatterList(fields, key);
+  const out: string[] = [];
+  for (const item of raw) {
+    let current = "";
+    let depth = 0;
+    for (const ch of item) {
+      if (ch === "(") depth += 1;
+      else if (ch === ")" && depth > 0) depth -= 1;
+      if (ch === "," && depth === 0) {
+        const trimmed = current.trim();
+        if (trimmed.length > 0) out.push(trimmed);
+        current = "";
+        continue;
+      }
+      current += ch;
+    }
+    const trimmed = current.trim();
+    if (trimmed.length > 0) out.push(trimmed);
+  }
+  return out;
+}
+
 /* -------------------------------------------------------------------------- */
 /* Skills                                                                     */
 /* -------------------------------------------------------------------------- */
 
 interface SkillCandidate {
   dirPath: string;
+  name: string;
+  relName: string;
   layer: ConfigLayer;
   source: SkillSource;
   /** CLI-only skill folders ignore manifest `exclude` lists per docs. */
@@ -44,7 +81,7 @@ async function readSkillDir(
   const name = shortName;
   const description =
     typeof fields["description"] === "string" ? fields["description"].trim() : undefined;
-  const allowedTools = frontmatterList(fields, "allowed-tools");
+  const allowedTools = splitAgyFrontmatterList(fields, "allowed-tools");
 
   return {
     name,
@@ -65,14 +102,15 @@ async function readSkillDir(
  * 2. Personal folder in a shared repo (`.gemini/config.json` `personal_customization_dir`)
  * 3. Workspace `.agents/skills/` and `skills.json` walking up to `gitRoot`
  * 4. Global `~/.gemini/config/skills/` and `skills.json`
- * 5. Enabled plugin skills (`<plugin>/skills/` + `manifest.skills`) — namespaced `<plugin>:<skill>`
+ * 5. Enabled plugin skills (`<plugin>/skills/` + `manifest.skills`) — isolated per plugin
  */
 export async function collectAgySkills(
   run: AgyRun,
   plugins: LoadedAgyPlugin[],
 ): Promise<SkillEntry[]> {
   const candidates: SkillCandidate[] = [];
-  const excludes: string[] = [];
+  const globalExcludes: string[] = [];
+  const projectExcludes: string[] = [];
   const seenDirs = new Set<string>();
   const fallbackBase = run.gitRoot ?? run.folder;
 
@@ -82,14 +120,18 @@ export async function collectAgySkills(
     source: SkillSource,
     opts?: { exemptFromExclude?: boolean; plugin?: string },
   ): Promise<void> => {
-    const entries = await listDir(run, parentDir);
-    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const entries = [...(await listDir(run, parentDir))].sort((a, b) =>
+      compareCodepoint(a.name, b.name),
+    );
+    for (const entry of entries) {
       if (!entry.isDirectory || entry.name.startsWith(".")) continue;
       const dirPath = tidy(run.p, run.p.join(parentDir, entry.name));
       if (seenDirs.has(dirPath)) continue;
       seenDirs.add(dirPath);
       candidates.push({
         dirPath,
+        name: entry.name,
+        relName: entry.name,
         layer,
         source,
         ...(opts?.exemptFromExclude ? { exemptFromExclude: true } : {}),
@@ -107,14 +149,25 @@ export async function collectAgySkills(
     const expanded = await expandManifest(run, manifestPath, {
       kind: "dir",
       fallbackBase: layer === "user" ? null : fallbackBase,
+      selfMarkerFiles: ["SKILL.md"],
       ...(primaryBaseOverride ? { primaryBaseOverride } : {}),
     });
-    excludes.push(...expanded.excludes);
+    if (layer === "user") {
+      globalExcludes.push(...expanded.excludes);
+    } else {
+      projectExcludes.push(...expanded.excludes);
+    }
     for (const item of expanded.items) {
       const dirPath = tidy(run.p, item.path);
       if (seenDirs.has(dirPath)) continue;
       seenDirs.add(dirPath);
-      candidates.push({ dirPath, layer, source });
+      candidates.push({
+        dirPath,
+        name: item.name,
+        relName: item.relName,
+        layer,
+        source,
+      });
     }
   };
 
@@ -169,18 +222,23 @@ export async function collectAgySkills(
     }
   }
 
-  // Resolve entries and apply top-level manifest excludes + shadowing.
+  // Resolve entries and apply scoped manifest excludes + shadowing.
   const entries: SkillEntry[] = [];
   const winners = new Map<string, ShadowedBy>();
 
   for (const candidate of candidates) {
-    const dirName = run.p.basename(candidate.dirPath);
-    if (
+    const excludedByProject =
       !candidate.exemptFromExclude &&
       !candidate.plugin &&
-      excludes.length > 0 &&
-      matchesManifestFilter(dirName, dirName, excludes)
-    ) {
+      projectExcludes.length > 0 &&
+      matchesManifestFilter(candidate.name, candidate.relName, projectExcludes);
+    const excludedByGlobal =
+      !candidate.exemptFromExclude &&
+      !candidate.plugin &&
+      candidate.layer === "user" &&
+      globalExcludes.length > 0 &&
+      matchesManifestFilter(candidate.name, candidate.relName, globalExcludes);
+    if (excludedByProject || excludedByGlobal) {
       continue;
     }
 
@@ -208,6 +266,8 @@ export async function collectAgySkills(
 
 interface AgentCandidate {
   filePath: string;
+  name: string;
+  relName: string;
   layer: ConfigLayer;
   plugin?: string;
 }
@@ -231,14 +291,14 @@ async function readAgentFile(
       : fallbackName;
   const description =
     typeof fields["description"] === "string" ? fields["description"].trim() : undefined;
-  const tools = frontmatterList(fields, "tools");
+  const tools = splitAgyFrontmatterList(fields, "tools");
   const model = typeof fields["model"] === "string" ? fields["model"].trim() : undefined;
   const permissionMode =
     typeof fields["commandExecutionPolicy"] === "string"
       ? fields["commandExecutionPolicy"].trim()
       : undefined;
-  const skills = frontmatterList(fields, "skills");
-  const mcpServers = frontmatterList(fields, "mcpServers");
+  const skills = splitAgyFrontmatterList(fields, "skills");
+  const mcpServers = splitAgyFrontmatterList(fields, "mcpServers");
 
   return {
     name,
@@ -266,20 +326,34 @@ async function scanAgentsDir(
   out: AgentCandidate[],
   plugin?: string,
 ): Promise<void> {
-  const entries = await listDir(run, dir);
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+  const entries = [...(await listDir(run, dir))].sort((a, b) =>
+    compareCodepoint(a.name, b.name),
+  );
+  for (const entry of entries) {
     if (entry.name.startsWith(".")) continue;
     if (!entry.isDirectory && entry.name.endsWith(".md")) {
       const filePath = tidy(run.p, run.p.join(dir, entry.name));
       if (seen.has(filePath)) continue;
       seen.add(filePath);
-      out.push({ filePath, layer, ...(plugin ? { plugin } : {}) });
+      out.push({
+        filePath,
+        name: entry.name,
+        relName: entry.name,
+        layer,
+        ...(plugin ? { plugin } : {}),
+      });
     } else if (entry.isDirectory) {
       const agentMd = tidy(run.p, run.p.join(dir, entry.name, "agent.md"));
       if (seen.has(agentMd)) continue;
-      if ((await run.fs.readFile(agentMd)) !== null) {
+      if ((await run.fs.fileSize(agentMd)) !== null) {
         seen.add(agentMd);
-        out.push({ filePath: agentMd, layer, ...(plugin ? { plugin } : {}) });
+        out.push({
+          filePath: agentMd,
+          name: entry.name,
+          relName: entry.name,
+          layer,
+          ...(plugin ? { plugin } : {}),
+        });
       }
     }
   }
@@ -294,7 +368,8 @@ export async function collectAgyAgents(
   plugins: LoadedAgyPlugin[],
 ): Promise<AgentEntry[]> {
   const candidates: AgentCandidate[] = [];
-  const excludes: string[] = [];
+  const globalExcludes: string[] = [];
+  const projectExcludes: string[] = [];
   const seen = new Set<string>();
   const fallbackBase = run.gitRoot ?? run.folder;
 
@@ -306,16 +381,26 @@ export async function collectAgyAgents(
     const expanded = await expandManifest(run, manifestPath, {
       kind: "either",
       fallbackBase: layer === "user" ? null : fallbackBase,
+      selfMarkerFiles: ["agent.md"],
       ...(primaryBaseOverride ? { primaryBaseOverride } : {}),
     });
-    excludes.push(...expanded.excludes);
+    if (layer === "user") {
+      globalExcludes.push(...expanded.excludes);
+    } else {
+      projectExcludes.push(...expanded.excludes);
+    }
     for (const item of expanded.items) {
       const filePath = item.isDirectory
         ? tidy(run.p, run.p.join(item.path, "agent.md"))
         : tidy(run.p, item.path);
       if (!filePath.endsWith(".md") || seen.has(filePath)) continue;
       seen.add(filePath);
-      candidates.push({ filePath, layer });
+      candidates.push({
+        filePath,
+        name: item.name,
+        relName: item.relName,
+        layer,
+      });
     }
   };
 
@@ -352,16 +437,16 @@ export async function collectAgyAgents(
   const winners = new Map<string, ShadowedBy>();
 
   for (const candidate of candidates) {
-    const base = run.p.basename(candidate.filePath);
-    const dirName =
-      base.toLowerCase() === "agent.md"
-        ? run.p.basename(run.p.dirname(candidate.filePath))
-        : base;
-    if (
+    const excludedByProject =
       !candidate.plugin &&
-      excludes.length > 0 &&
-      matchesManifestFilter(dirName, dirName, excludes)
-    ) {
+      projectExcludes.length > 0 &&
+      matchesManifestFilter(candidate.name, candidate.relName, projectExcludes);
+    const excludedByGlobal =
+      !candidate.plugin &&
+      candidate.layer === "user" &&
+      globalExcludes.length > 0 &&
+      matchesManifestFilter(candidate.name, candidate.relName, globalExcludes);
+    if (excludedByProject || excludedByGlobal) {
       continue;
     }
 

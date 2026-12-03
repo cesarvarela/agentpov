@@ -11,6 +11,10 @@ TOML settings and their sources, skills, MCP servers, hooks and custom agents.
 You can preview a profile, project trust or a different startup directory.
 The preview reads configuration from disk. [Codex coverage](packages/core/CODEX.md)
 
+Switch to Antigravity to inspect `GEMINI.md` and `AGENTS.md`, modular `.agents/rules`
+and discovery manifests, skills, subagents, hooks, MCP servers, plugins,
+permissions and the terminal sandbox. [Antigravity coverage](packages/core/ANTIGRAVITY.md)
+
 Switch to Grok Build to inspect `AGENTS.md` and `.cursor/rules`, skills,
 subagents, hooks, MCP servers, local plugins, and the CLI's permission file.
 [Grok Build coverage](packages/core/GROK.md)

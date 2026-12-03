@@ -252,48 +252,50 @@ function FileContextView({
           )}
         </Panel>
 
-        <Panel
-          icon={<MemoryIcon className="text-om-muted" />}
-          title="Memory"
-          note={
-            memory[0] ? (
-              <span className="font-mono">
-                {displayPath(dirname(memory[0].path), null, homeDir)}/
-              </span>
-            ) : undefined
-          }
-        >
-          {memory.length === 0 ? (
-            <EmptyRow text="No memory files for this project." />
-          ) : (
-            memory.map((entry) => (
-              <RowButton
-                key={entry.path}
-                active={activeSourceKey === `memory:${entry.path}`}
-                height="h-8"
-                title={entry.path}
-                onClick={() =>
-                  onOpenSource({
-                    key: `memory:${entry.path}`,
-                    path: entry.path,
-                    layer: entry.layer,
-                  })
-                }
-              >
-                <Badge className="w-[66px] shrink-0 justify-center">
-                  {layerLabel(entry.layer)}
-                </Badge>
-                <LoadingGlyph loading={entry.loading} reason={entry.reason} />
-                <span className="w-[150px] shrink-0 truncate font-mono text-xs">
-                  {basename(entry.path)}
+        {context?.agent !== "antigravity" || memory.length > 0 ? (
+          <Panel
+            icon={<MemoryIcon className="text-om-muted" />}
+            title="Memory"
+            note={
+              memory[0] ? (
+                <span className="font-mono">
+                  {displayPath(dirname(memory[0].path), null, homeDir)}/
                 </span>
-                <span className="text-om-muted min-w-0 flex-1 truncate text-[11px]">
-                  {entry.summary}
-                </span>
-              </RowButton>
-            ))
-          )}
-        </Panel>
+              ) : undefined
+            }
+          >
+            {memory.length === 0 ? (
+              <EmptyRow text="No memory files for this project." />
+            ) : (
+              memory.map((entry) => (
+                <RowButton
+                  key={entry.path}
+                  active={activeSourceKey === `memory:${entry.path}`}
+                  height="h-8"
+                  title={entry.path}
+                  onClick={() =>
+                    onOpenSource({
+                      key: `memory:${entry.path}`,
+                      path: entry.path,
+                      layer: entry.layer,
+                    })
+                  }
+                >
+                  <Badge className="w-[66px] shrink-0 justify-center">
+                    {layerLabel(entry.layer)}
+                  </Badge>
+                  <LoadingGlyph loading={entry.loading} reason={entry.reason} />
+                  <span className="w-[150px] shrink-0 truncate font-mono text-xs">
+                    {basename(entry.path)}
+                  </span>
+                  <span className="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+                    {entry.summary}
+                  </span>
+                </RowButton>
+              ))
+            )}
+          </Panel>
+        ) : null}
 
         <Panel
           icon={<ShieldIcon className="text-om-muted" />}
@@ -456,6 +458,7 @@ function FileContextView({
 
         <SandboxPanel
           sandbox={context?.sandbox}
+          agent={context?.agent}
           targetKind="file"
           folder={folder}
           homeDir={homeDir}
@@ -466,10 +469,16 @@ function FileContextView({
         <Panel
           icon={<HookIcon className="text-om-muted" />}
           title="Hooks"
-          note={`on Edit of this path${disabledHooks > 0 ? ` · ${disabledHooks} disabled` : ""}`}
+          note={`${context?.agent === "antigravity" ? "on file edit of this path" : "on Edit of this path"}${disabledHooks > 0 ? ` · ${disabledHooks} disabled` : ""}`}
         >
           {hooks.length === 0 ? (
-            <EmptyRow text="No hooks fire on an Edit of this file." />
+            <EmptyRow
+              text={
+                context?.agent === "antigravity"
+                  ? "No hooks fire when editing this file."
+                  : "No hooks fire on an Edit of this file."
+              }
+            />
           ) : (
             hooks.map((hook, index) => {
               const key = `hook:${hook.path}:${hook.event}:${index}`;

@@ -7,6 +7,7 @@ import {
   type PluginOrigin,
 } from "../types.js";
 import {
+  compareCodepoint,
   dotDirsIn,
   expandManifest,
   matchesManifestFilter,
@@ -21,6 +22,12 @@ export interface LoadedAgyPlugin {
   /** Parsed `plugin.json` manifest. */
   manifest: Record<string, unknown>;
 }
+
+const PLUGIN_MANIFEST_MARKERS = [
+  ".antigravity-plugin/plugin.json",
+  ".gemini-plugin/plugin.json",
+  "plugin.json",
+] as const;
 
 /**
  * Antigravity checks `.antigravity-plugin/plugin.json` first, then
@@ -43,7 +50,7 @@ async function readPluginManifest(
       run.diagnostics.push(`${path}: invalid JSON in plugin manifest`);
       continue;
     }
-    return { path, manifest: parsed };
+    return { path: tidy(run.p, path), manifest: parsed };
   }
   return null;
 }
@@ -51,7 +58,6 @@ async function readPluginManifest(
 interface ConfigPluginState {
   enabled?: boolean;
   marketplace?: string;
-  id?: string;
   version?: string;
 }
 
@@ -73,9 +79,6 @@ function readConfigPluginMap(
       if (typeof installedFrom["marketplace"] === "string") {
         state.marketplace = installedFrom["marketplace"];
       }
-      if (typeof installedFrom["id"] === "string") {
-        state.id = installedFrom["id"];
-      }
       if (typeof installedFrom["version"] === "string") {
         state.version = installedFrom["version"];
       }
@@ -94,19 +97,22 @@ export async function collectAgyPlugins(
   settings: AgySettingsBundle,
 ): Promise<LoadedAgyPlugin[]> {
   const { map: configMap, sourcePath: configPath } = readConfigPluginMap(settings);
-  const candidates: { root: string; layer: ConfigLayer }[] = [];
-  const excludes: string[] = [];
+  const candidates: { root: string; name: string; relName: string; layer: ConfigLayer }[] = [];
+  const globalExcludes: string[] = [];
+  const projectExcludes: string[] = [];
   const seenRoots = new Set<string>();
   const fallbackBase = run.gitRoot ?? run.folder;
 
   const pushDir = async (dir: string, layer: ConfigLayer): Promise<void> => {
-    const entries = await listDir(run, dir);
-    for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const entries = [...(await listDir(run, dir))].sort((a, b) =>
+      compareCodepoint(a.name, b.name),
+    );
+    for (const entry of entries) {
       if (!entry.isDirectory || entry.name.startsWith(".")) continue;
       const root = tidy(run.p, run.p.join(dir, entry.name));
       if (seenRoots.has(root)) continue;
       seenRoots.add(root);
-      candidates.push({ root, layer });
+      candidates.push({ root, name: entry.name, relName: entry.name, layer });
     }
   };
 
@@ -118,14 +124,19 @@ export async function collectAgyPlugins(
     const expanded = await expandManifest(run, manifestPath, {
       kind: "dir",
       fallbackBase: layer === "user" ? null : fallbackBase,
+      selfMarkerFiles: PLUGIN_MANIFEST_MARKERS,
       ...(primaryBaseOverride ? { primaryBaseOverride } : {}),
     });
-    excludes.push(...expanded.excludes);
+    if (layer === "user") {
+      globalExcludes.push(...expanded.excludes);
+    } else {
+      projectExcludes.push(...expanded.excludes);
+    }
     for (const item of expanded.items) {
       const root = tidy(run.p, item.path);
       if (seenRoots.has(root)) continue;
       seenRoots.add(root);
-      candidates.push({ root, layer });
+      candidates.push({ root, name: item.name, relName: item.relName, layer });
     }
   };
 
@@ -153,8 +164,14 @@ export async function collectAgyPlugins(
   const seenNames = new Set<string>();
 
   for (const candidate of candidates) {
-    const dirName = run.p.basename(candidate.root);
-    if (excludes.length > 0 && matchesManifestFilter(dirName, dirName, excludes)) {
+    const excludedByProject =
+      projectExcludes.length > 0 &&
+      matchesManifestFilter(candidate.name, candidate.relName, projectExcludes);
+    const excludedByGlobal =
+      candidate.layer === "user" &&
+      globalExcludes.length > 0 &&
+      matchesManifestFilter(candidate.name, candidate.relName, globalExcludes);
+    if (excludedByProject || excludedByGlobal) {
       continue;
     }
 
@@ -162,6 +179,7 @@ export async function collectAgyPlugins(
     if (!found) continue;
 
     const { path: manifestPath, manifest } = found;
+    const dirName = run.p.basename(candidate.root);
     const name =
       typeof manifest["name"] === "string" && manifest["name"].trim().length > 0
         ? manifest["name"].trim()
@@ -169,6 +187,7 @@ export async function collectAgyPlugins(
     if (seenNames.has(name)) continue;
     seenNames.add(name);
 
+    const matchedKey = configMap.has(dirName) ? dirName : configMap.has(name) ? name : dirName;
     const cfg = configMap.get(dirName) ?? configMap.get(name);
     const origin: PluginOrigin = cfg?.marketplace ? "marketplace" : "directory";
     const id = cfg?.marketplace ? `${name}@${cfg.marketplace}` : `${name}@${candidate.layer}`;
@@ -188,8 +207,8 @@ export async function collectAgyPlugins(
     if (typeof cfg?.enabled === "boolean") {
       enabled = cfg.enabled;
       reason = enabled
-        ? `enabled in config.json (plugins.${dirName}.enabled)`
-        : `disabled in config.json (plugins.${dirName}.enabled)`;
+        ? `enabled in config.json (plugins.${matchedKey}.enabled)`
+        : `disabled in config.json (plugins.${matchedKey}.enabled)`;
       stateSource = configPath;
     } else if (manifest["disabled"] === true) {
       enabled = false;

@@ -3,12 +3,11 @@ import { isRecord, parseLenientJson } from "../json.js";
 import { tidy } from "../paths.js";
 import {
   type ConfigLayer,
-  type ConfigSource,
   type EffectiveSettings,
   type EffectiveValue,
   type SettingsEntry,
 } from "../types.js";
-import { uriToPath, type AgyRun } from "./paths.js";
+import { compareCodepoint, uriToPath, type AgyRun } from "./paths.js";
 
 export interface AgySettingsBundle {
   /** All settings files read, ordered lowest-to-highest precedence. */
@@ -27,14 +26,15 @@ async function readJsonSettings(
   path: string,
   layer: ConfigLayer,
 ): Promise<SettingsEntry | null> {
-  const raw = await readText(run, path);
+  const clean = tidy(run.p, path);
+  const raw = await readText(run, clean);
   if (raw === null) return null;
   const parsed = parseLenientJson(raw);
   if (!isRecord(parsed)) {
-    run.diagnostics.push(`${path}: invalid JSON in settings file`);
+    run.diagnostics.push(`${clean}: invalid JSON in settings file`);
     return null;
   }
-  return { path, layer, values: parsed };
+  return { path: clean, layer, values: parsed };
 }
 
 /** Extracts all folder paths registered on an Antigravity project JSON. */
@@ -66,6 +66,11 @@ function projectFolderPaths(run: AgyRun, values: Record<string, unknown>): strin
   return out;
 }
 
+function pathsEqual(run: AgyRun, a: string, b: string): boolean {
+  if (run.platform === "win32") return a.toLowerCase() === b.toLowerCase();
+  return a === b;
+}
+
 /**
  * Finds the `~/.gemini/config/projects/<id>.json` whose registered folders or
  * worktree environments include `run.folder` (or `run.repoRoot`).
@@ -81,20 +86,23 @@ async function findMatchedProject(
   const targetRepo = tidy(run.p, run.repoRoot);
   const candidates = entries
     .filter((e) => !e.isDirectory && e.name.endsWith(".json") && e.name !== "default-cli-project.json")
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => compareCodepoint(a.name, b.name));
 
   let repoMatch: { path: string; values: Record<string, unknown> } | null = null;
   for (const entry of candidates) {
-    const filePath = run.p.join(projectsDir, entry.name);
+    const filePath = tidy(run.p, run.p.join(projectsDir, entry.name));
     const raw = await readText(run, filePath);
     if (raw === null) continue;
     const parsed = parseLenientJson(raw);
-    if (!isRecord(parsed)) continue;
+    if (!isRecord(parsed)) {
+      run.diagnostics.push(`${filePath}: invalid JSON in Antigravity project config`);
+      continue;
+    }
     const paths = projectFolderPaths(run, parsed);
-    if (paths.includes(targetFolder)) {
+    if (paths.some((p) => pathsEqual(run, p, targetFolder))) {
       return { path: filePath, values: parsed };
     }
-    if (!repoMatch && paths.includes(targetRepo)) {
+    if (!repoMatch && paths.some((p) => pathsEqual(run, p, targetRepo))) {
       repoMatch = { path: filePath, values: parsed };
     }
   }
@@ -117,7 +125,7 @@ function resolvePermissionMode(
   cliSettings: { path: string; values: Record<string, unknown> } | null,
   projectConfig: { path: string; values: Record<string, unknown> } | null,
 ): EffectiveValue<string> {
-  // 1. Project-level Antigravity App preset override (highest).
+  // 1. Project-level Antigravity App preset override.
   if (projectConfig && isRecord(projectConfig.values["settings"])) {
     const preset = projectConfig.values["settings"]["permissionPreset"];
     if (typeof preset === "string" && preset.length > 0 && preset !== "AGENT_PERMISSION_PRESET_INHERIT") {
@@ -125,6 +133,7 @@ function resolvePermissionMode(
         value: readablePreset(preset),
         key: "settings.permissionPreset",
         source: { path: projectConfig.path, layer: "local" },
+        note: "Antigravity App project override",
       };
     }
   }
@@ -137,6 +146,7 @@ function resolvePermissionMode(
         value: toolPerm,
         key: "toolPermission",
         source: { path: cliSettings.path, layer: "user" },
+        note: "Antigravity CLI setting",
       };
     }
     const agentMode = cliSettings.values["agentMode"];
@@ -145,6 +155,7 @@ function resolvePermissionMode(
         value: agentMode === "" ? "default" : agentMode,
         key: "agentMode",
         source: { path: cliSettings.path, layer: "user" },
+        note: "Antigravity CLI setting",
       };
     }
     if (typeof toolPerm === "string" && toolPerm.length > 0) {
@@ -152,6 +163,7 @@ function resolvePermissionMode(
         value: toolPerm,
         key: "toolPermission",
         source: { path: cliSettings.path, layer: "user" },
+        note: "Antigravity CLI setting",
       };
     }
   }
@@ -159,11 +171,12 @@ function resolvePermissionMode(
   // 3. Global Antigravity App `config.json` `userSettings.permissionPreset`.
   if (globalConfig && isRecord(globalConfig.values["userSettings"])) {
     const preset = globalConfig.values["userSettings"]["permissionPreset"];
-    if (typeof preset === "string" && preset.length > 0) {
+    if (typeof preset === "string" && preset.length > 0 && preset !== "AGENT_PERMISSION_PRESET_INHERIT") {
       return {
         value: readablePreset(preset),
         key: "userSettings.permissionPreset",
         source: { path: globalConfig.path, layer: "user" },
+        note: "Antigravity App global setting",
       };
     }
   }
@@ -192,13 +205,13 @@ export async function collectAgySettings(run: AgyRun): Promise<AgySettingsBundle
   );
   if (cliSettingsEntry) entries.push(cliSettingsEntry);
 
-  const repoRoot = run.gitRoot ?? run.folder;
-  const repoConfigEntry = await readJsonSettings(
-    run,
-    run.p.join(repoRoot, ".gemini", "config.json"),
-    "project",
-  );
-  if (repoConfigEntry) entries.push(repoConfigEntry);
+  if (run.repoConfig) {
+    entries.push({
+      path: run.repoConfig.path,
+      layer: "project",
+      values: run.repoConfig.values,
+    });
+  }
 
   const projectConfig = await findMatchedProject(run);
   if (projectConfig) {
@@ -216,15 +229,14 @@ export async function collectAgySettings(run: AgyRun): Promise<AgySettingsBundle
     ? { path: cliSettingsEntry.path, values: cliSettingsEntry.values }
     : null;
 
-  const sourceOrUndefined = (s: ConfigSource | undefined): ConfigSource | undefined => s;
   const effective: EffectiveSettings = {
     permissionMode: resolvePermissionMode(globalConfig, cliSettings, projectConfig),
     outputStyle: { value: "Default", key: "outputStyle" },
-    instructionFiles: { value: "claude-md-and-agents-md", key: "instructionFiles" },
-    autoMemory: { value: true, key: "autoMemory", source: sourceOrUndefined(undefined) },
+    instructionFiles: { value: "gemini-md-and-agents-md", key: "instructionFiles" },
+    autoMemory: { value: false, key: "autoMemory" },
     disableAllHooks: { value: false, key: "disableAllHooks" },
     allowManagedHooksOnly: { value: false, key: "allowManagedHooksOnly" },
-    workflows: { value: true, key: "workflows" },
+    workflows: { value: false, key: "workflows" },
   };
 
   return {

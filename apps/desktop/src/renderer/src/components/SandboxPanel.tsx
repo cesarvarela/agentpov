@@ -1,6 +1,7 @@
 import { Badge } from "@agentpov/ui";
 import type {
   PermissionDecision,
+  ResolvedContext,
   SandboxListItem,
   SandboxPathRule,
   SandboxSummary,
@@ -91,6 +92,7 @@ function listText(items: SandboxListItem[]): string {
 
 export function SandboxPanel({
   sandbox,
+  agent,
   targetKind,
   folder,
   homeDir,
@@ -98,6 +100,7 @@ export function SandboxPanel({
   onOpenSource,
 }: {
   sandbox: SandboxSummary | undefined;
+  agent?: ResolvedContext["agent"];
   targetKind: TargetKind;
   folder: string;
   homeDir: string;
@@ -107,10 +110,13 @@ export function SandboxPanel({
   // Nothing to say when nobody configured it: the default is off.
   if (!sandbox || (!sandbox.enabled.value && !sandbox.enabled.source)) return null;
 
+  const isAgy = agent === "antigravity";
+  const panelTitle = isAgy ? "Terminal sandbox" : "Bash sandbox";
+  const commandLabel = isAgy ? "Terminal" : "Bash";
   const enabledTarget = settingSource(sandbox.enabled, "sandbox:enabled");
   const here = targetKind === "directory" ? "in this folder" : "this file";
   const cliSandbox = sandbox.enabled.key === "sandbox.mode";
-  const title = cliSandbox ? "CLI sandbox" : "Bash sandbox";
+  const title = cliSandbox ? "CLI sandbox" : panelTitle;
 
   if (!sandbox.enabled.value) {
     return (
@@ -127,7 +133,9 @@ export function SandboxPanel({
           <span className="text-om-muted text-[11px]">
             {cliSandbox
               ? "Off in the CLI config. This is not the editor sandbox."
-              : "Off. Bash commands run unsandboxed, under permission rules only."}
+              : isAgy
+                ? "Off. Terminal commands run unsandboxed, under permission rules only."
+                : "Off. Bash commands run unsandboxed, under permission rules only."}
           </span>
         </RowButton>
       </Panel>
@@ -153,7 +161,7 @@ export function SandboxPanel({
     : [
     {
       id: "autoAllowBashIfSandboxed",
-      label: "auto-allow Bash",
+      label: isAgy ? "auto-allow commands" : "auto-allow Bash",
       setting: sandbox.autoAllowBashIfSandboxed,
     },
     {
@@ -182,7 +190,9 @@ export function SandboxPanel({
       note={
         cliSandbox
           ? "CLI sandbox.mode · not the editor sandbox"
-          : "Bash commands only · Read, Edit and Write follow permission rules"
+          : isAgy
+            ? "Terminal commands only · read_file and write_file follow permission rules"
+            : "Bash commands only · Read, Edit and Write follow permission rules"
       }
     >
       {verdicts.map(({ access, verdict, rule }) => {
@@ -199,7 +209,7 @@ export function SandboxPanel({
             >
               {ACCESS[verdict]}
             </Badge>
-            <span className="shrink-0 font-mono text-xs">Bash {access}</span>
+            <span className="shrink-0 font-mono text-xs">{commandLabel} {access}</span>
             <span className="text-om-muted shrink-0 text-[11px]">{here}</span>
             <span
               className="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]"

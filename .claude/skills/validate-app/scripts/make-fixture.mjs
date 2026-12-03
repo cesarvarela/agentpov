@@ -23,19 +23,34 @@
 // kind, a user skills-dir plugin, and user settings. It runs `claude plugin`
 // with CLAUDE_CONFIG_DIR=<dir>, so the real ~/.claude is never touched.
 //
-// Usage: node make-fixture.mjs <dest> [--nested | --agents-md] [--config <dir>] [--force]
+// Usage: node make-fixture.mjs <dest> [--agent claude-code|antigravity] [--nested | --agents-md] [--config <dir>] [--force]
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const args = process.argv.slice(2);
+const agentAt = args.indexOf("--agent");
+const agentArg = agentAt >= 0 ? args[agentAt + 1] : undefined;
+if (agentArg === "antigravity") {
+  const script = resolve(dirname(fileURLToPath(import.meta.url)), "../agents/antigravity/make-fixture.mjs");
+  const forwarded = args.filter((_, i) => i !== agentAt && i !== agentAt + 1);
+  const res = spawnSync(process.execPath, [script, ...forwarded], { stdio: "inherit" });
+  process.exit(res.status ?? 1);
+}
+if (agentArg && agentArg !== "claude-code") {
+  console.error(`no fixture generator for --agent ${agentArg}`);
+  process.exit(1);
+}
 const force = args.includes("--force");
 const nested = args.includes("--nested");
 const agentsMd = args.includes("--agents-md");
 const configAt = args.indexOf("--config");
 const configArg = configAt >= 0 ? args[configAt + 1] : undefined;
-const destArg = args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--config");
+const destArg = args.find(
+  (a, i) => !a.startsWith("--") && !["--config", "--agent"].includes(args[i - 1]),
+);
 if (!destArg || (configAt >= 0 && !configArg)) {
   console.error("usage: node make-fixture.mjs <dest> [--nested | --agents-md] [--config <dir>] [--force]");
   process.exit(1);

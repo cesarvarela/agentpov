@@ -43,6 +43,9 @@ connect, so running an agent there is harmless.
 node $V/scripts/make-fixture.mjs $S/kitchen-sink --config $S/config --force
 node $V/scripts/make-fixture.mjs $S/nested --nested --force
 node $V/scripts/make-fixture.mjs $S/agents-md --agents-md --force
+# Antigravity fixtures:
+node $V/scripts/make-fixture.mjs $S/agy-kitchen-sink --agent antigravity --config $S/agy-config --force
+node $V/scripts/make-fixture.mjs $S/agy-nested --agent antigravity --nested --force
 ```
 
 | Fixture | Folder | Targets |

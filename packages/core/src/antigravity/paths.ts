@@ -1,4 +1,4 @@
-import { listDir, projectDirsUpToGitRoot, readText, type ResolveRun } from "../context.js";
+import { projectDirsUpToGitRoot, readText, type ResolveRun } from "../context.js";
 import { asStringArray, isRecord, parseLenientJson } from "../json.js";
 import { tidy, toAbsolute } from "../paths.js";
 
@@ -6,14 +6,16 @@ import { tidy, toAbsolute } from "../paths.js";
 export const AGY_DOT_DIRS = [".agents", ".agent", "_agents", "_agent"] as const;
 
 export interface AgyRun extends ResolveRun {
-  /** `~/.gemini`. */
+  /** `~/.gemini` (or `options.configDir` when isolated via override). */
   geminiDir: string;
   /** `~/.gemini/config` (or `options.configDir` when overridden). */
   globalConfigDir: string;
   /** `~/.gemini/antigravity-cli` (or `<configDir>/antigravity-cli` when overridden). */
   cliDir: string;
-  /** Username for `{user}` expansion in `.gemini/config.json`. */
+  /** Explicit OS username for `{user}` expansion in `.gemini/config.json`. */
   user: string | undefined;
+  /** Parsed `<gitRoot ?? folder>/.gemini/config.json`, read once and shared with settings. */
+  repoConfig: { path: string; values: Record<string, unknown> } | null;
   /**
    * Resolved personal customization directory inside a shared repo, from
    * `<gitRoot>/.gemini/config.json`'s `personal_customization_dir`, if any.
@@ -26,33 +28,53 @@ export interface AgyRun extends ResolveRun {
   workspaceDirs: string[];
 }
 
+/** Deterministic codepoint sort (never locale-dependent). */
+export function compareCodepoint(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export async function createAgyRun(
   base: ResolveRun,
   user?: string,
 ): Promise<AgyRun> {
   const { p } = base;
-  const geminiDir = base.configDir ? p.dirname(base.configDir) : p.join(base.homeDir, ".gemini");
+  // When `configDir` is explicitly overridden, keep `geminiDir` inside it so
+  // we never escape to `dirname(configDir)` (e.g. `/tmp/AGENTS.md`).
+  const geminiDir = base.configDir ?? p.join(base.homeDir, ".gemini");
   const globalConfigDir = base.configDir ?? p.join(base.homeDir, ".gemini", "config");
   const cliDir = base.configDir
     ? p.join(base.configDir, "antigravity-cli")
     : p.join(base.homeDir, ".gemini", "antigravity-cli");
   const workspaceDirs = projectDirsUpToGitRoot(base);
-  const resolvedUser = user ?? process.env["USER"] ?? process.env["USERNAME"] ?? undefined;
+  // Never read host `process.env.USER` here: over SSH or in virtual tests that
+  // leaks the local desktop account instead of the inspected backend's user.
+  const trimmedUser = user?.trim();
+  const resolvedUser = trimmedUser && trimmedUser.length > 0 ? trimmedUser : undefined;
 
+  let repoConfig: { path: string; values: Record<string, unknown> } | null = null;
   let personalRepoDir: string | null = null;
   const repoRoot = base.gitRoot ?? base.folder;
-  const repoConfigPath = p.join(repoRoot, ".gemini", "config.json");
+  const repoConfigPath = tidy(p, p.join(repoRoot, ".gemini", "config.json"));
   const rawRepoConfig = await readText(base, repoConfigPath);
   if (rawRepoConfig !== null) {
     const parsed = parseLenientJson(rawRepoConfig);
-    if (isRecord(parsed) && typeof parsed["personal_customization_dir"] === "string") {
-      const template = parsed["personal_customization_dir"].trim();
-      if (template.length > 0) {
-        const expanded = resolvedUser
-          ? template.replace(/\{user\}/g, resolvedUser)
-          : template;
-        if (!expanded.includes("{user}")) {
-          personalRepoDir = toAbsolute(p, repoRoot, expanded);
+    if (!isRecord(parsed)) {
+      base.diagnostics.push(`${repoConfigPath}: invalid JSON in settings file`);
+    } else {
+      repoConfig = { path: repoConfigPath, values: parsed };
+      if (typeof parsed["personal_customization_dir"] === "string") {
+        const template = parsed["personal_customization_dir"].trim();
+        if (template.length > 0) {
+          const expanded = resolvedUser
+            ? template.replace(/\{user\}/g, resolvedUser)
+            : template;
+          if (expanded.includes("{user}")) {
+            base.diagnostics.push(
+              `${repoConfigPath}: personal_customization_dir "${template}" needs an OS username to expand {user}`,
+            );
+          } else {
+            personalRepoDir = toAbsolute(p, repoRoot, expanded);
+          }
         }
       }
     }
@@ -64,6 +86,7 @@ export async function createAgyRun(
     globalConfigDir,
     cliDir,
     user: resolvedUser,
+    repoConfig,
     personalRepoDir,
     workspaceDirs,
   };
@@ -82,13 +105,20 @@ export async function dotDirsIn(run: AgyRun, dir: string): Promise<string[]> {
 }
 
 /**
- * Strips `file://` and decodes percent-encoding from a URI stored in
- * Antigravity's project JSON files (`folderUri`).
+ * Strips `file://` or `vscode-remote://...` authority and decodes
+ * percent-encoding from a URI stored in Antigravity's project JSON files.
  */
 export function uriToPath(run: AgyRun, uri: string): string {
   let raw = uri.trim();
   if (raw.startsWith("file://")) {
     raw = raw.slice("file://".length);
+    // Strip `localhost` authority (`file://localhost/Users/...` -> `/Users/...`).
+    if (raw.toLowerCase().startsWith("localhost/")) {
+      raw = raw.slice("localhost".length);
+    } else if (run.platform === "win32" && !raw.startsWith("/")) {
+      // Windows UNC share (`file://server/share/...` -> `//server/share/...`).
+      raw = `//${raw}`;
+    }
     try {
       raw = decodeURIComponent(raw);
     } catch {
@@ -97,11 +127,22 @@ export function uriToPath(run: AgyRun, uri: string): string {
     if (run.platform === "win32" && /^\/[A-Za-z]:/.test(raw)) {
       raw = raw.slice(1);
     }
+  } else if (raw.startsWith("vscode-remote://")) {
+    const rest = raw.slice("vscode-remote://".length);
+    const slash = rest.indexOf("/");
+    if (slash >= 0) {
+      raw = rest.slice(slash);
+      try {
+        raw = decodeURIComponent(raw);
+      } catch {
+        // keep raw when malformed percent-encoding appears
+      }
+    }
   }
   return tidy(run.p, raw);
 }
 
-/** Expands a leading `~` or `~/` against `run.homeDir`. */
+/** Expands a leading `~`, `~/`, or `~\` against `run.homeDir`. */
 export function expandHome(run: AgyRun, raw: string): string {
   if (raw === "~") return run.homeDir;
   if (raw.startsWith("~/") || raw.startsWith("~\\")) {
@@ -143,14 +184,14 @@ async function resolveManifestPath(
   if (!fallbackBase || fallbackBase === primaryBase) return primary;
   if (
     (await run.fs.readDir(primary)) !== null ||
-    (await run.fs.readFile(primary)) !== null
+    (await run.fs.fileSize(primary)) !== null
   ) {
     return primary;
   }
   const fallback = toAbsolute(run.p, fallbackBase, trimmed);
   if (
     (await run.fs.readDir(fallback)) !== null ||
-    (await run.fs.readFile(fallback)) !== null
+    (await run.fs.fileSize(fallback)) !== null
   ) {
     return fallback;
   }
@@ -171,34 +212,47 @@ export interface ManifestItem {
 
 export interface ExpandedManifest {
   items: ManifestItem[];
-  /** Top-level `exclude` names declared in this manifest (and inherited ones). */
+  /** Top-level `exclude` names/patterns declared in this manifest (and inherited ones). */
   excludes: string[];
 }
 
+const REGEX_META = /[*+?^$()|[\]\\]/;
+
 /**
- * Matches an item name/relative path against Antigravity's `include_only` or
- * `exclude` lists: exact name, exact relative path, or `.md`-stripped name
- * (per docs: "A file name, with or without `.md`"; wildcards are not supported,
- * though simple regex fallback isn't needed for literal matches).
+ * Matches an item name or relative path against Antigravity's `include_only` or
+ * `exclude` lists: exact name, exact relative path, `.md`-stripped name/path,
+ * or an anchored regex pattern (per Antigravity's `json_configs` docs, e.g.
+ * `"experimental-.*"`).
  */
 export function matchesManifestFilter(
   name: string,
   relName: string,
   patterns: readonly string[],
 ): boolean {
+  const normRel = relName.replace(/\\/g, "/");
   const bareName = name.endsWith(".md") ? name.slice(0, -3) : name;
-  const bareRel = relName.endsWith(".md") ? relName.slice(0, -3) : relName;
+  const bareRel = normRel.endsWith(".md") ? normRel.slice(0, -3) : normRel;
   for (const raw of patterns) {
-    const pattern = raw.trim().replace(/^\/+|\/+$/g, "");
+    const pattern = raw.trim().replace(/^[/\\]+|[/\\]+$/g, "").replace(/\\/g, "/");
     if (pattern.length === 0) continue;
     const barePattern = pattern.endsWith(".md") ? pattern.slice(0, -3) : pattern;
     if (
       pattern === name ||
-      pattern === relName ||
+      pattern === normRel ||
       barePattern === bareName ||
       barePattern === bareRel
     ) {
       return true;
+    }
+    if (REGEX_META.test(pattern)) {
+      try {
+        const re = new RegExp(`^(?:${pattern})$`);
+        if (re.test(name) || re.test(normRel) || re.test(bareName) || re.test(bareRel)) {
+          return true;
+        }
+      } catch {
+        // invalid regex falls through
+      }
     }
   }
   return false;
@@ -211,22 +265,41 @@ export interface ExpandManifestOptions {
   fallbackBase: string | null;
   /** Primary base override (e.g. repo root for personal-repo-dir manifests). */
   primaryBaseOverride?: string;
+  /**
+   * Relative marker files that identify a directory entry as a single
+   * customization directory itself (e.g. `["SKILL.md"]` or `["plugin.json"]`)
+   * rather than a parent container to scan one level deep.
+   */
+  selfMarkerFiles?: readonly string[];
+}
+
+async function hasAnyMarkerFile(
+  run: AgyRun,
+  dirPath: string,
+  markers: readonly string[],
+): Promise<boolean> {
+  for (const rel of markers) {
+    const candidate = run.p.join(dirPath, ...rel.split("/"));
+    if ((await run.fs.fileSize(candidate)) !== null) return true;
+  }
+  return false;
 }
 
 /**
  * Reads and expands a discovery manifest (`skills.json`, `rules.json`,
  * `agents.json`, `plugins.json`), recursively following `inherits` with a
- * cycle guard.
+ * per-branch cycle guard (supporting diamond inheritance).
  */
 export async function expandManifest(
   run: AgyRun,
   manifestPath: string,
   options: ExpandManifestOptions,
-  visited: Set<string> = new Set(),
+  ancestors: ReadonlySet<string> = new Set(),
 ): Promise<ExpandedManifest> {
   const key = tidy(run.p, manifestPath);
-  if (visited.has(key)) return { items: [], excludes: [] };
-  visited.add(key);
+  if (ancestors.has(key)) return { items: [], excludes: [] };
+  const branchAncestors = new Set(ancestors);
+  branchAncestors.add(key);
 
   const raw = await readText(run, key);
   if (raw === null) return { items: [], excludes: [] };
@@ -257,8 +330,9 @@ export async function expandManifest(
         {
           kind: options.kind,
           fallbackBase: options.fallbackBase,
+          ...(options.selfMarkerFiles ? { selfMarkerFiles: options.selfMarkerFiles } : {}),
         },
-        visited,
+        branchAncestors,
       );
       const includeOnly = asStringArray(rawInherit["include_only"]);
       const exclude = asStringArray(rawInherit["exclude"]);
@@ -289,7 +363,7 @@ export async function expandManifest(
       const exclude = asStringArray(rawEntry["exclude"]);
 
       // Single-file entry (e.g. a rule or agent `.md` file directly named).
-      if (options.kind !== "dir" && (await run.fs.readFile(entryPath)) !== null) {
+      if (options.kind !== "dir" && (await run.fs.fileSize(entryPath)) !== null) {
         const name = run.p.basename(entryPath);
         if (
           (includeOnly.length === 0 || matchesManifestFilter(name, name, includeOnly)) &&
@@ -300,21 +374,40 @@ export async function expandManifest(
         continue;
       }
 
-      // Directory entry: either a single customization dir (e.g. a skill dir
-      // containing SKILL.md, or plugin dir containing plugin.json) OR a parent
-      // directory scanned one level deep (plus nested `include_only` targets).
-      const children = await listDir(run, entryPath);
-      if (children.length === 0) {
-        // Still try nested `include_only` targets in case the parent wasn't readable as list.
-        if ((await run.fs.readDir(entryPath)) === null) continue;
+      // Single customization directory (e.g. a skill dir containing SKILL.md,
+      // plugin dir containing plugin.json, or agent dir containing agent.md).
+      if (
+        options.kind !== "file" &&
+        options.selfMarkerFiles &&
+        options.selfMarkerFiles.length > 0 &&
+        (await hasAnyMarkerFile(run, entryPath, options.selfMarkerFiles))
+      ) {
+        const name = run.p.basename(entryPath);
+        if (
+          (includeOnly.length === 0 || matchesManifestFilter(name, name, includeOnly)) &&
+          (exclude.length === 0 || !matchesManifestFilter(name, name, exclude))
+        ) {
+          items.push({ path: entryPath, isDirectory: true, name, relName: name, manifestPath: key });
+        }
+        continue;
       }
+
+      // Parent directory scanned one level deep (plus nested `include_only` targets).
+      const rawChildren = await run.fs.readDir(entryPath);
+      const children = rawChildren
+        ? [...rawChildren].sort((a, b) => compareCodepoint(a.name, b.name))
+        : [];
+      const nestedTargets = includeOnly
+        .map((t) => t.trim().replace(/^[/\\]+|[/\\]+$/g, "").replace(/\\/g, "/"))
+        .filter((rel) => rel.includes("/"));
+      if (rawChildren === null && nestedTargets.length === 0) continue;
 
       const seenPaths = new Set<string>();
       for (const child of children) {
         if (child.name.startsWith(".")) continue;
         if (options.kind === "dir" && !child.isDirectory) continue;
         if (options.kind === "file" && child.isDirectory) continue;
-        const childPath = run.p.join(entryPath, child.name);
+        const childPath = tidy(run.p, run.p.join(entryPath, child.name));
         if (
           includeOnly.length > 0 &&
           !matchesManifestFilter(child.name, child.name, includeOnly)
@@ -335,25 +428,32 @@ export async function expandManifest(
       }
 
       // `include_only` can name nested items deeper than one level, e.g.
-      // `database/migrate-schema` or `security/api-keys.md`.
-      for (const rawTarget of includeOnly) {
-        const rel = rawTarget.trim().replace(/^\/+|\/+$/g, "");
-        if (!rel.includes("/")) continue;
-        const nestedPath = toAbsolute(run.p, entryPath, rel);
-        if (seenPaths.has(nestedPath)) continue;
-        const isDir = (await run.fs.readDir(nestedPath)) !== null;
-        const isFile = !isDir && (await run.fs.readFile(nestedPath)) !== null;
+      // `database/migrate-schema` or `security/api-keys.md` (with or without `.md`).
+      for (const rel of nestedTargets) {
+        let nestedPath = toAbsolute(run.p, entryPath, rel);
+        let effectiveRel = rel;
+        let isDir = (await run.fs.readDir(nestedPath)) !== null;
+        let isFile = !isDir && (await run.fs.fileSize(nestedPath)) !== null;
+        if (!isDir && !isFile && options.kind !== "dir" && !rel.endsWith(".md")) {
+          const withMd = `${nestedPath}.md`;
+          if ((await run.fs.fileSize(withMd)) !== null) {
+            nestedPath = withMd;
+            effectiveRel = `${rel}.md`;
+            isFile = true;
+          }
+        }
         if (!isDir && !isFile) continue;
         if (options.kind === "dir" && !isDir) continue;
         if (options.kind === "file" && !isFile) continue;
+        if (seenPaths.has(nestedPath)) continue;
         const name = run.p.basename(nestedPath);
-        if (exclude.length > 0 && matchesManifestFilter(name, rel, exclude)) continue;
+        if (exclude.length > 0 && matchesManifestFilter(name, effectiveRel, exclude)) continue;
         seenPaths.add(nestedPath);
         items.push({
           path: nestedPath,
           isDirectory: isDir,
           name,
-          relName: rel,
+          relName: effectiveRel,
           manifestPath: key,
         });
       }

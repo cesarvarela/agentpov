@@ -383,6 +383,7 @@ export interface EffectiveValue<T> {
 export type InstructionFilesMode =
   | "claude-md-or-agents-md"
   | "claude-md-and-agents-md"
+  | "gemini-md-and-agents-md"
   | "claude-md"
   | "managed-only";
 

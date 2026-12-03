@@ -39,6 +39,10 @@ const SESSION_KEYS = [
   "allowManagedHooksOnly",
   "disableWorkflows",
   "strictPluginOnlyCustomization",
+  "agentMode",
+  "toolPermission",
+  "enableTerminalSandbox",
+  "personal_customization_dir",
 ] as const;
 
 const MCP_KEYS = [
@@ -174,11 +178,13 @@ export function readHooks(value: unknown): HookEvent[] {
       if (!isRecord(rawGroup)) continue;
       const rawEntries = rawGroup["hooks"];
       // Claude groups handlers under `{ matcher, hooks: [...] }`. Grok Build
-      // lists handlers flat: `{ command | prompt, matcher? }`.
+      // lists handlers flat: `{ command | prompt, matcher? }`, and Antigravity
+      // may too (with `agent` as the body as well).
       const flat =
         !Array.isArray(rawEntries) &&
         (typeof rawGroup["command"] === "string" ||
-          typeof rawGroup["prompt"] === "string");
+          typeof rawGroup["prompt"] === "string" ||
+          hookBody(rawGroup) !== "");
       const entries = flat
         ? [rawGroup]
         : Array.isArray(rawEntries)
