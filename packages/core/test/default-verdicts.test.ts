@@ -80,9 +80,17 @@ describe("Claude Code's no-rule verdicts", () => {
         blockWritesOutsideWorkingDirectories: true,
       },
     };
-    expect(await verdicts(blocked, "/elsewhere/b.ts")).toEqual({ Read: "ask", Edit: "deny", Write: "deny" });
+    // The file tools refuse those reads outright; the prompt is for Bash reads.
+    expect(await verdicts(blocked, "/elsewhere/b.ts")).toEqual({ Read: "deny", Edit: "deny", Write: "deny" });
     // The blocks only concern paths outside the working directories.
     expect(await verdicts(blocked, "src/a.ts")).toEqual({ Read: "allow", Edit: "allow", Write: "allow" });
+  });
+
+  it("refuses reads outside the working directories in every mode when blocked", async () => {
+    for (const defaultMode of ["default", "acceptEdits", "plan", "auto"]) {
+      const blocked = { permissions: { defaultMode, blockReadsOutsideWorkingDirectories: true } };
+      expect(await verdicts(blocked, "/elsewhere/b.ts")).toMatchObject({ Read: "deny" });
+    }
   });
 
   it("approves edits in the working directory under auto, and leaves the rest to the classifier", async () => {

@@ -108,6 +108,9 @@ function within(run: ResolveRun, root: string, target: string): boolean {
  * would prompt). Auto mode's classifier and plan approval can't be seen
  * statically, so those cells name the mechanism rather than a final answer:
  * `ask` for what the classifier decides, `deny` for edits waiting on a plan.
+ * With `blockReadsOutsideWorkingDirectories` on, a Read outside is `deny` in
+ * every mode: the file tools refuse it (the prompt the docs mention is for
+ * Bash read commands).
  */
 export function claudeDefaultVerdicts(
   run: ResolveRun,
@@ -126,9 +129,8 @@ export function claudeDefaultVerdicts(
       return { decision: "allow", reason: "reads inside the working directories don't prompt" };
     }
     if (blockReads) {
-      return mode === "dontAsk"
-        ? { decision: "deny", reason: `reads outside are blocked by ${blockReads.path}; dontAsk denies prompts` }
-        : { decision: "ask", reason: `reads outside the working directories prompt in every mode (${blockReads.path})` };
+      // The file tools refuse these reads in every mode; only Bash reads prompt.
+      return { decision: "deny", reason: `the file tools refuse reads outside the working directories (${blockReads.path})` };
     }
     switch (mode) {
       case "bypassPermissions":
