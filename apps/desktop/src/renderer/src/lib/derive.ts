@@ -292,8 +292,9 @@ const LAYER_RANK: Record<string, number> = {
 /**
  * Grok's file verdict. A project rule for the same tool and specifier has
  * already marked the user rule `overridden`, so overridden rules stay out.
- * Among the rules still live, the higher layer wins. Inside one layer a deny
- * is shown ahead of an allow. Edit is not a Grok tool.
+ * Among the rules still live, a deny wins over an allow whichever layer each
+ * sits in; the higher layer only picks which rule of that decision is shown.
+ * Edit is not a Grok tool.
  */
 function grokRuleFor(ctx: ResolvedContext, tool: string): PermissionRule | undefined {
   const rules = ctx.permissions.filter(
@@ -305,8 +306,8 @@ function grokRuleFor(ctx: ResolvedContext, tool: string): PermissionRule | undef
   );
   rules.sort(
     (a, b) =>
-      (LAYER_RANK[b.layer] ?? 0) - (LAYER_RANK[a.layer] ?? 0) ||
-      DECISION_STRENGTH.indexOf(a.decision) - DECISION_STRENGTH.indexOf(b.decision),
+      DECISION_STRENGTH.indexOf(a.decision) - DECISION_STRENGTH.indexOf(b.decision) ||
+      (LAYER_RANK[b.layer] ?? 0) - (LAYER_RANK[a.layer] ?? 0),
   );
   return rules[0];
 }
@@ -807,7 +808,7 @@ export function explainLines(
               deny.path,
               ctx.folder,
               homeDir,
-            )} is the highest-layer CLI rule that still matches.`
+            )} is a CLI deny that still matches. A deny wins over an allow for a different path; only the same tool and specifier in the project file replaces it.`
           : `Why is this blocked? → a deny rule ${deny.rule} in ${projectPath(
               deny.path,
               ctx.folder,

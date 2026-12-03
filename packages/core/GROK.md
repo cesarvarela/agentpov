@@ -45,11 +45,11 @@ is not the Terminal UI, which reads a different set of rule files.
 - CLI `permissions.allow` / `permissions.deny` from `~/.cursor/cli-config.json`
   and `<project>/.cursor/cli.json`. These are the CLI's lists, not the
   editor's allowlist. A project rule for the same tool and specifier replaces
-  the user rule, whichever decision it is. The file verdict is that
-  replacement, for `Read` and `Write` only. When two different specifiers in
-  the same file both match, the higher layer wins and a deny in that layer is
-  the one shown. `approvalMode` is the CLI mode. `sandbox.mode` is the CLI
-  sandbox switch.
+  the user rule, whichever decision it is. The file verdict applies that
+  replacement, for `Read` and `Write` only. Among the rules left, when
+  different specifiers both match the file, a deny wins over an allow in any
+  layer; the higher layer only picks which rule of that decision is shown.
+  `approvalMode` is the CLI mode. `sandbox.mode` is the CLI sandbox switch.
 
 ## Not on disk
 

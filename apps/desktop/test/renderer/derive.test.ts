@@ -9,6 +9,7 @@ import type {
 import {
   contextMarkdown,
   effectiveItems,
+  explainLines,
   hookScope,
   instructionEntries,
   matchingDenyRules,
@@ -241,6 +242,23 @@ describe("plugins and session", () => {
     expect(winningRuleFor(ctx, "Read")?.path).toBe(projectPath);
     expect(winningRuleFor(ctx, "Read")?.decision).toBe("allow");
     expect(sessionSettings(ctx).map((item) => item.label)).toEqual(["CLI mode"]);
+  });
+
+  it("keeps a Grok user deny over a project allow that names a different path", () => {
+    const userPath = "/Users/me/.cursor/cli-config.json";
+    const projectPath = `${FOLDER}/.cursor/cli.json`;
+    const ctx = context({
+      agent: "grok-build",
+      file: `${FOLDER}/src/api/handler.ts`,
+      permissions: [
+        rule("Read(src/**)", "deny", { path: userPath, layer: "user", matchesFile: true }),
+        rule("Read(src/api/**)", "allow", { path: projectPath, layer: "project", matchesFile: true }),
+      ],
+    });
+    expect(verdictFor(ctx, "Read")).toBe("deny");
+    expect(winningRuleFor(ctx, "Read")?.rule).toBe("Read(src/**)");
+    expect(matchingDenyRules(ctx).map((item) => item.rule)).toEqual(["Read(src/**)"]);
+    expect(explainLines(ctx, HOME)[0]?.text).not.toContain("highest-layer");
   });
 
   it("handles Antigravity verdicts, gemini-md instructions and empty copy", () => {
