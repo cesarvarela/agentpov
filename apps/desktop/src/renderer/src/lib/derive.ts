@@ -84,9 +84,9 @@ export function noInstructionsText(
 
 /** File-level permission tools shown in the file view's Verdicts section. */
 export function verdictToolsFor(ctx: ResolvedContext): readonly string[] {
-  return ctx.agent === "antigravity"
-    ? (["read_file", "write_file"] as const)
-    : (["Edit", "Read", "Write"] as const);
+  if (ctx.agent === "antigravity") return ["read_file", "write_file"] as const;
+  if (ctx.agent === "grok-build") return ["Read", "Write"] as const;
+  return ["Edit", "Read", "Write"] as const;
 }
 
 /** Just the `.claude/rules` files, in precedence order. */
@@ -280,6 +280,36 @@ export function isLiveRule(rule: PermissionRule): boolean {
   return !rule.ignored;
 }
 
+const LAYER_RANK: Record<string, number> = {
+  managed: 0,
+  user: 1,
+  project: 2,
+  local: 3,
+  directory: 4,
+};
+
+/**
+ * Grok's file verdict. A project rule for the same tool and specifier has
+ * already marked the user rule `overridden`, so overridden rules stay out.
+ * Among the rules still live, the higher layer wins. Inside one layer a deny
+ * is shown ahead of an allow. Edit is not a Grok tool.
+ */
+function grokRuleFor(ctx: ResolvedContext, tool: string): PermissionRule | undefined {
+  const rules = ctx.permissions.filter(
+    (rule) =>
+      isLiveRule(rule) &&
+      !rule.overridden &&
+      rule.matchesFile &&
+      rule.tool === tool,
+  );
+  rules.sort(
+    (a, b) =>
+      (LAYER_RANK[b.layer] ?? 0) - (LAYER_RANK[a.layer] ?? 0) ||
+      DECISION_STRENGTH.indexOf(a.decision) - DECISION_STRENGTH.indexOf(b.decision),
+  );
+  return rules[0];
+}
+
 /**
  * Does `rule` take part in deciding a `tool` call on the target?
  *
@@ -338,6 +368,7 @@ export function verdictFor(
   ctx: ResolvedContext,
   tool: string,
 ): PermissionDecision {
+  if (ctx.agent === "grok-build") return grokRuleFor(ctx, tool)?.decision ?? "ask";
   const rules = liveRulesFor(ctx, tool);
   for (const decision of DECISION_STRENGTH) {
     if (rules.some((rule) => rule.decision === decision)) return decision;
@@ -362,6 +393,7 @@ export function winningRuleFor(
   ctx: ResolvedContext,
   tool: string,
 ): PermissionRule | undefined {
+  if (ctx.agent === "grok-build") return grokRuleFor(ctx, tool);
   const rules = liveRulesFor(ctx, tool);
   for (const decision of DECISION_STRENGTH) {
     const candidates = rules.filter((candidate) => candidate.decision === decision);
@@ -391,7 +423,11 @@ export function firstMatchingDeny(
   ctx: ResolvedContext,
 ): PermissionRule | undefined {
   return ctx.permissions.find(
-    (rule) => isLiveRule(rule) && rule.decision === "deny" && rule.matchesFile,
+    (rule) =>
+      isLiveRule(rule) &&
+      !rule.overridden &&
+      rule.decision === "deny" &&
+      rule.matchesFile,
   );
 }
 
@@ -530,7 +566,7 @@ export function sessionSettings(ctx: ResolvedContext): SessionSetting[] {
     return [
       {
         id: "permissionMode",
-        label: "mode",
+        label: "CLI mode",
         value: effective.permissionMode.value,
         setting: effective.permissionMode,
       },
@@ -765,17 +801,27 @@ export function explainLines(
   if (deny) {
     lines.push({
       tone: "primary",
-      text: `Why is this blocked? → a deny rule ${deny.rule} in ${projectPath(
-        deny.path,
-        ctx.folder,
-        homeDir,
-      )}. Deny wins at every level, so any allow for the same target has no effect.`,
+      text:
+        ctx.agent === "grok-build"
+          ? `Why is this blocked? → ${deny.rule} in ${projectPath(
+              deny.path,
+              ctx.folder,
+              homeDir,
+            )} is the highest-layer CLI rule that still matches.`
+          : `Why is this blocked? → a deny rule ${deny.rule} in ${projectPath(
+              deny.path,
+              ctx.folder,
+              homeDir,
+            )}. Deny wins at every level, so any allow for the same target has no effect.`,
     });
   }
 
   const overridden = firstOverridden(ctx);
   if (overridden) {
     const stronger = overridingDecisionFor(ctx.permissions, overridden);
+    const where = overridden.overriddenBy
+      ? `${layerLabel(overridden.overriddenBy).toLowerCase()} settings`
+      : "another settings file";
     const agentName =
       ctx.agent === "antigravity"
         ? "Antigravity"
@@ -784,15 +830,14 @@ export function explainLines(
           : "Claude Code";
     lines.push({
       tone: deny ? "muted" : "primary",
-      text: `Why does ${overridden.rule} behave differently than ${layerLabel(
-        overridden.layer,
-      )} settings say? → ${agentName} merges every layer into one rule set and reads it deny → ask → allow, so the ${
-        stronger ?? "stronger"
-      } in ${
-        overridden.overriddenBy
-          ? `${layerLabel(overridden.overriddenBy).toLowerCase()} settings`
-          : "another settings file"
-      } wins over this ${overridden.decision}.`,
+      text:
+        ctx.agent === "grok-build"
+          ? `Why does ${overridden.rule} not apply? → Grok Build replaces a user CLI rule when the project CLI file names the same tool and specifier, so the rule in ${where} is the one the verdict uses.`
+          : `Why does ${overridden.rule} behave differently than ${layerLabel(
+              overridden.layer,
+            )} settings say? → ${agentName} merges every layer into one rule set and reads it deny → ask → allow, so the ${
+              stronger ?? "stronger"
+            } in ${where} wins over this ${overridden.decision}.`,
     });
   }
 

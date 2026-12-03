@@ -397,6 +397,7 @@ function FileContextView({
                         context.permissions,
                         rule,
                       )}
+                      agent={context.agent}
                       folder={folder}
                       homeDir={homeDir}
                       active={activeSourceKey === key}

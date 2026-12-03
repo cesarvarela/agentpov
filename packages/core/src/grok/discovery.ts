@@ -48,6 +48,24 @@ interface AgentHit {
   rank: number;
   layer: ConfigLayer;
   plugin?: string;
+  /** Directory a nested project agent is scoped to. Absent at the project root. */
+  scopeDir?: string;
+}
+
+/** Segments below the project root. The root itself is 0. Closer directories are deeper. */
+function projectDepth(run: GrokRun, dir: string): number {
+  const rel = projectRelative(run, dir);
+  if (!rel) return 0;
+  return rel.split("/").length;
+}
+
+/**
+ * Lower wins. `base` is the band (project skills 10_000, project commands
+ * 11_000). Depth is subtracted so a closer directory beats a higher one of
+ * the same kind. `kind` is 0–3 and only breaks a tie at the same depth.
+ */
+function bandRank(base: number, depth: number, kind = 0): number {
+  return base - Math.min(depth, 900) * 10 + kind;
 }
 
 /**
@@ -65,7 +83,9 @@ interface AgentHit {
  * directory beats a higher one.
  *
  * Subagents load from `.cursor/agents`, `.claude/agents` and `.grok/agents`.
- * `.cursor` beats the other two on a name collision.
+ * `.cursor` beats the other two on a name collision at the same directory.
+ * A nested subagent is scoped to its directory and cannot shadow a root
+ * agent while a file outside that directory is selected.
  */
 export async function collectGrokDiscovery(
   run: GrokRun,
@@ -171,7 +191,7 @@ async function scanProject(
   let capped = false;
 
   const consider = async (dir: string): Promise<void> => {
-    const depth = dir.length;
+    const depth = projectDepth(run, dir);
     const skillMarkers: [string, number, SkillSource][] = [
       [".cursor", 0, "project"],
       [".agents", 1, "project"],
@@ -188,8 +208,7 @@ async function scanProject(
         skillHits.push({
           skillMd: key,
           scopeDir: dir,
-          // Longer (closer) scope paths rank first; kind breaks ties.
-          rank: 10_000 - Math.min(depth, 9_000) + kind,
+          rank: bandRank(10_000, depth, kind),
           layer: "project",
           source: nested ? "nested" : source,
         });
@@ -199,7 +218,7 @@ async function scanProject(
     await pushCommandDir(
       run,
       run.p.join(dir, ".cursor", "commands"),
-      11_000 - Math.min(depth, 9_000),
+      bandRank(11_000, depth),
       "project",
       skillHits,
       seenSkills,
@@ -215,10 +234,11 @@ async function scanProject(
       await pushAgentDir(
         run,
         run.p.join(dir, marker, "agents"),
-        10_000 - Math.min(depth, 9_000) + kind,
+        bandRank(10_000, depth, kind),
         "project",
         agentHits,
         seenAgents,
+        dir === run.projectRoot ? undefined : dir,
       );
     }
   };
@@ -254,13 +274,20 @@ async function pushAgentDir(
   layer: ConfigLayer,
   hits: AgentHit[],
   seen: Set<string>,
+  scopeDir?: string,
   plugin?: string,
 ): Promise<void> {
   for (const file of await filesWithExtensions(run, dir, new Set([".md", ".mdc", ".markdown"]))) {
     const key = tidy(run.p, file);
     if (seen.has(key)) continue;
     seen.add(key);
-    hits.push({ file: key, rank, layer, ...(plugin ? { plugin } : {}) });
+    hits.push({
+      file: key,
+      rank,
+      layer,
+      ...(plugin ? { plugin } : {}),
+      ...(scopeDir ? { scopeDir } : {}),
+    });
   }
 }
 
@@ -356,6 +383,11 @@ async function materializeAgents(run: GrokRun, hits: AgentHit[]): Promise<AgentE
     const fields = parseFrontmatterFields(content);
     const fallback = run.p.basename(hit.file).replace(/\.(md|mdc|markdown)$/i, "");
     const name = stringField(fields["name"]) || fallback;
+    const reasons: string[] = [];
+    if (hit.scopeDir && !isInside(run, run.file, hit.scopeDir)) {
+      const rel = projectRelative(run, hit.scopeDir) || hit.scopeDir;
+      reasons.push(`scoped to ${rel}`);
+    }
     entries.push({
       rank: hit.rank,
       name,
@@ -365,6 +397,9 @@ async function materializeAgents(run: GrokRun, hits: AgentHit[]): Promise<AgentE
       ...(stringField(fields["model"]) ? { model: stringField(fields["model"]) } : {}),
       ...(isTrue(fields["is_background"]) ? { background: true } : {}),
       ...(hit.plugin ? { plugin: hit.plugin } : {}),
+      ...(reasons.length > 0
+        ? { disabled: `${reasons.join("; ")}; not surfaced for this file` }
+        : {}),
       path: hit.file,
       layer: hit.layer,
     });
@@ -373,6 +408,7 @@ async function materializeAgents(run: GrokRun, hits: AgentHit[]): Promise<AgentE
   entries.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
   const winners = new Map<string, AgentEntry>();
   for (const entry of entries) {
+    if (entry.disabled) continue;
     const existing = winners.get(entry.name);
     if (!existing) winners.set(entry.name, entry);
     else entry.shadowedBy = { path: existing.path, layer: existing.layer };

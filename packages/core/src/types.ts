@@ -326,6 +326,12 @@ export interface PluginEntry extends ConfigSource {
   version?: string;
   description?: string;
   enabled: boolean;
+  /**
+   * The on/off switch is not in the files this row was read from. The row
+   * stays listed, and the UI says activation is unknown instead of treating
+   * `enabled` as a confirmed session state.
+   */
+  uncertain?: boolean;
   /** Why `enabled` is what it is, naming the settings file or manifest key. */
   reason: string;
   /** Settings file whose `enabledPlugins` entry decided it, when one did. */

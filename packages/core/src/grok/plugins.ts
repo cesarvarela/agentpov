@@ -76,7 +76,8 @@ async function loadPlugin(
     ...(version ? { version } : {}),
     ...(description ? { description } : {}),
     enabled: true,
-    reason: "found in ~/.cursor/plugins/local; loads when local plugin imports are allowed",
+    uncertain: true,
+    reason: "activation unknown; found in ~/.cursor/plugins/local, and the import switch is not on disk",
     path: tidy(run.p, manifestPath),
     layer: "user",
   };

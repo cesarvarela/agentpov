@@ -160,7 +160,7 @@ function readAgyNamedHooks(
  * shaped unexpectedly is guessed at — it is flagged instead, so a malformed
  * file never makes the pane lie about what runs, and never hides it either.
  */
-function readHooks(value: unknown): HookEvent[] {
+export function readHooks(value: unknown): HookEvent[] {
   if (!isRecord(value)) return [];
 
   const out: HookEvent[] = [];
@@ -173,9 +173,17 @@ function readHooks(value: unknown): HookEvent[] {
     for (const rawGroup of rawGroups) {
       if (!isRecord(rawGroup)) continue;
       const rawEntries = rawGroup["hooks"];
-      const entries = Array.isArray(rawEntries)
-        ? rawEntries.filter(isRecord)
-        : [];
+      // Claude groups handlers under `{ matcher, hooks: [...] }`. Grok Build
+      // lists handlers flat: `{ command | prompt, matcher? }`.
+      const flat =
+        !Array.isArray(rawEntries) &&
+        (typeof rawGroup["command"] === "string" ||
+          typeof rawGroup["prompt"] === "string");
+      const entries = flat
+        ? [rawGroup]
+        : Array.isArray(rawEntries)
+          ? rawEntries.filter(isRecord)
+          : [];
       const matcher = rawGroup["matcher"];
       groups.push(
         typeof matcher === "string" ? { matcher, entries } : { entries },

@@ -109,12 +109,14 @@ export function SandboxPanel({
 
   const enabledTarget = settingSource(sandbox.enabled, "sandbox:enabled");
   const here = targetKind === "directory" ? "in this folder" : "this file";
+  const cliSandbox = sandbox.enabled.key === "sandbox.mode";
+  const title = cliSandbox ? "CLI sandbox" : "Bash sandbox";
 
   if (!sandbox.enabled.value) {
     return (
       <Panel
         icon={<SandboxIcon className="text-om-muted" />}
-        title="Bash sandbox"
+        title={title}
         note={settingProvenance(sandbox.enabled, folder, homeDir)}
       >
         <RowButton
@@ -123,7 +125,9 @@ export function SandboxPanel({
           onClick={() => enabledTarget && onOpenSource(enabledTarget)}
         >
           <span className="text-om-muted text-[11px]">
-            Off. Bash commands run unsandboxed, under permission rules only.
+            {cliSandbox
+              ? "Off in the CLI config. This is not the editor sandbox."
+              : "Off. Bash commands run unsandboxed, under permission rules only."}
           </span>
         </RowButton>
       </Panel>
@@ -144,7 +148,9 @@ export function SandboxPanel({
       })
     : [];
 
-  const flags = [
+  const flags = cliSandbox
+    ? []
+    : [
     {
       id: "autoAllowBashIfSandboxed",
       label: "auto-allow Bash",
@@ -172,8 +178,12 @@ export function SandboxPanel({
   return (
     <Panel
       icon={<SandboxIcon className="text-om-muted" />}
-      title="Bash sandbox"
-      note="Bash commands only · Read, Edit and Write follow permission rules"
+      title={title}
+      note={
+        cliSandbox
+          ? "CLI sandbox.mode · not the editor sandbox"
+          : "Bash commands only · Read, Edit and Write follow permission rules"
+      }
     >
       {verdicts.map(({ access, verdict, rule }) => {
         const key = `sandbox:verdict:${access}`;

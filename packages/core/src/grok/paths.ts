@@ -82,14 +82,20 @@ export function globMatchesTarget(run: GrokRun, pattern: string): boolean {
   if (clean.length === 0) return false;
   if (clean === "*" || clean === "**" || clean === "**/*") return true;
 
-  const absolute = clean.startsWith("/") || /^[A-Za-z]:[\\/]/.test(clean);
-  const expanded = absolute ? toPosix(expandUser(run, clean)) : clean;
+  // Expand `~/` before the absolute check. An unexpanded `~/src` does not
+  // start with `/`, so it used to be compared as a project-relative path.
+  const expandedUser = expandUser(run, clean);
+  const absolute = expandedUser.startsWith("/") || /^[A-Za-z]:[\\/]/.test(expandedUser);
+  const expanded = absolute ? toPosix(expandedUser) : expandedUser;
   const rel = projectRelative(run, run.file);
   const target = absolute ? toPosix(run.file) : rel;
   if (target === null) return false;
 
   if (run.targetKind === "directory") {
-    return globCoversDirectory(expanded, target === "" ? "." : target);
+    // `""` is the project root. `globCoversDirectory` treats that as every
+    // pattern that could match something inside the folder. `"."` is a
+    // literal segment and drops `src/**`.
+    return globCoversDirectory(expanded, target);
   }
   return matchGlob(expanded, target);
 }
