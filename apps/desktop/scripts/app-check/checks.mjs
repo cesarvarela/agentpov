@@ -1,0 +1,256 @@
+// The checks app-check runs, in order. Each is a small named async function
+// that gets the context `{ page, project, home, errors, fixture }` and returns
+// `{ ok, evidence }`: whether it passed and what was observed, in one line. A
+// thrown error counts as a failure with its message as the evidence.
+//
+// To add a check, write a function here and append it to CHECKS. Page code
+// runs through `page.run((ac, ...args) => …, ...args)`, `ac` being the DOM
+// helpers in ./dom.mjs; it is serialized, so pass what it needs as arguments.
+
+export const AGENTS = ["Claude Code", "Codex", "Antigravity", "Grok Build"];
+
+const pass = (evidence) => ({ ok: true, evidence });
+const fail = (evidence) => ({ ok: false, evidence });
+const short = (list, max = 3) => (list.length <= max ? list.join(" || ") : `${list.slice(0, max).join(" || ")} (+${list.length - max} more)`);
+
+/** Renderer console errors and exceptions, and main-process error lines, since `mark`. */
+function errorsSince(ctx, mark) {
+  return [...ctx.errors.renderer().slice(mark.renderer).map((line) => `renderer ${line}`), ...ctx.errors.main().slice(mark.main).map((line) => `main ${line}`)];
+}
+
+async function noErrorsAtLaunch(ctx) {
+  const found = errorsSince(ctx, { renderer: 0, main: 0 });
+  ctx.launchMark = ctx.errors.mark();
+  return found.length === 0 ? pass("no renderer console errors or exceptions, no main-process error lines") : fail(short(found));
+}
+
+async function noErrorsSwitchingProviders(ctx) {
+  const mark = ctx.errors.mark();
+  const seen = [];
+  for (let round = 0; round < 2; round++) {
+    for (const agent of [...AGENTS.slice(1), AGENTS[0]]) {
+      await ctx.page.run((ac, name) => ac.switchAgent(name), agent);
+      seen.push(agent);
+    }
+  }
+  const found = errorsSince(ctx, mark);
+  return found.length === 0 ? pass(`switched ${seen.length} times (${seen.slice(0, 4).join(" → ")}, twice), no errors`) : fail(short(found));
+}
+
+async function viewsRender(ctx) {
+  const results = [];
+  const problems = [];
+  for (const agent of AGENTS) {
+    for (const target of ["folder", ctx.fixture.file]) {
+      const seen = await ctx.page.run(
+        async (ac, name, project, file) => {
+          await ac.switchAgent(name);
+          if (file === "folder") await ac.openFolder(project);
+          else await ac.openFile(project, file);
+          const main = ac.main();
+          const sections = [...main.querySelectorAll("section")].filter((section) => ac.norm(section.innerText).length > 0);
+          return { head: ac.viewHead(), sections: sections.length, chars: main.innerText.length };
+        },
+        agent,
+        ctx.project,
+        target,
+      );
+      const expected = target === "folder" ? "FOLDER" : target.split("/").pop();
+      const ok = seen.head.includes(expected) && seen.sections >= 3 && seen.chars >= 300;
+      results.push(`${agent}/${target === "folder" ? "folder" : "file"}: ${seen.sections} panels, ${seen.chars} chars`);
+      if (!ok) problems.push(`${agent} ${target}: head ${JSON.stringify(seen.head)}, ${seen.sections} panels, ${seen.chars} chars`);
+    }
+  }
+  return problems.length === 0 ? pass(short(results, 8)) : fail(short(problems));
+}
+
+async function claudeRuleScroll(ctx) {
+  const [first, second] = ctx.fixture.scrollRules;
+  const notes = [];
+  for (const mode of ["rendered", "source"]) {
+    const seen = await ctx.page.run(
+      async (ac, project, file, first, second, neighbour, mode) => {
+        await ac.switchAgent("Claude Code");
+        await ac.openFile(project, file);
+        await ac.showSource();
+        const panel = ac.panel("Permissions");
+        if (!panel) throw new Error("no Permissions panel");
+        await ac.openRow(first, panel, "settings.json");
+        await ac.sourceMode(mode);
+        await ac.openRow(first, panel, "settings.json");
+        await ac.sleep(400);
+        const measure = () => {
+          const pane = ac.sourcePane();
+          const scroller = ac.scroller(pane);
+          if (!scroller) return { error: "the source pane doesn't scroll" };
+          const box = scroller.getBoundingClientRect();
+          const row = (text) => {
+            const hit = [...scroller.querySelectorAll("*")].find((el) => el.children.length === 0 && el.textContent.includes(text) && ac.visible(el));
+            if (!hit) return null;
+            const rect = hit.getBoundingClientRect();
+            return { top: Math.round(rect.top - box.top), inView: rect.bottom > box.top && rect.top < box.bottom, highlight: ac.highlighted(hit, scroller) };
+          };
+          // The padding rule just before the second one: in view with it, never highlighted.
+          return { scrollTop: Math.round(scroller.scrollTop), scrollHeight: scroller.scrollHeight, clientHeight: scroller.clientHeight, first: row(first), second: row(second), neighbour: row(neighbour) };
+        };
+        const afterFirst = measure();
+        await ac.openRow(second, panel);
+        await ac.waitFor(() => {
+          const now = measure();
+          return now.second?.inView && now.scrollTop !== afterFirst.scrollTop;
+        }, "the source pane to scroll to the second rule", 5_000).catch(() => null);
+        const now = measure();
+        await ac.sleep(1000);
+        const later = measure();
+        await ac.sourceMode("rendered");
+        return { afterFirst, now, later };
+      },
+      ctx.project,
+      ctx.fixture.file,
+      first,
+      second,
+      ctx.fixture.scrollNeighbour,
+      mode,
+    );
+    const { afterFirst, now, later } = seen;
+    if (now.error || later.error) return fail(`${mode}: ${now.error ?? later.error}`);
+    const problems = [];
+    if (!afterFirst.first?.inView) problems.push(`after the first click ${first} isn't in view`);
+    if (later.scrollHeight - later.clientHeight < 2000) problems.push(`only ${later.scrollHeight - later.clientHeight}px to scroll, padding too small`);
+    for (const [when, state] of [["now", now], ["after 1s", later]]) {
+      if (!state.second?.inView) problems.push(`${when}: ${second} not in view (scrollTop ${state.scrollTop}, row at ${state.second?.top ?? "missing"})`);
+      else if (!state.second.highlight) problems.push(`${when}: ${second} in view but not highlighted`);
+      if (!state.neighbour) problems.push(`${when}: ${ctx.fixture.scrollNeighbour} not found beside ${second}`);
+      else if (state.neighbour.highlight) problems.push(`${when}: ${ctx.fixture.scrollNeighbour} highlighted too (${state.neighbour.highlight}), so "highlighted" means nothing`);
+      if (state.first?.inView) problems.push(`${when}: ${first} still in view`);
+      if (state.scrollTop - afterFirst.scrollTop < 1000) problems.push(`${when}: scrollTop ${afterFirst.scrollTop} → ${state.scrollTop}`);
+    }
+    if (problems.length > 0) return fail(`${mode} view: ${problems.join("; ")}`);
+    notes.push(`${mode}: scrollTop ${afterFirst.scrollTop} → ${now.scrollTop} → ${later.scrollTop} after 1s, highlighted row at ${later.second.top}px of ${later.clientHeight}px`);
+  }
+  return pass(notes.join("; "));
+}
+
+async function flatHooksShowCommands(ctx) {
+  const notes = [];
+  const problems = [];
+  for (const [agent, commands] of [["Antigravity", ctx.fixture.antigravityHookCommands], ["Grok Build", ctx.fixture.grokHookCommands]]) {
+    const shown = await ctx.page.run(
+      async (ac, name, project, commands) => {
+        await ac.switchAgent(name);
+        await ac.openFolder(project);
+        const panel = ac.panel("Hooks");
+        if (!panel) return null;
+        return commands.filter((command) => ac.byText(command, panel).length > 0);
+      },
+      agent,
+      ctx.project,
+      commands,
+    );
+    if (shown === null) problems.push(`${agent}: no Hooks panel`);
+    else if (shown.length !== commands.length) problems.push(`${agent}: Hooks shows ${shown.length}/${commands.length} (${commands.filter((c) => !shown.includes(c)).join(", ")} missing)`);
+    else notes.push(`${agent}: ${shown.join(", ")}`);
+  }
+  return problems.length === 0 ? pass(notes.join("; ")) : fail(problems.join("; "));
+}
+
+async function malformedClaudeHookHidden(ctx) {
+  const command = ctx.fixture.malformedHookCommand;
+  const seen = [];
+  for (const target of ["folder", ctx.fixture.file]) {
+    const found = await ctx.page.run(
+      async (ac, project, file, command) => {
+        await ac.switchAgent("Claude Code");
+        if (file === "folder") await ac.openFolder(project);
+        else await ac.openFile(project, file);
+        const panel = ac.panel("Hooks");
+        const rows = panel ? panel.querySelectorAll("button").length : -1;
+        return { rows, inMain: ac.allText(ac.main()).includes(command) };
+      },
+      ctx.project,
+      target,
+      command,
+    );
+    if (found.inMain) return fail(`"${command}" appears in the ${target === "folder" ? "folder" : "file"} view`);
+    seen.push(`${target === "folder" ? "folder" : "file"} view: ${found.rows} hook rows, command absent from text and attributes`);
+  }
+  return pass(seen.join("; "));
+}
+
+async function disabledMcpServer(ctx) {
+  const probe = (agent, server, file) =>
+    ctx.page.run(
+      async (ac, agent, project, server, file) => {
+        await ac.switchAgent(agent);
+        await ac.openFolder(project);
+        await ac.showSource();
+        const panel = ac.panel("MCP servers");
+        if (!panel) throw new Error(`${agent}: no MCP servers panel`);
+        const hit = ac.byText(server, panel)[0];
+        if (!hit) throw new Error(`${agent}: no ${server} row`);
+        const row = ac.control(hit);
+        const rowBadge = ac.byText(/^disabled$/i, row).length > 0;
+        await ac.openRow(server, panel, file);
+        await ac.sourceMode("rendered");
+        const name = await ac.waitFor(() => ac.byText(server, ac.sourcePane())[0], `${server} in the source pane`);
+        const line = name.parentElement;
+        return {
+          rowBadge,
+          strike: getComputedStyle(name).textDecorationLine,
+          cardBadge: ac.byText(/^disabled$/i, line).length > 0,
+          source: ac.norm(ac.sourcePane().querySelector("header")?.textContent),
+        };
+      },
+      agent,
+      ctx.project,
+      server,
+      file,
+    );
+  const agy = await probe("Antigravity", ctx.fixture.antigravityDisabledServer, "mcp_config.json");
+  const claude = await probe("Claude Code", ctx.fixture.claudeDisabledKeyServer, ".mcp.json");
+  const problems = [];
+  if (!agy.strike.includes("line-through")) problems.push(`Antigravity ${ctx.fixture.antigravityDisabledServer} not struck through (${agy.strike})`);
+  if (!agy.cardBadge) problems.push(`Antigravity ${ctx.fixture.antigravityDisabledServer} has no "disabled" badge in the source pane`);
+  if (!agy.rowBadge) problems.push(`Antigravity ${ctx.fixture.antigravityDisabledServer} row has no "disabled" badge`);
+  if (claude.strike.includes("line-through")) problems.push(`Claude ${ctx.fixture.claudeDisabledKeyServer} struck through`);
+  if (claude.cardBadge || claude.rowBadge) problems.push(`Claude ${ctx.fixture.claudeDisabledKeyServer} shows a "disabled" badge`);
+  const evidence = `Antigravity ${ctx.fixture.antigravityDisabledServer}: ${agy.strike}, badge in row ${agy.rowBadge} and card ${agy.cardBadge}; Claude ${ctx.fixture.claudeDisabledKeyServer}: ${claude.strike}, badge ${claude.rowBadge || claude.cardBadge}`;
+  return problems.length === 0 ? pass(evidence) : fail(problems.join("; "));
+}
+
+async function grokUserDenyBeatsProjectAllow(ctx) {
+  const verdict = await ctx.page.run(
+    async (ac, project, file) => {
+      await ac.switchAgent("Grok Build");
+      await ac.openFile(project, file);
+      const panel = ac.panel("Permissions");
+      if (!panel) throw new Error("no Permissions panel");
+      // A verdict row: a decision badge, then the tool name on its own.
+      const call = ac.byText("Read", panel).find((el) => el.previousElementSibling && /^(ALLOW|ASK|DENY)$/.test(ac.norm(el.previousElementSibling.textContent)));
+      if (!call) return { decision: null, text: ac.norm(panel.innerText).slice(0, 200) };
+      return { decision: ac.norm(call.previousElementSibling.textContent), text: ac.norm(call.parentElement.innerText) };
+    },
+    ctx.project,
+    ctx.fixture.file,
+  );
+  if (verdict.decision === "DENY") return pass(`Read verdict for ${ctx.fixture.file}: ${verdict.text}`);
+  return fail(`Read verdict ${verdict.decision ?? "not found"}: ${verdict.text}`);
+}
+
+async function noErrorsDuringChecks(ctx) {
+  const found = errorsSince(ctx, ctx.launchMark ?? { renderer: 0, main: 0 });
+  return found.length === 0 ? pass("none after launch") : fail(short(found));
+}
+
+/** The checks, in the order they run. */
+export const CHECKS = [
+  ["no errors at launch", noErrorsAtLaunch],
+  ["no errors switching providers twice", noErrorsSwitchingProviders],
+  ["every provider renders the folder and the file", viewsRender],
+  ["Claude: second permission rule click scrolls the source pane", claudeRuleScroll],
+  ["flat-form hooks show their commands", flatHooksShowCommands],
+  ["malformed Claude hook group shows nowhere", malformedClaudeHookHidden],
+  ["MCP disabled: struck for Antigravity, not for Claude", disabledMcpServer],
+  ["Grok: user deny beats project allow for Read", grokUserDenyBeatsProjectAllow],
+  ["no errors during the checks", noErrorsDuringChecks],
+];
