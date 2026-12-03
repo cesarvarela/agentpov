@@ -3,10 +3,10 @@ import { Button } from "@agentpov/ui";
 
 import type { RemoteInfo } from "../../../shared/ipc";
 import { errorMessage } from "../lib/errors";
-import { displayPath } from "../lib/paths";
 import type { RecentProject } from "../lib/recents";
 import { ServerIcon } from "./Icons";
 import { inputClass, Modal } from "./Modal";
+import { RemoteFolderStep } from "./RemoteFolderStep";
 
 interface RemoteDialogProps {
   /** Recent projects; the remote ones are offered first and prefill the folder. */
@@ -18,9 +18,9 @@ interface RemoteDialogProps {
 type Step =
   | { kind: "host" }
   | { kind: "connecting"; host: string }
-  | { kind: "path"; info: RemoteInfo };
+  | { kind: "path"; info: RemoteInfo; initialPath: string | null };
 
-/** Pick an SSH host, connect, then pick a folder on it. */
+/** Pick an SSH host, connect, then browse to a folder on it. */
 export function RemoteDialog({
   recents,
   onOpen,
@@ -29,10 +29,8 @@ export function RemoteDialog({
   const api = window.agentpov;
   const [step, setStep] = useState<Step>({ kind: "host" });
   const [hostInput, setHostInput] = useState("");
-  const [pathInput, setPathInput] = useState("");
   const [configHosts, setConfigHosts] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [opening, setOpening] = useState(false);
   const recent = useMemo(
     () => recents.filter((r): r is RecentProject & { host: string } => r.host !== null),
     [recents],
@@ -57,27 +55,11 @@ export function RemoteDialog({
     try {
       const info = await api.connectRemote(target);
       const remembered = recent.find((r) => r.host === target);
-      // No "~" default: listing the whole remote home is slow and rarely wanted.
-      setPathInput(remembered ? displayPath(remembered.path, null, info.homeDir) : "");
-      setStep({ kind: "path", info });
+      setStep({ kind: "path", info, initialPath: remembered?.path ?? null });
     } catch (cause) {
       setError(errorMessage(cause));
       setHostInput(target);
       setStep({ kind: "host" });
-    }
-  };
-
-  const open = async () => {
-    if (step.kind !== "path" || opening) return;
-    setOpening(true);
-    setError(null);
-    try {
-      await onOpen(step.info.host, pathInput);
-      onClose();
-    } catch (cause) {
-      setError(errorMessage(cause));
-    } finally {
-      setOpening(false);
     }
   };
 
@@ -87,43 +69,16 @@ export function RemoteDialog({
 
   if (step.kind === "path") {
     return (
-      <Modal
-        title="Open remote folder"
+      <RemoteFolderStep
+        info={step.info}
+        initialPath={step.initialPath}
+        onBack={() => setStep({ kind: "host" })}
         onClose={onClose}
-        footer={
-          <>
-            <Button variant="ghost" size="sm" onClick={() => setStep({ kind: "host" })}>
-              Back
-            </Button>
-            <Button variant="outline" size="sm" disabled={opening || !pathInput.trim()} onClick={() => void open()}>
-              {opening ? "Opening…" : "Open"}
-            </Button>
-          </>
-        }
-      >
-        <p className="text-om-muted flex items-center gap-2 text-xs">
-          <ServerIcon className="size-3.5 shrink-0" />
-          Connected to <span className="text-om-text font-mono">{step.info.host}</span>
-        </p>
-        <label className="flex flex-col gap-1.5">
-          <span className="text-om-muted text-[11px]">Folder on {step.info.host}</span>
-          <input
-            autoFocus
-            className={inputClass}
-            value={pathInput}
-            spellCheck={false}
-            placeholder="~/projects/app"
-            onChange={(event) => setPathInput(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") void open();
-            }}
-          />
-        </label>
-        <p className="text-om-muted text-[11px]">
-          ~ is {step.info.homeDir}
-        </p>
-        {errorLine}
-      </Modal>
+        onOpen={async (path) => {
+          await onOpen(step.info.host, path);
+          onClose();
+        }}
+      />
     );
   }
 

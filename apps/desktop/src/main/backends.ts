@@ -136,6 +136,31 @@ export async function connectRemote(host: string, windowId: number): Promise<Rem
   }
 }
 
+/** `~` and `~/…` expanded to the remote home, trailing slashes dropped. */
+function absoluteRemotePath(folder: string, homeDir: string): string {
+  let path = folder.trim();
+  if (path === "~") path = homeDir;
+  else if (path.startsWith("~/")) path = `${homeDir}/${path.slice(2)}`;
+  if (!path.startsWith("/")) throw new Error("Use an absolute path or one starting with ~/");
+  return path.length > 1 ? path.replace(/\/+$/, "") || "/" : path;
+}
+
+/** Names of the folders directly inside `folder` on `host`, for the folder browser. */
+export async function listRemoteDirs(
+  windowId: number,
+  host: string,
+  folder: string,
+): Promise<string[]> {
+  const remote = remoteHost(host);
+  const info = await remote.connect(windowId);
+  const path = absoluteRemotePath(folder, info.homeDir);
+  const fields = await remote.request("list", path, { windowId });
+  if (!fields) throw new Error(`No folder at ${path} on ${host}`);
+  return parseEntries(fields[0])
+    .filter((entry) => entry.isDirectory)
+    .map((entry) => entry.path.slice(entry.path.lastIndexOf("/") + 1));
+}
+
 /**
  * Points a window at `folder` on `host`. `~` and `~/…` expand to the remote
  * home; the returned path is absolute.
@@ -147,12 +172,7 @@ export async function openRemote(
 ): Promise<RemoteInfo & { folder: string }> {
   const remote = remoteHost(host);
   const info = await remote.connect(windowId);
-
-  let path = folder.trim();
-  if (path === "~") path = info.homeDir;
-  else if (path.startsWith("~/")) path = `${info.homeDir}/${path.slice(2)}`;
-  if (!path.startsWith("/")) throw new Error("Use an absolute path or one starting with ~/");
-  if (path.length > 1) path = path.replace(/\/+$/, "");
+  const path = absoluteRemotePath(folder, info.homeDir);
 
   if (!(await remote.request("isdir", path, { cached: false, windowId }))) {
     throw new Error(`No folder at ${path} on ${host}`);

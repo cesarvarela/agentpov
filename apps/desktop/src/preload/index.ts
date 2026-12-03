@@ -24,6 +24,9 @@ const api = {
   /** Connects to an SSH host; rejects with ssh's error text. */
   connectRemote: (host: string): Promise<RemoteInfo> =>
     ipcRenderer.invoke("ssh:connect", host),
+  /** Names of the folders directly inside `folder` on `host` (`~/…` allowed). */
+  listRemoteDirs: (host: string, folder: string): Promise<string[]> =>
+    ipcRenderer.invoke("ssh:listDirs", host, folder),
   /**
    * Points this window at a folder on `host` (`~/…` allowed). Later tree,
    * context and file calls read from that host until a local folder is opened.

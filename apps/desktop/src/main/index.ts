@@ -14,6 +14,7 @@ import {
   backendFor,
   closeAllRemotes,
   connectRemote,
+  listRemoteDirs,
   openRemote,
   resetToLocal,
 } from "./backends";
@@ -22,6 +23,16 @@ import { listSshHosts } from "./ssh/config";
 import { PromptBroker } from "./ssh/prompts";
 
 const isDev = !app.isPackaged;
+
+// Electron logs every rejected ipcMain.handle call with console.error. When the
+// terminal that launched the app is gone, stdout/stderr are closed pipes and
+// that write throws EPIPE as an uncaught exception, so a plain "No folder"
+// error turned into a crash dialog. Losing the log line is fine.
+for (const stream of [process.stdout, process.stderr]) {
+  stream.on("error", (error: NodeJS.ErrnoException) => {
+    if (error.code !== "EPIPE") throw error;
+  });
+}
 
 // Dev builds take the checkout's name and data folder from scripts/dev-app.mjs
 // ("agentpov (<worktree>)"), so several can run beside the installed app.
@@ -100,6 +111,12 @@ app.whenReady().then(() => {
   ipcMain.handle(
     "ssh:connect",
     (event, host: string): Promise<RemoteInfo> => connectRemote(host, event.sender.id),
+  );
+
+  ipcMain.handle(
+    "ssh:listDirs",
+    (event, host: string, folder: string): Promise<string[]> =>
+      listRemoteDirs(event.sender.id, host, folder),
   );
 
   ipcMain.handle(
