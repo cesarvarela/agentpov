@@ -17,6 +17,8 @@ export const FIXTURE = {
   scrollNeighbour: "Bash(padding-ask-59:*)",
   /** Command of a malformed Claude hook group (`{matcher, command}`, no `hooks` array): must show nowhere. */
   malformedHookCommand: "echo MALFORMED-CLAUDE-GROUP",
+  /** That group's matcher, also a sentinel: if the group surfaced as a hook row, its matcher would show. */
+  malformedHookMatcher: "MalformedGroupMatcher",
   /** Commands of the flat-form hooks in ~/.gemini/config/hooks.json. */
   antigravityHookCommands: ["echo AGY-FLAT-STOP", "echo AGY-FLAT-SESSIONSTART"],
   /** Commands of the flat-form hooks in .cursor/hooks.json. */
@@ -53,7 +55,7 @@ function augment(project, home) {
   const [first, second] = FIXTURE.scrollRules;
   settings.permissions.allow = [first, ...pad(60, "allow"), "Bash(npm test:*)"];
   settings.permissions.ask = [...pad(60, "ask"), second];
-  settings.hooks.PreToolUse.push({ matcher: "Edit", command: FIXTURE.malformedHookCommand });
+  settings.hooks.PreToolUse.push({ matcher: FIXTURE.malformedHookMatcher, command: FIXTURE.malformedHookCommand });
   settings.enabledMcpjsonServers.push(FIXTURE.claudeDisabledKeyServer);
   write(settingsPath, settings);
 

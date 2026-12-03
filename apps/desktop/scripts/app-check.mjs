@@ -86,6 +86,8 @@ async function cleanUpAndExit(code, reason) {
   process.exit(code);
 }
 
+process.on("uncaughtException", (error) => void finish(1, `crashed: ${error.stack ?? error}`));
+process.on("unhandledRejection", (error) => void finish(1, `crashed: ${error?.stack ?? error}`));
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
   process.on(signal, () => void finish(130, `interrupted (${signal}), cleaning up`));
 }
@@ -126,6 +128,7 @@ for (const [name, check] of CHECKS) {
   if (finishing) break;
   // A check that throws (a wait timed out, the page went away) gets one more
   // try, said in its evidence; a check that ran and saw the wrong thing doesn't.
+  const outputMark = session.app.output.length;
   let result;
   let firstError = null;
   for (let attempt = 0; attempt < 2 && !result; attempt++) {
@@ -139,6 +142,11 @@ for (const [name, check] of CHECKS) {
     }
   }
   if (finishing) break;
+  if (!result.ok || firstError) {
+    // A hot reload of the renderer mid-check resets its state: say so.
+    const reloads = session.app.output.slice(outputMark).map(({ line }) => line.trim()).filter((line) => /\[vite\].*(hmr update|page reload|reload)/i.test(line));
+    if (reloads.length > 0) result.evidence += ` [vite during this check: ${reloads.slice(0, 3).join(" | ")}]`;
+  }
   if (!result.ok) failed++;
   console.log(`${result.ok ? "PASS" : "FAIL"}  ${name}: ${result.evidence}`);
   if (session.app.hasExited()) {

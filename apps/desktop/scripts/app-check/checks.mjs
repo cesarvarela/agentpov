@@ -155,24 +155,26 @@ async function flatHooksShowCommands(ctx) {
 }
 
 async function malformedClaudeHookHidden(ctx) {
-  const command = ctx.fixture.malformedHookCommand;
+  const sentinels = [ctx.fixture.malformedHookCommand, ctx.fixture.malformedHookMatcher];
   const seen = [];
   for (const target of ["folder", ctx.fixture.file]) {
     const found = await ctx.page.run(
-      async (ac, project, file, command) => {
+      async (ac, project, file, sentinels) => {
         await ac.switchAgent("Claude Code");
         if (file === "folder") await ac.openFolder(project);
         else await ac.openFile(project, file);
         const panel = ac.panel("Hooks");
         const rows = panel ? panel.querySelectorAll("button").length : -1;
-        return { rows, inMain: ac.allText(ac.main()).includes(command) };
+        const text = ac.allText(ac.main());
+        return { rows, shown: sentinels.filter((sentinel) => text.includes(sentinel)) };
       },
       ctx.project,
       target,
-      command,
+      sentinels,
     );
-    if (found.inMain) return fail(`"${command}" appears in the ${target === "folder" ? "folder" : "file"} view`);
-    seen.push(`${target === "folder" ? "folder" : "file"} view: ${found.rows} hook rows, command absent from text and attributes`);
+    const where = target === "folder" ? "folder" : "file";
+    if (found.shown.length > 0) return fail(`the ${where} view shows the malformed group: ${found.shown.join(", ")}`);
+    seen.push(`${where} view: ${found.rows} hook rows, none with its matcher or command`);
   }
   return pass(seen.join("; "));
 }
