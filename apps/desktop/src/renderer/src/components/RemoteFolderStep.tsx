@@ -3,7 +3,7 @@ import { Button } from "@agentpov/ui";
 
 import type { RemoteInfo } from "../../../shared/ipc";
 import { errorMessage } from "../lib/errors";
-import { displayPath } from "../lib/paths";
+import { compactPath, displayPath } from "../lib/paths";
 import {
   crumbsFor,
   filterDirs,
@@ -151,7 +151,8 @@ export function RemoteFolderStep({
   };
 
   const crumbs = dir === null ? [] : crumbsFor(dir, homeDir);
-  const targetLabel = target === null ? null : displayPath(target, null, homeDir);
+  // The footer names the folder Open will open; long paths keep their last segments.
+  const targetLabel = target === null ? null : compactPath(target, homeDir, 3);
 
   let body: React.ReactNode;
   if (dir === null) {
@@ -192,19 +193,23 @@ export function RemoteFolderStep({
       onClose={onClose}
       footer={
         <>
+          <span
+            className="text-om-muted mr-auto min-w-0 flex-1 truncate font-mono text-[11px]"
+            title={target ?? undefined}
+          >
+            {targetLabel}
+          </span>
           <Button variant="ghost" size="sm" onClick={onBack}>
             Back
           </Button>
           <Button
             variant="outline"
             size="sm"
+            className="w-20 shrink-0"
             disabled={opening || target === null}
             onClick={() => void open()}
-            title={target ?? undefined}
           >
-            <span className="max-w-[240px] truncate">
-              {opening ? "Opening…" : `Open ${targetLabel ?? ""}`}
-            </span>
+            {opening ? "Opening…" : "Open"}
           </Button>
         </>
       }
@@ -243,6 +248,7 @@ export function RemoteFolderStep({
               ) : null}
               <button
                 type="button"
+                title={crumb.path}
                 onClick={() => enter(crumb.path)}
                 className={`cursor-pointer rounded px-0.5 hover:underline ${
                   index === crumbs.length - 1 ? "text-om-text" : "text-om-muted hover:text-om-text"
@@ -256,7 +262,7 @@ export function RemoteFolderStep({
       </div>
       <div className="border-om-border h-[240px] overflow-y-auto rounded-md border">{body}</div>
       <p className="text-om-muted text-[11px]">
-        Type to filter, Tab goes into the highlighted folder, Enter opens. ~ is {homeDir}
+        Type to filter. Tab goes into the highlighted folder, Enter opens.
       </p>
       {error ? (
         <p className="text-om-deny whitespace-pre-wrap font-mono text-[11px]">{error}</p>
