@@ -1,23 +1,23 @@
-~/projects/acme/src/api/ handler.ts
+~/projects/acme/src/api/ handler.ts ⟨src/api/handler.ts⟩ ⟨View file source⟩
 TypeScript · 1 lines
-mode acceptEdits
-output style terse
-trust assumed trusted
+mode acceptEdits ⟨permissions.defaultMode in ~/.claude/settings.json⟩
+output style terse ⟨outputStyle in acme/.claude/settings.json⟩
+trust assumed trusted ⟨The Claude Code lens assumes workspace trust when resolving project configuration.⟩
 Instructions 6 files · 2 rules · ordered by precedence, lowest first
-User ~/.claude/CLAUDE.md 40 B
-Project acme/CLAUDE.md 43 B
-import acme/docs/conventions.md inlined at line 2 of CLAUDE.md
-Local acme/CLAUDE.local.md 40 B
-Project acme/.claude/rules/api.md src/api/** 64 B
-Project acme/.claude/rules/general.md 29 B
-Directory src/api/CLAUDE.md 28 B
+User ⟨always loaded⟩ ~/.claude/CLAUDE.md 40 B
+Project ⟨always loaded⟩ acme/CLAUDE.md 43 B
+import ⟨inlined at line 2 of CLAUDE.md⟩ acme/docs/conventions.md inlined at line 2 of CLAUDE.md
+Local ⟨always loaded⟩ acme/CLAUDE.local.md 40 B
+Project ⟨loaded when Claude reads a file matching src/api/**⟩ acme/.claude/rules/api.md src/api/** 64 B
+Project ⟨always loaded⟩ acme/.claude/rules/general.md 29 B
+Directory ⟨loaded when this file is read⟩ src/api/CLAUDE.md 28 B
 Memory ~/.claude/projects/-Users-dev-projects-acme/memory/
-User MEMORY.md - [Ports](ports.md) — dev ports
-User ports.md Dev ports for acme
+User ⟨always loaded⟩ MEMORY.md - [Ports](ports.md) — dev ports
+User ⟨recalled on demand⟩ ports.md Dev ports for acme
 Permissions 3 matching of 9 rules · 1 ignored
-ASK Edit from Edit(./src/api/**) · Project · acme/.claude/settings.json
-ALLOW Read from Read(./src/**) · User · ~/.claude/settings.json
-ASK Write from Edit(./src/api/**) · Project · acme/.claude/settings.json
+ASK Edit ⟨Edit(src/api/handler.ts)⟩ from Edit(./src/api/**) · Project · acme/.claude/settings.json
+ALLOW Read ⟨Read(src/api/handler.ts)⟩ from Read(./src/**) · User · ~/.claude/settings.json
+ASK Write ⟨Write(src/api/handler.ts)⟩ from Edit(./src/api/**) · Project · acme/.claude/settings.json
 Matching rules
 allow Read(./src/**) User ~/.claude/settings.json matches this file
 ask Edit(./src/api/**) Project acme/.claude/settings.json matches this file
@@ -28,9 +28,9 @@ Local acme/.claude/settings.local.json 1 rule
 Project acme/.claude/settings.json 5 rules
 User ~/.claude/settings.json 2 rules
 Bash sandbox Bash commands only · Read, Edit and Write follow permission rules
-allow Bash read this file allowed by default (sandboxed commands can read the whole filesystem)
-allow Bash write this file allowed inside the working directory
-auto-allow Bash on unsandboxed retry on
+allow Bash read this file allowed by default (sandboxed commands can read the whole filesystem) ⟨Read: allowed by default (sandboxed commands can read the whole filesystem). Write: allowed inside the working directory.⟩
+allow Bash write this file allowed inside the working directory ⟨Read: allowed by default (sandboxed commands can read the whole filesystem). Write: allowed inside the working directory.⟩
+auto-allow Bash on ⟨sandbox.autoAllowBashIfSandboxed not set, default⟩ unsandboxed retry on ⟨sandbox.allowUnsandboxedCommands not set, default⟩
 paths
 write ./src/** from Edit(./src/**) Local matches this file
 write ./dist Project acme/.claude/settings.json

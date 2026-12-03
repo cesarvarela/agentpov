@@ -1,0 +1,20 @@
+empty folder
+What Claude Code sees before it touches any file here.
+mode default ⟨permissions.defaultMode not set, default⟩ trust assumed trusted ⟨The Claude Code lens assumes workspace trust when resolving project configuration.⟩
+Instructions
+No CLAUDE.md or AGENTS.md applies to this folder.
+Memory
+No memory files for this project.
+Permissions 0 of 0 rules could apply here
+No rule reaches into this folder.
+Hooks 0 hooks
+No hooks are registered.
+Plugins 0 plugins
+No plugins are installed.
+Skills 0 skills
+No skills are available here.
+Subagents 0 subagents
+No subagents are defined.
+MCP servers 0 servers
+No MCP servers are configured.
+always loaded loaded when a file under it is read recalled on demand

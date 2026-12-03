@@ -1,0 +1,30 @@
+~/projects/acme/ README.md ⟨View file source⟩
+Markdown · 1 lines
+CLI mode unrestricted ⟨approvalMode in acme/.cursor/cli.json⟩
+trust assumed trusted ⟨Project rules and hooks load when the workspace is trusted. This view assumes it is.⟩
+Instructions 5 files · 4 rules · ordered by precedence, lowest first
+User ⟨always applied⟩ ~/.cursor/plugins/local/review/rules/style.mdc 40 B
+Project ⟨loaded for the project⟩ acme/AGENTS.md AGENTS.md 28 B
+Project ⟨always applied⟩ acme/.cursor/rules/always.mdc 36 B
+Project ⟨only when @-mentioned in chat⟩ acme/.cursor/rules/manual.mdc 38 B
+Project ⟨Grok Build reads the description and pulls this in when it is relevant⟩ acme/.cursor/rules/migrations.mdc 71 B
+Memory
+No memory files for this project.
+Permissions 0 matching of 7 rules
+ASK Read ⟨Read(README.md)⟩ no CLI rule matches · CLI approval mode is unrestricted
+ASK Write ⟨Write(README.md)⟩ no CLI rule matches · CLI approval mode is unrestricted
+Matching rules
+No rule matches this file.
+Settings files
+Project acme/.cursor/cli.json 3 rules
+User ~/.cursor/cli-config.json 4 rules
+CLI sandbox CLI sandbox.mode · not the editor sandbox
+paths
+No sandbox path rules; writes stay inside the project.
+Hooks on Edit of this path
+afterFileEdit * .cursor/hooks/format.sh Project no timeout
+preToolUse Write|Edit ./hooks/check.sh Project no timeout
+afterFileEdit * ./scripts/format.py plugin review plugin no timeout
+/Library/Application Support/Cursor/hooks.json: invalid JSON in hooks file
+MCP server github is declared in both /Users/dev/.cursor/mcp.json and /Users/dev/projects/acme/.cursor/mcp.json
+always loaded loaded when a file under it is read recalled on demand

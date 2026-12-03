@@ -1,0 +1,40 @@
+~/projects/acme/ README.md ⟨View file source⟩
+Markdown · 1 lines
+mode auto ⟨agentMode in ~/.gemini/antigravity-cli/settings.json · Antigravity CLI setting⟩
+trust assumed trusted ⟨Antigravity assumes workspace trust here; untrusted folders withhold project hooks.⟩ Antigravity CLI setting
+Instructions 7 files · 3 rules · ordered by precedence, lowest first
+User ⟨global GEMINI.md (always loaded)⟩ ~/.gemini/GEMINI.md 32 B
+Project ⟨workspace AGENTS.md (always loaded)⟩ acme/AGENTS.md AGENTS.md 45 B
+import ⟨inlined at line 2 of AGENTS.md⟩ acme/docs/api.md inlined at line 2 of AGENTS.md
+Project ⟨workspace GEMINI.md (always loaded)⟩ acme/GEMINI.md 35 B
+Project ⟨always_on rule⟩ acme/.agents/rules/always.md 41 B
+Project ⟨manual rule (loaded on @mention only)⟩ acme/.agents/rules/manual.md 42 B
+Project ⟨model_decision rule (loaded when description matches)⟩ acme/.agents/rules/model.md 76 B
+User ⟨plugin alpha rule AGENTS.md (always loaded)⟩ ~/.gemini/config/plugins/alpha/rules/AGENTS.md AGENTS.md 11 B
+Permissions 0 matching of 9 rules
+ALLOW read_file ⟨read_file(README.md)⟩ inside workspace · Antigravity allows by default
+ALLOW write_file ⟨write_file(README.md)⟩ inside workspace · Antigravity allows by default
+Matching rules
+No rule matches this file.
+Settings files
+Local ~/.gemini/config/projects/proj-1.json 4 rules
+User ~/.gemini/config/config.json 2 rules
+User ~/.gemini/antigravity-cli/settings.json 3 rules
+Terminal sandbox Terminal commands only · read_file and write_file follow permission rules
+allow Terminal read this file inside workspace (mounted read-write)
+allow Terminal write this file inside workspace (mounted read-write)
+auto-allow commands on ⟨agentMode in ~/.gemini/antigravity-cli/settings.json⟩
+unsandboxed retry on ⟨allowUnsandboxedCommands not set, default · commands outside the sandbox prompt (or are evaluated in auto mode)⟩
+paths
+read .env from read_file(.env) User ~/.gemini/antigravity-cli/settings.json
+read src from read_file(src) User ~/.gemini/antigravity-cli/settings.json
+write src/api/generated from write_file(src/api/generated) Local ~/.gemini/config/projects/proj-1.json
+write src/api from write_file(src/api) Local ~/.gemini/config/projects/proj-1.json
+write .env from write_file(.env) Local ~/.gemini/config/projects/proj-1.json
+commands and network
+domains allowed antigravity.google
+Hooks on file edit of this path
+PostToolUse edit_file|write_file ./lint.sh hook "global-edit-lint" User timeout 10s
+PreToolUse * node ./policy.mjs plugin guard · hook "plugin-guard" plugin no timeout
+/Users/dev/projects/acme/.agents/rules/bad.md: skipped by Antigravity — rules/*.md requires frontmatter trigger (always_on | model_decision | glob | manual)
+always loaded loaded when a file under it is read recalled on demand

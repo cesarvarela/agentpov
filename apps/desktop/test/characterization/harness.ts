@@ -21,7 +21,7 @@ import type {
   CharacterizationTarget,
 } from "../../../../packages/core/test/characterization/fixtures";
 
-export { FIXTURES } from "../../../../packages/core/test/characterization/fixtures";
+export { EMPTY_FIXTURES, FIXTURES } from "../../../../packages/core/test/characterization/fixtures";
 export type { CharacterizationFixture, CharacterizationTarget };
 export { readHooks, viewerKindFor, marksForName };
 
@@ -42,6 +42,7 @@ export async function resolveFixture(
     platform: "darwin",
     targetKind: target.targetKind,
     ...fixture.options,
+    ...target.options,
   });
   return JSON.parse(JSON.stringify(context)) as AgentContext;
 }
@@ -61,7 +62,7 @@ export function renderScreen(
         detail: target.targetKind === "file" ? DETAIL : null,
         homeDir: fixture.homeDir,
         loading: false,
-        session: fixture.options.profile ? { profile: fixture.options.profile } : {},
+        session: { ...fixture.options, ...target.options },
         onSessionChange: noop,
         onRefresh: noop,
         onOpenSource: noop,
@@ -132,10 +133,28 @@ function decode(text: string): string {
 }
 
 /**
+ * Tooltip text worth keeping: the `title` (or `aria-label`) lines that are not
+ * bare absolute paths, which the rows already show in short form.
+ */
+function tooltipOf(attrs: string): string | null {
+  const raw = /\s(?:title|aria-label)="([^"]*)"/.exec(attrs)?.[1];
+  if (raw === undefined) return null;
+  const text = decode(raw)
+    .split("\n")
+    .map((part) => part.trim())
+    .filter((part) => part && !part.startsWith("/"))
+    .join(" / ");
+  return text || null;
+}
+
+/**
  * The visible text of static markup: tags stripped, whitespace collapsed, one
  * line per block element. Struck-through text (a `line-through` class) is
  * wrapped in `~~…~~`, and each `<option>` is prefixed `[x]` when selected,
  * `[ ]` otherwise, so states carried only by styling still show in a diff.
+ * A tooltip (`title` / `aria-label`) whose text the line does not already
+ * contain is appended as `⟨tooltip⟩`, so wording carried only there (loading
+ * mode, chip provenance, why a row is off) is pinned too.
  */
 export function visibleText(html: string): string {
   const lines: string[] = [];
@@ -149,7 +168,14 @@ export function visibleText(html: string): string {
     if (text) lines.push(text);
     line = "";
   };
-  const stack: { tag: string; strike: boolean }[] = [];
+  type Open = { tag: string; strike: boolean; tooltip: string | null };
+  const stack: Open[] = [];
+  const close = (open: Open) => {
+    if (open.strike) line += STRIKE_CLOSE;
+    if (open.tooltip && !line.replace(/[\u0001\u0002]/g, "").replace(/\s+/g, " ").includes(open.tooltip)) {
+      line += ` ⟨${open.tooltip}⟩`;
+    }
+  };
   let svgDepth = 0;
   const token = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>|([^<]+)/g;
   for (const match of html.matchAll(token)) {
@@ -163,11 +189,9 @@ export function visibleText(html: string): string {
     if (tag === "svg") svgDepth += closing ? -1 : attrs.trimEnd().endsWith("/") ? 0 : 1;
     if (svgDepth > 0 || tag === "svg") continue;
     if (closing) {
-      let popped: { tag: string; strike: boolean } | undefined;
-      while ((popped = stack.pop()) && popped.tag !== tag) {
-        if (popped.strike) line += STRIKE_CLOSE;
-      }
-      if (popped?.strike) line += STRIKE_CLOSE;
+      let popped: Open | undefined;
+      while ((popped = stack.pop()) && popped.tag !== tag) close(popped);
+      if (popped) close(popped);
       if (BLOCK.has(tag)) flush();
       else line += " ";
       continue;
@@ -179,10 +203,14 @@ export function visibleText(html: string): string {
     if (BLOCK.has(tag)) flush();
     else line += " ";
     if (tag === "option") line += /\sselected(?:=|\s|$)/.test(attrs) ? "[x] " : "[ ] ";
-    if (VOID.has(tag) || attrs.trimEnd().endsWith("/")) continue;
+    const tooltip = tooltipOf(attrs);
+    if (VOID.has(tag) || attrs.trimEnd().endsWith("/")) {
+      if (tooltip && tag !== "input") line += ` ⟨${tooltip}⟩`;
+      continue;
+    }
     const strike = /\bclass="[^"]*\bline-through\b/.test(attrs);
     if (strike) line += STRIKE_OPEN;
-    stack.push({ tag, strike });
+    stack.push({ tag, strike, tooltip });
   }
   flush();
   return `${lines.join("\n")}\n`;

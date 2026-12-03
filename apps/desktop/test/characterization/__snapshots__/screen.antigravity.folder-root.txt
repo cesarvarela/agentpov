@@ -1,18 +1,18 @@
 acme folder
 What Antigravity sees before it touches any file here.
-mode auto
-trust assumed trusted Antigravity CLI setting
+mode auto ⟨agentMode in ~/.gemini/antigravity-cli/settings.json · Antigravity CLI setting⟩
+trust assumed trusted ⟨Antigravity assumes workspace trust here; untrusted folders withhold project hooks.⟩ Antigravity CLI setting
 Instructions 10 entries · ordered by precedence, lowest first
-User ~/.gemini/GEMINI.md 32 B
-Project acme/AGENTS.md AGENTS.md 45 B
-import acme/docs/api.md inlined at line 2 of AGENTS.md
-Project acme/GEMINI.md 35 B
-Project acme/.agents/rules/always.md 41 B
-Project acme/.agents/rules/manual.md 42 B
-Project acme/.agents/rules/model.md 76 B
-Project acme/.agents/rules/py.md *.py 48 B
-Project acme/.agents/rules/ts.md src/api/**/*.ts 61 B
-User ~/.gemini/config/plugins/alpha/rules/AGENTS.md AGENTS.md 11 B
+User ⟨global GEMINI.md (always loaded)⟩ ~/.gemini/GEMINI.md 32 B
+Project ⟨workspace AGENTS.md (always loaded)⟩ acme/AGENTS.md AGENTS.md 45 B
+import ⟨inlined at line 2 of AGENTS.md⟩ acme/docs/api.md inlined at line 2 of AGENTS.md
+Project ⟨workspace GEMINI.md (always loaded)⟩ acme/GEMINI.md 35 B
+Project ⟨always_on rule⟩ acme/.agents/rules/always.md 41 B
+Project ⟨manual rule (loaded on @mention only)⟩ acme/.agents/rules/manual.md 42 B
+Project ⟨model_decision rule (loaded when description matches)⟩ acme/.agents/rules/model.md 76 B
+Project ⟨glob rule (*.py)⟩ acme/.agents/rules/py.md *.py 48 B
+Project ⟨glob rule (src/api/**/*.ts)⟩ acme/.agents/rules/ts.md src/api/**/*.ts 61 B
+User ⟨plugin alpha rule AGENTS.md (always loaded)⟩ ~/.gemini/config/plugins/alpha/rules/AGENTS.md AGENTS.md 11 B
 Permissions 5 of 9 rules could apply here
 local
 deny write_file(src/api/generated) Local ~/.gemini/config/projects/proj-1.json matches this folder
@@ -24,8 +24,8 @@ allow read_file(src) User ~/.gemini/antigravity-cli/settings.json matches this f
 Terminal sandbox Terminal commands only · read_file and write_file follow permission rules
 allow Terminal read in this folder inside workspace (mounted read-write)
 allow Terminal write in this folder inside workspace (mounted read-write)
-auto-allow commands on
-unsandboxed retry on
+auto-allow commands on ⟨agentMode in ~/.gemini/antigravity-cli/settings.json⟩
+unsandboxed retry on ⟨allowUnsandboxedCommands not set, default · commands outside the sandbox prompt (or are evaluated in auto mode)⟩
 paths
 read .env from read_file(.env) User matches this folder
 read src from read_file(src) User matches this folder
@@ -41,22 +41,22 @@ SessionStart * ./init.sh hook "session-init" · requires workspace trust Project
 Stop * ./verify.sh hook "session-init" · requires workspace trust Project
 PreToolUse * node ./policy.mjs plugin guard · hook "plugin-guard" plugin
 Plugins 3 plugins · 1 off
-User alpha antigravity-plugins-official · 2.0.0 Enabled by user override 1 rule · 1 MCP
-User guard directory 1 hook
-User ~~beta~~ directory disabled in config.json (plugins.beta.enabled)
+User alpha ⟨alpha@antigravity-plugins-official⟩ antigravity-plugins-official · 2.0.0 Enabled by user override 1 rule · 1 MCP ⟨enabled in config.json (plugins.alpha.enabled)⟩
+User guard ⟨guard@user⟩ directory 1 hook ⟨enabled by default⟩
+User ~~beta~~ ⟨beta@user⟩ directory disabled in config.json (plugins.beta.enabled)
 Skills 4 skills · 2 shadowed
 personal cli-wins CLI skill
-project ~~cli-wins~~ Workspace shadowed by CLI shadowed by user
+project ~~cli-wins~~ Workspace shadowed by CLI shadowed by user ⟨shadowed by user skill at /Users/dev/.gemini/antigravity-cli/skills/cli-wins/SKILL.md⟩
 project shared Workspace skill
-personal ~~shared~~ Global skill shadowed by project
+personal ~~shared~~ Global skill shadowed by project ⟨shadowed by project skill at /Users/dev/projects/acme/.agents/skills/shared/SKILL.md⟩
 Subagents 3 subagents · 1 shadowed
 Project code-auditor Security reviewer pro · 2 tools
-User ~~code-auditor~~ Global shadowed shadowed by project
+User ~~code-auditor~~ Global shadowed shadowed by project ⟨shadowed by project subagent at /Users/dev/projects/acme/.agents/agents/auditor.md⟩
 User helper Global helper flash
 MCP servers 4 servers · 1 disabled
-User remote http https://mcp.example.com/mcp header Authorization
+User remote http https://mcp.example.com/mcp header Authorization ⟨configured in mcp_config.json⟩
 User off stdio echo disabled in mcp_config.json ("disabled": true) disabled
-Project localdb stdio sqlite-mcp dev.db
-plugin alpha_tools stdio node /Users/dev/.gemini/config/plugins/alpha/server.mjs
+Project localdb stdio sqlite-mcp dev.db ⟨configured in mcp_config.json⟩
+plugin alpha_tools stdio node /Users/dev/.gemini/config/plugins/alpha/server.mjs ⟨bundled in enabled plugin alpha⟩
 /Users/dev/projects/acme/.agents/rules/bad.md: skipped by Antigravity — rules/*.md requires frontmatter trigger (always_on | model_decision | glob | manual)
 always loaded loaded when a file under it is read recalled on demand

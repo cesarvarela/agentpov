@@ -1,4 +1,4 @@
-src/api/ handler.ts
+src/api/ handler.ts ⟨View file source⟩
 TypeScript · 1 lines
 Codex reads project instructions from the startup directory and its parents.
 model gpt-5-review
@@ -15,71 +15,71 @@ Project trust
 [ ] Preview trusted
 [ ] Preview untrusted
 Instructions 2 · startup chain
-user ~/.codex/AGENTS.override.md 25 B
-user ~/.codex/AGENTS.md shadowed 42 B
-project AGENTS.md 25 B
-Included at startup
+user ⟨Included in the startup instruction chain.⟩ ~/.codex/AGENTS.override.md 25 B
+user ~/.codex/AGENTS.md shadowed ⟨AGENTS.override.md takes precedence in this directory.⟩ 42 B
+project ⟨Included in the startup instruction chain.⟩ AGENTS.md 25 B
+⟨Included at startup⟩ Included at startup
 Permissions configured approval policy
-user approval_policy on-request
+user approval_policy on-request ⟨approval_policy: on-request⟩
 requirements /etc/codex/requirements.toml managed constraints
 Sandbox requested configuration · runtime may constrain
-user sandbox_mode danger-full-access
-user sandbox_workspace_write.network_access false
+user sandbox_mode danger-full-access ⟨sandbox_mode: danger-full-access⟩
+user sandbox_workspace_write.network_access false ⟨sandbox_workspace_write.network_access: false⟩
 Hooks 2 · 2 needs review · plugin contributions excluded · non-managed hooks require review
-user SessionStart command · matcher all needs review
-project PreToolUse command · matcher Bash needs review
+user SessionStart command · matcher all needs review ⟨Hook definition found; runtime trust and matching are not evaluated.⟩ ⟨SessionStart / command · matcher all / Hook definition found; runtime trust and matching are not evaluated.⟩
+project PreToolUse command · matcher Bash needs review ⟨Hook definition found; runtime trust and matching are not evaluated.⟩ ⟨PreToolUse / command · matcher Bash / Hook definition found; runtime trust and matching are not evaluated.⟩
 Plugins 2 · 1 disabled · local configuration · bundled capabilities excluded
-user linear openai
-user ~~old~~ openai disabled
+user linear openai ⟨linear / openai / Plugin configuration only; installation and bundled capabilities are not verified.⟩
+user ~~old~~ openai disabled ⟨Plugin configuration only; installation and bundled capabilities are not verified.⟩ ⟨old / openai / Plugin configuration only; installation and bundled capabilities are not verified.⟩
 Skills 3 · 1 disabled · invocation-based · plugin contributions excluded
-user ~~legacy~~ Old skill disabled
-user lint Lint the code
-project deploy Deploy the project
+user ~~legacy~~ Old skill disabled ⟨Disabled by skills.config.⟩ ⟨legacy / Old skill / Disabled by skills.config.⟩
+user lint Lint the code ⟨lint / Lint the code / Metadata is discoverable; full instructions load when the skill is invoked.⟩
+project deploy Deploy the project ⟨deploy / Deploy the project / Metadata is discoverable; full instructions load when the skill is invoked.⟩
 Subagents 3 · 1 shadowed · 1 invalid · local definitions · built-ins and plugin contributions excluded
-user broken.toml broken.toml invalid
-user ~~reviewer~~ User reviewer ~/.codex/agents/reviewer.toml shadowed
-project reviewer Project reviewer .codex/agents/reviewer.toml
+user broken.toml broken.toml invalid ⟨Invalid TOML in /Users/dev/.codex/agents/broken.toml at line 1, column 15.⟩ ⟨broken.toml / Invalid TOML in /Users/dev/.codex/agents/broken.toml at line 1, column 15.⟩
+user ~~reviewer~~ User reviewer ~/.codex/agents/reviewer.toml shadowed ⟨Replaced by /Users/dev/projects/acme/.codex/agents/reviewer.toml⟩ ⟨reviewer / User reviewer / Replaced by /Users/dev/projects/acme/.codex/agents/reviewer.toml⟩
+project reviewer Project reviewer .codex/agents/reviewer.toml ⟨reviewer / Project reviewer / Custom agent; permissions and MCP servers inherit from the parent chat.⟩
 MCP servers 4 · 1 disabled · configured servers · plugin contributions excluded
-profile demo stdio
+profile demo stdio ⟨demo / stdio / Configured on disk; connection, credentials and managed policy have not been verified.⟩
 Sources for demo · 2 fields
 system command /etc/codex/config.toml
 profile args ~/.codex/review.config.toml
-user docs Streamable HTTP
+user docs Streamable HTTP ⟨docs / Streamable HTTP / Configured on disk; connection, credentials and managed policy have not been verified.⟩
 Sources for docs · 1 fields
 user url ~/.codex/config.toml
-user ~~off~~ stdio disabled
+user ~~off~~ stdio disabled ⟨Disabled in configuration.⟩ ⟨off / stdio / Disabled in configuration.⟩
 Sources for off · 2 fields
 user command ~/.codex/config.toml
 user enabled ~/.codex/config.toml
-project projectdb stdio
+project projectdb stdio ⟨projectdb / stdio / Configured on disk; connection, credentials and managed policy have not been verified.⟩
 Sources for projectdb · 1 fields
 project command .codex/config.toml
 Command rule files 1 · source inspection; rules are not evaluated
-user default.rules default.rules
+user default.rules default.rules ⟨default.rules / Starlark command rules; open source to inspect. No command verdict is inferred.⟩
 Settings layers from lower to higher precedence
-system /etc/codex/config.toml
-user ~/.codex/config.toml
-profile ~/.codex/review.config.toml
-project .codex/config.toml
+system /etc/codex/config.toml ⟨Active configuration layer⟩
+user ~/.codex/config.toml ⟨Active configuration layer⟩
+profile ~/.codex/review.config.toml ⟨Active configuration layer⟩
+project .codex/config.toml ⟨Active configuration layer⟩
 Merged settings · 18
-profile model gpt-5-review
-system mcp_servers.demo.command ••••••
-profile mcp_servers.demo.args ••••••
-user mcp_servers.docs.url ••••••
-user mcp_servers.off.command ••••••
-user mcp_servers.off.enabled false
-project mcp_servers.projectdb.command ••••••
-user approval_policy on-request
-user sandbox_mode danger-full-access
-user sandbox_workspace_write.network_access false
-user projects."/Users/dev/projects/acme".trust_level trusted
-user shell_environment_policy.inherit core
-user shell_environment_policy.set.DB_PASS hunter2
-user shell_environment_policy.set.NODE_ENV development
-user plugins."linear@openai".enabled true
-user plugins."old@openai".enabled false
-user skills.config [{"name": legacy, "enabled": false}]
-project model_reasoning_effort high
+profile model gpt-5-review ⟨model: gpt-5-review⟩
+system mcp_servers.demo.command •••••• ⟨mcp_servers.demo.command: ••••••⟩
+profile mcp_servers.demo.args •••••• ⟨mcp_servers.demo.args: ••••••⟩
+user mcp_servers.docs.url •••••• ⟨mcp_servers.docs.url: ••••••⟩
+user mcp_servers.off.command •••••• ⟨mcp_servers.off.command: ••••••⟩
+user mcp_servers.off.enabled false ⟨mcp_servers.off.enabled: false⟩
+project mcp_servers.projectdb.command •••••• ⟨mcp_servers.projectdb.command: ••••••⟩
+user approval_policy on-request ⟨approval_policy: on-request⟩
+user sandbox_mode danger-full-access ⟨sandbox_mode: danger-full-access⟩
+user sandbox_workspace_write.network_access false ⟨sandbox_workspace_write.network_access: false⟩
+user projects."/Users/dev/projects/acme".trust_level trusted ⟨projects."/Users/dev/projects/acme".trust_level: trusted⟩
+user shell_environment_policy.inherit core ⟨shell_environment_policy.inherit: core⟩
+user shell_environment_policy.set.DB_PASS hunter2 ⟨shell_environment_policy.set.DB_PASS: hunter2⟩
+user shell_environment_policy.set.NODE_ENV development ⟨shell_environment_policy.set.NODE_ENV: development⟩
+user plugins."linear@openai".enabled true ⟨plugins."linear@openai".enabled: true⟩
+user plugins."old@openai".enabled false ⟨plugins."old@openai".enabled: false⟩
+user skills.config [{"name": legacy, "enabled": false}] ⟨skills.config: [{"name": legacy, "enabled": false}]⟩
+project model_reasoning_effort high ⟨model_reasoning_effort: high⟩
 Invalid TOML in /Users/dev/.codex/agents/broken.toml at line 1, column 15.
 sandbox_mode = danger-full-access conflicts with /etc/codex/requirements.toml (allowed_sandbox_modes); the requested setting is not an effective permission grant.
 Inspection coverage

@@ -1,0 +1,18 @@
+~/notes/ todo.md ⟨View file source⟩
+Markdown · 1 lines
+mode default ⟨permissions.defaultMode not set, default⟩ trust assumed trusted ⟨The Claude Code lens assumes workspace trust when resolving project configuration.⟩
+Instructions
+No CLAUDE.md or AGENTS.md applies to this file.
+Memory
+No memory files for this project.
+Permissions 0 matching of 0 rules
+ASK Edit ⟨Edit(/Users/dev/notes/todo.md)⟩ no rule matches · Claude Code prompts before edits
+ASK Read ⟨Read(/Users/dev/notes/todo.md)⟩ no rule matches · outside the working directories, so Claude Code will prompt
+ASK Write ⟨Write(/Users/dev/notes/todo.md)⟩ no rule matches · Claude Code prompts before edits
+Matching rules
+No rule matches this file.
+Settings files
+No settings files found.
+Hooks on Edit of this path
+No hooks fire on an Edit of this file.
+always loaded loaded when a file under it is read recalled on demand

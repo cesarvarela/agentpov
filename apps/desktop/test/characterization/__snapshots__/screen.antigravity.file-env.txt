@@ -1,19 +1,19 @@
-~/projects/acme/ .env
+~/projects/acme/ .env ⟨View file source⟩
 Dotenv · 1 lines
-mode auto
-trust assumed trusted Antigravity CLI setting
+mode auto ⟨agentMode in ~/.gemini/antigravity-cli/settings.json · Antigravity CLI setting⟩
+trust assumed trusted ⟨Antigravity assumes workspace trust here; untrusted folders withhold project hooks.⟩ Antigravity CLI setting
 Instructions 7 files · 3 rules · ordered by precedence, lowest first
-User ~/.gemini/GEMINI.md 32 B
-Project acme/AGENTS.md AGENTS.md 45 B
-import acme/docs/api.md inlined at line 2 of AGENTS.md
-Project acme/GEMINI.md 35 B
-Project acme/.agents/rules/always.md 41 B
-Project acme/.agents/rules/manual.md 42 B
-Project acme/.agents/rules/model.md 76 B
-User ~/.gemini/config/plugins/alpha/rules/AGENTS.md AGENTS.md 11 B
+User ⟨global GEMINI.md (always loaded)⟩ ~/.gemini/GEMINI.md 32 B
+Project ⟨workspace AGENTS.md (always loaded)⟩ acme/AGENTS.md AGENTS.md 45 B
+import ⟨inlined at line 2 of AGENTS.md⟩ acme/docs/api.md inlined at line 2 of AGENTS.md
+Project ⟨workspace GEMINI.md (always loaded)⟩ acme/GEMINI.md 35 B
+Project ⟨always_on rule⟩ acme/.agents/rules/always.md 41 B
+Project ⟨manual rule (loaded on @mention only)⟩ acme/.agents/rules/manual.md 42 B
+Project ⟨model_decision rule (loaded when description matches)⟩ acme/.agents/rules/model.md 76 B
+User ⟨plugin alpha rule AGENTS.md (always loaded)⟩ ~/.gemini/config/plugins/alpha/rules/AGENTS.md AGENTS.md 11 B
 Permissions 2 matching of 9 rules
-DENY read_file from read_file(.env) · User · ~/.gemini/antigravity-cli/settings.json
-DENY write_file from read_file(.env) · User · ~/.gemini/antigravity-cli/settings.json
+DENY read_file ⟨read_file(.env)⟩ from read_file(.env) · User · ~/.gemini/antigravity-cli/settings.json
+DENY write_file ⟨write_file(.env)⟩ from read_file(.env) · User · ~/.gemini/antigravity-cli/settings.json
 Matching rules
 deny read_file(.env) User ~/.gemini/antigravity-cli/settings.json matches this file
 allow ~~write_file(.env)~~ Local ~/.gemini/config/projects/proj-1.json overridden by deny in user settings
@@ -24,8 +24,8 @@ User ~/.gemini/antigravity-cli/settings.json 3 rules
 Terminal sandbox Terminal commands only · read_file and write_file follow permission rules
 deny Terminal read this file read & write denied by read_file(.env)
 deny Terminal write this file read & write denied by read_file(.env)
-auto-allow commands on
-unsandboxed retry on
+auto-allow commands on ⟨agentMode in ~/.gemini/antigravity-cli/settings.json⟩
+unsandboxed retry on ⟨allowUnsandboxedCommands not set, default · commands outside the sandbox prompt (or are evaluated in auto mode)⟩
 paths
 read .env from read_file(.env) User matches this file
 write .env from write_file(.env) Local matches this file

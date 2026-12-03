@@ -1,0 +1,21 @@
+~/projects/empty/src/ index.ts ⟨src/index.ts⟩ ⟨View file source⟩
+TypeScript · 1 lines
+mode auto ⟨agentMode not set, default · default when terminal sandbox is available⟩ trust assumed trusted ⟨Antigravity assumes workspace trust here; untrusted folders withhold project hooks.⟩ default when terminal sandbox is available
+Instructions
+No AGENTS.md or GEMINI.md applies to this file.
+Permissions 0 matching of 0 rules
+ALLOW read_file ⟨read_file(src/index.ts)⟩ inside workspace · Antigravity allows by default
+ALLOW write_file ⟨write_file(src/index.ts)⟩ inside workspace · Antigravity allows by default
+Matching rules
+No rule matches this file.
+Settings files
+No settings files found.
+Terminal sandbox Terminal commands only · read_file and write_file follow permission rules
+allow Terminal read this file inside workspace (mounted read-write)
+allow Terminal write this file inside workspace (mounted read-write)
+auto-allow commands on ⟨agentMode not set, default⟩ unsandboxed retry on ⟨allowUnsandboxedCommands not set, default · commands outside the sandbox prompt (or are evaluated in auto mode)⟩
+paths
+No sandbox path rules; writes stay inside the project.
+Hooks on file edit of this path
+No hooks fire when editing this file.
+always loaded loaded when a file under it is read recalled on demand

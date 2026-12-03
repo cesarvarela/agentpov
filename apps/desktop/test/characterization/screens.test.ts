@@ -9,10 +9,10 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { FIXTURES, renderScreen, resolveFixture, visibleText } from "./harness";
+import { EMPTY_FIXTURES, FIXTURES, renderScreen, resolveFixture, visibleText } from "./harness";
 
 describe("context screen characterization", () => {
-  for (const fixture of FIXTURES) {
+  for (const fixture of [...FIXTURES, ...EMPTY_FIXTURES]) {
     describe(fixture.provider, () => {
       for (const target of fixture.targets) {
         it(target.name, async () => {

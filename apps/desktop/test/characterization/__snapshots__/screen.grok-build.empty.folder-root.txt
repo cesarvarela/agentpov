@@ -1,0 +1,20 @@
+empty folder
+What Grok Build sees before it touches any file here.
+CLI mode default ⟨approvalMode not set, default · unset in CLI config; Grok Build asks unless a rule matches⟩ trust assumed trusted ⟨Project rules and hooks load when the workspace is trusted. This view assumes it is.⟩ unset in CLI config; Grok Build asks unless a rule matches
+Instructions
+No AGENTS.md or project rule applies to this folder.
+Memory
+No memory files for this project.
+Permissions 0 of 0 rules could apply here
+No rule reaches into this folder.
+Hooks 0 hooks
+No hooks are registered.
+Plugins 0 plugins
+No plugins are installed.
+Skills 0 skills
+No skills are available here.
+Subagents 0 subagents
+No subagents are defined.
+MCP servers 0 servers
+No MCP servers are configured.
+always loaded loaded when a file under it is read recalled on demand

@@ -1,0 +1,43 @@
+~/notes/ todo.md ⟨View file source⟩
+Markdown · 1 lines
+Codex reads project instructions from the startup directory and its parents.
+model runtime default ⟨No explicit model configured⟩
+Refresh
+Copy summary
+Startup directory empty
+Use selected folder
+Session preview
+Profile
+[x] Base configuration
+Project trust
+[x] Recorded · unknown
+[ ] Preview trusted
+[ ] Preview untrusted
+Instructions 0 · startup chain
+No instruction files found in the startup chain.
+Permissions configured approval policy
+No explicit approval policy; runtime defaults apply.
+Sandbox requested configuration · runtime may constrain
+No explicit sandbox settings; runtime defaults apply.
+Hooks 0 · plugin contributions excluded · non-managed hooks require review
+No local entries found.
+Plugins 0 · local configuration · bundled capabilities excluded
+No local entries found.
+Skills 0 · invocation-based · plugin contributions excluded
+No local entries found.
+Subagents 0 · local definitions · built-ins and plugin contributions excluded
+No local entries found.
+MCP servers 0 · configured servers · plugin contributions excluded
+No local entries found.
+Command rule files 0 · source inspection; rules are not evaluated
+No local entries found.
+Settings layers from lower to higher precedence
+No config.toml files found.
+Merged settings · 0
+Inspection coverage
+Disk configuration preview. Running chats may have CLI overrides, cloud/MDM policies, built-in defaults and session permissions that are not available here.
+Startup checks cover known configuration errors. The installed runtime can reject additional settings.
+Command rules and managed requirements are shown for inspection, not executed. This view does not predict whether a particular tool call will be approved.
+Plugin entries reflect local configuration; plugin-bundled capabilities, account connectors and runtime memory are not expanded. MCP connectivity and hook trust are not checked.
+Codex home: /Users/dev/.codex
+Project root: /Users/dev/projects/empty

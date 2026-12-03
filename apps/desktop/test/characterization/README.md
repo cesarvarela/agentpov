@@ -9,7 +9,13 @@ snapshots alone.
 
 ## Files
 
-- `screens.test.ts` → `__snapshots__/screen.<provider>.<target>.txt`. Renders
+- `screens.test.ts` → `__snapshots__/screen.<provider>.<target>.txt` for the
+  rich fixtures and `screen.<provider>.empty.<target>.txt` for the near-empty
+  ones (a bare git repo: file inside, file outside, root folder), which pin the
+  no-rule verdict wording and every empty-state sentence. The Antigravity and
+  Grok Build rich fixtures also have a `file-readme-no-rule` target, and Codex
+  has `folder-src-api-started-there` (startup directory moved to `src/api`, as
+  "Use selected folder" does). Renders
   the screen `App.tsx` picks (`ContextView` → file or folder view for Claude
   Code, Antigravity and Grok Build; `CodexContextView` for Codex) with
   `renderToStaticMarkup`, no DOM and no `window.agentpov`. Pins verdict rows
@@ -32,7 +38,16 @@ snapshots alone.
 
 `visibleText` (harness.ts): tags stripped, whitespace collapsed, one line per
 block element; text with a `line-through` class is written `~~text~~`; each
-`<option>` is prefixed `[x]` (selected) or `[ ]`.
+`<option>` is prefixed `[x]` (selected) or `[ ]`; a `title` / `aria-label`
+whose text the line does not already contain is appended as `⟨tooltip⟩`
+(absolute-path lines dropped), which pins wording carried only in tooltips:
+the instruction loading mode, session-chip provenance, the verdict's full
+`Tool(path)` call, sandbox reasons.
+
+No component needed a stub: `ContextView`, `FolderContextView` (through
+`ContextView`), `CodexContextView`, `SandboxPanel`, the `ContextPanels` rows,
+`McpViewer` and `SettingsViewer` all render with `renderToStaticMarkup` in the
+node environment without `window.agentpov`.
 
 ## Not pinned here
 
@@ -57,13 +72,13 @@ A later fix should be a conscious snapshot change.
 - **(b)** Claude Code with `permissions.blockReadsOutsideWorkingDirectories` shows
   DENY for reading a file under `~/.claude/`, which the docs exempt.
   `screen.claude-code.file-home-claude-md.txt` line 17
-  `DENY Read no rule matches · the file tools refuse reads outside the working directories …`.
+  `DENY Read ⟨Read(/Users/dev/.claude/CLAUDE.md)⟩ no rule matches · the file tools refuse reads outside the working directories …`.
 - **(c)** Grok Build file view repeats the Read verdict as a third row keyed by
   rule text, and the losing allow still reads "matches this file".
   `screen.grok-build.file-src-api-handler.txt` line 18
-  `DENY Read(src/**) from Read(src/**) …` (duplicate of line 16) and line 22
+  `DENY Read(src/**) from Read(src/**) …` (repeats the Read verdict on line 16) and line 22
   `allow Read(src/api/**) Project … matches this file`.
 - **(d)** Codex shows `[shell_environment_policy.set]` values unmasked under
   Merged settings. `screen.codex.file-src-api-handler.txt` line 77
-  `user shell_environment_policy.set.DB_PASS hunter2` (also in both folder
-  screens).
+  `user shell_environment_policy.set.DB_PASS hunter2` (also in every Codex
+  folder screen).

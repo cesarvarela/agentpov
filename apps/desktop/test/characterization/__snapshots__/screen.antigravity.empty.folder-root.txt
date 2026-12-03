@@ -1,0 +1,24 @@
+empty folder
+What Antigravity sees before it touches any file here.
+mode auto ⟨agentMode not set, default · default when terminal sandbox is available⟩ trust assumed trusted ⟨Antigravity assumes workspace trust here; untrusted folders withhold project hooks.⟩ default when terminal sandbox is available
+Instructions
+No AGENTS.md or GEMINI.md applies to this folder.
+Permissions 0 of 0 rules could apply here
+No rule reaches into this folder.
+Terminal sandbox Terminal commands only · read_file and write_file follow permission rules
+allow Terminal read in this folder inside workspace (mounted read-write)
+allow Terminal write in this folder inside workspace (mounted read-write)
+auto-allow commands on ⟨agentMode not set, default⟩ unsandboxed retry on ⟨allowUnsandboxedCommands not set, default · commands outside the sandbox prompt (or are evaluated in auto mode)⟩
+paths
+No sandbox path rules; writes stay inside the project.
+Hooks 0 hooks
+No hooks are registered.
+Plugins 0 plugins
+No plugins are installed.
+Skills 0 skills
+No skills are available here.
+Subagents 0 subagents
+No subagents are defined.
+MCP servers 0 servers
+No MCP servers are configured.
+always loaded loaded when a file under it is read recalled on demand

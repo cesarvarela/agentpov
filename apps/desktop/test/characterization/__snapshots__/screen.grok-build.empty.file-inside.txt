@@ -1,0 +1,17 @@
+~/projects/empty/src/ index.ts ⟨src/index.ts⟩ ⟨View file source⟩
+TypeScript · 1 lines
+CLI mode default ⟨approvalMode not set, default · unset in CLI config; Grok Build asks unless a rule matches⟩ trust assumed trusted ⟨Project rules and hooks load when the workspace is trusted. This view assumes it is.⟩ unset in CLI config; Grok Build asks unless a rule matches
+Instructions
+No AGENTS.md or project rule applies to this file.
+Memory
+No memory files for this project.
+Permissions 0 matching of 0 rules
+ASK Read ⟨Read(src/index.ts)⟩ no CLI rule matches · Grok Build asks
+ASK Write ⟨Write(src/index.ts)⟩ no CLI rule matches · Grok Build asks
+Matching rules
+No rule matches this file.
+Settings files
+No settings files found.
+Hooks on Edit of this path
+No hooks fire on an Edit of this file.
+always loaded loaded when a file under it is read recalled on demand
