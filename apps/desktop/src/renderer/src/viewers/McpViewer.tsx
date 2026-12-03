@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { AgentId } from "@agentpov/core";
 import { Badge } from "@agentpov/ui";
 
 import { ChevronRightIcon } from "../components/Icons";
@@ -36,6 +37,12 @@ const SERVER_FIELDS = new Set([
   "headers",
   "disabled",
 ]);
+
+/**
+ * Agents whose MCP readers skip a server marked `"disabled": true`. Claude
+ * Code does not read the key, so for it the server still starts.
+ */
+const DISABLED_KEY_AGENTS = new Set<AgentId>(["antigravity", "grok-build"]);
 
 /** A scope label longer than this is worse than no label at all in ~380px. */
 const MAX_SCOPE_LABEL = 40;
@@ -122,14 +129,17 @@ function ScopeLabel({ scope }: { scope: string | null }) {
 function ServerCard({
   server,
   innerRef,
+  honoursDisabled,
 }: {
   server: Server;
   innerRef?: (node: HTMLDivElement | null) => void;
+  /** The agent skips a server marked `"disabled": true`. */
+  honoursDisabled: boolean;
 }) {
   const { config } = server;
   const transport = transportOf(config);
   const target = targetOf(config);
-  const disabled = config["disabled"] === true;
+  const disabled = honoursDisabled && config["disabled"] === true;
   const env = isRecord(config["env"]) ? config["env"] : undefined;
   const headers = isRecord(config["headers"]) ? config["headers"] : undefined;
   const unknown = Object.fromEntries(
@@ -146,7 +156,7 @@ function ServerCard({
         >
           {server.name}
         </span>
-        {disabled ? <Badge variant="ask">disabled</Badge> : null}
+        {disabled ? <Badge variant="deny">disabled</Badge> : null}
         <ScopeLabel scope={server.scope} />
         {transport ? (
           <span className="text-om-muted shrink-0 text-[11px]">
@@ -205,6 +215,7 @@ export function McpViewer({
   folder,
   homeDir,
   matches,
+  agent,
 }: ViewerProps) {
   const highlightRef = useRef<HTMLDivElement | null>(null);
   const matchKey = matches?.join("\n") ?? "";
@@ -232,6 +243,7 @@ export function McpViewer({
   // `~/.claude.json` keeps conversation history and caches next to the servers;
   // rendering those by default would bury the one server the user clicked.
   const isUserConfig = basename(path) === ".claude.json";
+  const honoursDisabled = agent !== undefined && DISABLED_KEY_AGENTS.has(agent);
 
   const matched = servers.filter((server) => hitsExactly(server.name, matches));
   const expanded = matched.length > 0 ? matched : servers;
@@ -260,6 +272,7 @@ export function McpViewer({
                   key={server.id}
                   server={server}
                   innerRef={claim(matched.includes(server))}
+                  honoursDisabled={honoursDisabled}
                 />
               );
             })}
