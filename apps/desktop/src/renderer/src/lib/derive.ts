@@ -567,7 +567,9 @@ export function sessionSettings(ctx: ResolvedContext): SessionSetting[] {
     return [
       {
         id: "permissionMode",
-        label: "CLI mode",
+        // Grok's mode comes from the CLI config, not the editor; Antigravity's
+        // is the editor's own mode.
+        label: ctx.agent === "grok-build" ? "CLI mode" : "mode",
         value: effective.permissionMode.value,
         setting: effective.permissionMode,
       },

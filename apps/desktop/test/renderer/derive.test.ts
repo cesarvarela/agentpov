@@ -287,6 +287,7 @@ describe("plugins and session", () => {
     );
     // Antigravity sessionSettings only shows mode (no Claude autoMemory/workflows leaks).
     expect(sessionSettings(defaultAgy).map((item) => item.id)).toEqual(["permissionMode"]);
+    expect(sessionSettings(defaultAgy).map((item) => item.label)).toEqual(["mode"]);
 
     const strictAgy = context({
       agent: "antigravity",
