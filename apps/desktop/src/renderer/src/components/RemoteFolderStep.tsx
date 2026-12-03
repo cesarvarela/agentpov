@@ -171,8 +171,11 @@ export function RemoteFolderStep({
             <button
               type="button"
               data-selected={index === selected}
-              onClick={() => enter(joinPath(dir, name))}
-              onMouseEnter={() => setSelected(index)}
+              // Like a system Open panel: click selects, double-click goes in.
+              // The path field keeps focus so the keys keep working.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => setSelected(index)}
+              onDoubleClick={() => enter(joinPath(dir, name))}
               className={`flex w-full cursor-pointer items-center gap-2 px-2.5 py-1 text-left transition-colors ${
                 index === selected ? "om-prism-row-active" : "hover:bg-om-raised/60"
               }`}
@@ -262,7 +265,7 @@ export function RemoteFolderStep({
       </div>
       <div className="border-om-border h-[240px] overflow-y-auto rounded-md border">{body}</div>
       <p className="text-om-muted text-[11px]">
-        Type to filter. Tab goes into the highlighted folder, Enter opens.
+        Click selects, double-click or Tab goes in, Enter opens. Type to filter.
       </p>
       {error ? (
         <p className="text-om-deny whitespace-pre-wrap font-mono text-[11px]">{error}</p>
