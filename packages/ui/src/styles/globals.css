@@ -25,13 +25,14 @@
   /*
    * One meaning per colour: amber is the app's own accent (logo, name,
    * selection, focus), orange is Claude Code's identity, blue is Antigravity's
-   * identity, teal marks instructions that are always loaded, violet marks the
+   * identity, rose is Codex’s identity, teal marks instructions that are always loaded, violet marks the
    * lazy ones, and allow/deny are verdicts. "Ask" is deliberately colourless —
    * it is the common default and uses muted text.
    */
   --om-amber: #e8b04c;
   --om-teal: #4fc7c0;
   --om-orange: #d97757;
+  --om-rose: #ed9bc5;
   --om-blue: #60a5fa;
   --om-violet: #a78bfa;
   --om-allow: #5fbf7a;
@@ -185,6 +186,7 @@
   --color-om-amber: var(--om-amber);
   --color-om-teal: var(--om-teal);
   --color-om-orange: var(--om-orange);
+  --color-om-rose: var(--om-rose);
   --color-om-blue: var(--om-blue);
   --color-om-violet: var(--om-violet);
   --color-om-allow: var(--om-allow);

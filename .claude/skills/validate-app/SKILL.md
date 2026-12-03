@@ -1,7 +1,7 @@
 ---
 name: validate-app
-description: Check that what agentpov shows for a folder or file matches what a coding agent (Claude Code today) actually loads there, and flag anything wrong, missing, or new. Runs the app's resolver and a headless agent session side by side, diffs them, triages every difference against the real files and the docs, and sweeps the agent's changelog for config surfaces the app doesn't model yet. Use when asked to validate, verify, audit, or sanity-check the app's output, compare it with Claude Code or another agent, or find what the resolver gets wrong or is missing.
-argument-hint: "[--agent claude-code|antigravity] [folder] [target-file-or-dir]"
+description: Check that what agentpov shows for a folder or file matches what a coding agent (Claude Code, Antigravity or Codex) actually loads there, and flag anything wrong, missing, or new. Runs the app's resolver and a headless agent session side by side, diffs them, triages every difference against the real files and the docs, and sweeps the agent's changelog for config surfaces the app doesn't model yet. Use when asked to validate, verify, audit, or sanity-check the app's output, compare it with Claude Code or another agent, or find what the resolver gets wrong or is missing.
+argument-hint: "[--agent claude-code|antigravity|codex] [folder] [target-file-or-dir]"
 ---
 
 # Validate agentpov against the real agent
@@ -21,6 +21,18 @@ its docs.
 - `folder`: project to check. Default: the repo root of this checkout.
 - `target`: file or directory inside it — what you'd select in the app's
   file tree. Default: the folder itself.
+
+For `--agent codex`, build core and run the pinned, offline fixture suite:
+
+```bash
+pnpm -F @agentpov/core build
+node .claude/skills/validate-app/agents/codex/view.mjs
+```
+
+The runner creates temporary projects, compares startup, instruction selection,
+fixture skills and settings, and exits nonzero on differences. It accepts no
+project arguments. See [Codex validation](agents/codex/notes.md) for coverage.
+The remaining headless-session steps apply to Claude Code and Antigravity.
 
 One target proves little. For a full check, build both fixtures fresh in the
 scratchpad — never inside a repo, or that repo leaks into them. Each file in
@@ -214,5 +226,4 @@ effects, docs and changelog links, limits) and an `ignore.json`:
 Every entry needs a `reason`. Ignore by exact name where you can, so a
 new bundled item shows up as a difference instead of hiding under a pattern.
 
-If the app's resolver starts taking an agent, pass `--agent <id>` through to
-`app-view.mjs` too. Today it only resolves Claude Code.
+Pass `--agent <id>` to `app-view.mjs` for the corresponding app resolver.

@@ -4,7 +4,7 @@ import type { ComponentType } from "react";
  * Which rendered view a file gets in the source pane. `text` means the plain
  * numbered-line view only; every other kind also offers a rendered view.
  */
-export type ViewerKind = "markdown" | "settings" | "mcp" | "json" | "toml" | "text";
+export type ViewerKind = "markdown" | "settings" | "mcp" | "json" | "toml" | "codex-hooks" | "text";
 
 /** Props every rendered viewer receives from the source pane. */
 export interface ViewerProps {
@@ -22,6 +22,8 @@ export interface ViewerProps {
    * highlight it and scroll it into view; otherwise ignore.
    */
   matches?: string[];
+  tomlKey?: string;
+  codex?: boolean;
   /** 1-based line the opener asked for, when known. */
   line?: number;
   /** Open another file in the pane, e.g. an `@import` or a hook script. */

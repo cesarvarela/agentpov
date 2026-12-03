@@ -18,8 +18,26 @@ export function string(value: unknown): string | undefined {
 
 /** Browser-safe TOML entry point, also used by the source viewer. */
 export function parseCodexToml(content: string): Record<string, unknown> {
-  // Convert TOML dates to transportable strings before crossing Electron IPC.
-  return JSON.parse(JSON.stringify(parse(content))) as Record<string, unknown>;
+  // Electron's structured clone preserves bigint, NaN and infinities. Normalize
+  // TOML dates to their original textual precision before losing the subclass.
+  const parsed = parse(content, { integersAsBigInt: "asNeeded" });
+  return Object.fromEntries(Object.entries(parsed).map(([key, value]) => [key, transportValue(value)]));
+}
+
+function transportValue(value: unknown): unknown {
+  if (typeof value === "bigint" && (value < -(1n << 63n) || value >= (1n << 63n))) {
+    throw new RangeError("TOML integer exceeds Codex's signed 64-bit range");
+  }
+  if (value instanceof Date) return value.toISOString();
+  if (Array.isArray(value)) return value.map(transportValue);
+  if (isTable(value)) {
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, transportValue(child)]));
+  }
+  return value;
+}
+
+export function codexKeyPath(parts: readonly string[]): string {
+  return parts.map(part => /^[\w-]+$/.test(part) ? part : JSON.stringify(part)).join(".");
 }
 
 export const PROJECT_IGNORED_KEYS = new Set([
@@ -60,7 +78,7 @@ export function mergeCodexSettings(layers: CodexSettingsLayer[]): {
       else {
         const source = sources.get(JSON.stringify(path));
         if (source) entries.push({ path: source.path, layer: source.layer,
-          key: path.map(part => /^[\w-]+$/.test(part) ? part : JSON.stringify(part)).join("."), value });
+          key: codexKeyPath(path), value });
       }
     }
   }

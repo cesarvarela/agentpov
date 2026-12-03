@@ -17,6 +17,10 @@ export interface SourceTarget {
    * whose line number is only knowable once the file has been read.
    */
   matches?: string[];
+  /** Full canonical setting key for exact TOML navigation. */
+  tomlKey?: string;
+  /** Use the masked configuration view for Codex hook files. */
+  codex?: boolean;
   /** For imports: where the `@path` reference sits in the importing file. */
   importedAt?: { line: number; parent: string };
 }
@@ -45,7 +49,7 @@ const HISTORY_LIMIT = 50;
 /** True when two targets show the same file scrolled to the same place. */
 function sameSpot(a: SourceTarget, b: SourceTarget): boolean {
   if (a.path !== b.path) return false;
-  if (a.line !== b.line) return false;
+  if (a.line !== b.line || a.tomlKey !== b.tomlKey || a.codex !== b.codex) return false;
   const left = a.matches ?? [];
   const right = b.matches ?? [];
   return (
