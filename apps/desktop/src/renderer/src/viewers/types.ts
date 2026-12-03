@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import type { AgentId } from "@agentpov/core";
 
 /**
  * Which rendered view a file gets in the source pane. `text` means the plain
@@ -24,6 +25,8 @@ export interface ViewerProps {
   matches?: string[];
   tomlKey?: string;
   codex?: boolean;
+  /** The agent whose point of view is open, for file shapes only it reads. */
+  agent?: AgentId;
   /** 1-based line the opener asked for, when known. */
   line?: number;
   /** Open another file in the pane, e.g. an `@import` or a hook script. */

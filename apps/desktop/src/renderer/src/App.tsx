@@ -274,6 +274,7 @@ export default function App() {
                 {source ? (
                   <SourcePane
                     remote={project.host !== null}
+                    agent={project.agent}
                     source={source}
                     folder={folder}
                     homeDir={homeDir}

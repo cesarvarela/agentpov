@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { AgentId } from "@agentpov/core";
 import { Badge } from "@agentpov/ui";
 
 import { JsonTree } from "./JsonViewer";
@@ -159,12 +160,18 @@ function readAgyNamedHooks(
   return { events: out, groupKeys };
 }
 
+/** Agents whose hook files may list a handler flat, without a `hooks` array. */
+const FLAT_HOOK_AGENTS = new Set<AgentId>(["grok-build", "antigravity"]);
+
 /**
  * `hooks` as events in file order, each with its matcher groups. Nothing
  * shaped unexpectedly is guessed at — it is flagged instead, so a malformed
  * file never makes the pane lie about what runs, and never hides it either.
+ * The flat handler form is read only for the agents that use it; for Claude
+ * Code a group without `hooks` runs nothing, so it shows no handlers.
  */
-export function readHooks(value: unknown): HookEvent[] {
+export function readHooks(value: unknown, agent?: AgentId): HookEvent[] {
+  const allowFlat = agent !== undefined && FLAT_HOOK_AGENTS.has(agent);
   if (!isRecord(value)) return [];
 
   const out: HookEvent[] = [];
@@ -181,6 +188,7 @@ export function readHooks(value: unknown): HookEvent[] {
       // lists handlers flat: `{ command | prompt, matcher? }`, and Antigravity
       // may too (with `agent` as the body as well).
       const flat =
+        allowFlat &&
         !Array.isArray(rawEntries) &&
         (typeof rawGroup["command"] === "string" ||
           typeof rawGroup["prompt"] === "string" ||
@@ -220,6 +228,7 @@ export function SettingsViewer({
   folder,
   homeDir,
   matches,
+  agent,
   onOpenPath,
 }: ViewerProps) {
   const highlightRef = useRef<HTMLDivElement | null>(null);
@@ -261,7 +270,7 @@ export function SettingsViewer({
     };
   };
 
-  const claudeEvents = readHooks(root["hooks"]);
+  const claudeEvents = readHooks(root["hooks"], agent);
   const agyParsed =
     claudeEvents.length === 0
       ? readAgyNamedHooks(root)

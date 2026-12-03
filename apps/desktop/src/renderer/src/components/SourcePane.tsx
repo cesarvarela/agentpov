@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import type { AgentId } from "@agentpov/core";
 import { Badge } from "@agentpov/ui";
 
 import type { SourceTarget } from "../hooks/useSource";
@@ -66,6 +67,8 @@ interface SourcePaneProps {
   homeDir: string;
   /** True when the folder is on an SSH host, where there is no local editor to open. */
   remote: boolean;
+  /** The agent whose point of view is open. */
+  agent: AgentId;
   /** Opens another file in the pane: an `@import`, a hook script, a parent. */
   onOpenPath: (path: string, line?: number) => void;
   canGoBack: boolean;
@@ -127,6 +130,7 @@ export function SourcePane({
   folder,
   homeDir,
   remote,
+  agent,
   onOpenPath,
   canGoBack,
   canGoForward,
@@ -313,6 +317,7 @@ export function SourcePane({
             matches={source.matches}
             tomlKey={source.tomlKey}
             codex={source.codex}
+            agent={agent}
             line={source.line}
             onOpenPath={onOpenPath}
           />
