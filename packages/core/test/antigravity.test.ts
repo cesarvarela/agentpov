@@ -559,6 +559,30 @@ describe("Antigravity resolver", () => {
       expect(writeOnlyEnv.sandbox.target?.write).toBe("allowed");
     });
 
+    it("keeps a project write_file deny on a sensitive path over a user allow", async () => {
+      const ctx = await run(
+        {
+          [`${HOME}/.gemini/antigravity-cli/settings.json`]: JSON.stringify({
+            permissions: { allow: ["write_file(.env)"] },
+          }),
+          [`${HOME}/.gemini/config/projects/proj-1.json`]: JSON.stringify({
+            id: "proj-1",
+            name: "acme",
+            projectResources: {
+              resources: [{ gitFolder: { folderUri: `file://${FOLDER}` } }],
+            },
+            permissionGrants: { deny: ["write_file(.env)"] },
+          }),
+          [`${FOLDER}/.env`]: "SECRET=1\n",
+        },
+        ".env",
+      );
+      expect(ctx.sandbox.enabled.value).toBe(true);
+      expect(ctx.sandbox.target?.read).toBe("denied");
+      expect(ctx.sandbox.target?.write).toBe("denied");
+      expect(ctx.sandbox.target?.reason).toContain("write denied by write_file(.env)");
+    });
+
     it("handles Windows paths in permissions, sandbox containment, and globs", async () => {
       const winHome = "C:\\Users\\alice";
       const winFolder = "C:\\repo";

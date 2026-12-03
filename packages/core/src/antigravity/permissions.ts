@@ -408,12 +408,15 @@ export function collectAgySandbox(
       write = "denied";
       reasons.push(`read & write denied by ${matchingDenyRead.fromPermission}`);
     } else if (sensitive && !matchingAllowRead) {
+      // A write_file deny still beats the allow that would open the write.
       read = "denied";
-      write = matchingAllowWrite ? "allowed" : "denied";
+      write = matchingAllowWrite && !matchingDenyWrite ? "allowed" : "denied";
       reasons.push(
-        matchingAllowWrite
-          ? `read blocked by sandbox default; write allowed via ${matchingAllowWrite.fromPermission}`
-          : "sensitive path blocked by sandbox default",
+        matchingDenyWrite
+          ? `read blocked by sandbox default; write denied by ${matchingDenyWrite.fromPermission}`
+          : matchingAllowWrite
+            ? `read blocked by sandbox default; write allowed via ${matchingAllowWrite.fromPermission}`
+            : "sensitive path blocked by sandbox default",
       );
     } else {
       if (insideWorkspace || matchingAllowRead || matchingAllowWrite) {
