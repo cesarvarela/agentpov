@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "kit-server": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/never.js"
+      ],
+      "env": {
+        "PORT": 3000,
+        "FIXTURE": true
+      }
+    }
+  }
+}

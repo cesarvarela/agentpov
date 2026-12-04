@@ -1,0 +1,22 @@
+{
+  "description": "Codex: an empty AGENTS.override.md",
+  "open": "project/repo/src",
+  "git": [
+    {
+      "path": "project/repo",
+      "args": [
+        "--template=",
+        "--initial-branch=master"
+      ]
+    }
+  ],
+  "configDirs": {
+    "codex": "home/.codex"
+  },
+  "substitute": [
+    "home/.codex/config.toml"
+  ],
+  "targets": [
+    ""
+  ]
+}

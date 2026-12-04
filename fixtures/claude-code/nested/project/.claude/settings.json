@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./app/secrets/**)",
+      "Bash(rm:*)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo Outer:SessionStart >> \"$CLAUDE_PROJECT_DIR/.hooks.log\""
+          }
+        ]
+      }
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "outer-server"
+  ]
+}

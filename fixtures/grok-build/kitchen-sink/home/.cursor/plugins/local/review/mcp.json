@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "review": {
+      "command": "node",
+      "args": [
+        "-e",
+        "process.exit(0)"
+      ]
+    }
+  }
+}

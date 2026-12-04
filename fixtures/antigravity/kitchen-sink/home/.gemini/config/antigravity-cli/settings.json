@@ -1,0 +1,11 @@
+{
+  "agentMode": "auto",
+  "permissions": {
+    "allow": [
+      "read_file(src)"
+    ],
+    "deny": [
+      "read_file(.env)"
+    ]
+  }
+}

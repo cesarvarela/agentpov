@@ -1,0 +1,52 @@
+{
+  "audit": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "echo SessionStart >> \".hooks.log\""
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo PreToolUse:edit >> \".hooks.log\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo PostToolUse:* >> \".hooks.log\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "echo Stop >> \".hooks.log\""
+      }
+    ]
+  },
+  "disabled-guard": {
+    "enabled": false,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "command": "echo Disabled >> \".hooks.log\""
+          }
+        ]
+      }
+    ]
+  }
+}

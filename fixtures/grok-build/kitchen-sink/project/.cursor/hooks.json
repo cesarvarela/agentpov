@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "echo 'afterFileEdit' >> .hooks.log"
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "echo 'preToolUse:Write|Edit' >> .hooks.log",
+        "matcher": "Write|Edit"
+      }
+    ],
+    "beforeShellExecution": [
+      {
+        "command": "echo 'beforeShellExecution:rm' >> .hooks.log",
+        "matcher": "rm"
+      },
+      {
+        "command": "echo 'beforeShellExecution' >> .hooks.log"
+      }
+    ],
+    "stop": [
+      {
+        "command": "echo 'stop' >> .hooks.log"
+      }
+    ]
+  }
+}

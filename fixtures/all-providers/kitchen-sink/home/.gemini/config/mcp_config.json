@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "agy-enabled": {
+      "command": "node",
+      "args": [
+        "-e",
+        "0"
+      ]
+    },
+    "agy-disabled": {
+      "command": "node",
+      "args": [
+        "-e",
+        "0"
+      ],
+      "disabled": true
+    }
+  }
+}

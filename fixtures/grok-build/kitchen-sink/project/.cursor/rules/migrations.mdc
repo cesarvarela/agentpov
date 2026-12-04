@@ -1,0 +1,5 @@
+---
+description: Fixture rule picked by its description
+alwaysApply: false
+---
+Fixture: rule the agent may pick by its description.

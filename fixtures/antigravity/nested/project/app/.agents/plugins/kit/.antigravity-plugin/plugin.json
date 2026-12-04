@@ -1,0 +1,5 @@
+{
+  "name": "kit",
+  "version": "1.0.0",
+  "description": "Fixture workspace plugin with rules, skills, agents, hooks and MCP."
+}

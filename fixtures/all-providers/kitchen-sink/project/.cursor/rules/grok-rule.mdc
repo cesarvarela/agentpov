@@ -1,0 +1,5 @@
+---
+description: Grok fixture rule
+alwaysApply: true
+---
+Fixture: Grok rule.

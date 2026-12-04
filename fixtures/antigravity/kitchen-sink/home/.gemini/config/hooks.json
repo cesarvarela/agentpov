@@ -1,0 +1,10 @@
+{
+  "global-audit": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "echo Global:Stop >> \".hooks.log\""
+      }
+    ]
+  }
+}

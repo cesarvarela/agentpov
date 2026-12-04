@@ -1,0 +1,16 @@
+{
+  "description": "All four providers in one project and fake home: what pnpm -F @agentpov/desktop check:app opens",
+  "open": "project",
+  "git": [
+    "project"
+  ],
+  "configDirs": {
+    "codex": "home/.codex",
+    "antigravity": "home/.gemini/config",
+    "grok-build": "home/.cursor"
+  },
+  "targets": [
+    "",
+    "src/api/handler.ts"
+  ]
+}

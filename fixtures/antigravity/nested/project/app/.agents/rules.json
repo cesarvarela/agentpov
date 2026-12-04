@@ -1,0 +1,13 @@
+{
+  "exclude": [
+    "ignored-rule"
+  ],
+  "entries": [
+    {
+      "path": "shared/rules",
+      "include_only": [
+        "security/api-keys.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "inherits": [
+    {
+      "path": "shared/common-skills.json",
+      "include_only": [
+        "beta"
+      ]
+    }
+  ]
+}

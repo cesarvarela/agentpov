@@ -1,0 +1,10 @@
+{
+  "kit-audit": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "echo Plugin:SessionStart >> \"${PLUGIN_ROOT:-.}/.hooks.log\""
+      }
+    ]
+  }
+}

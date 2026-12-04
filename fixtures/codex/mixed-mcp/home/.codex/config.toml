@@ -1,0 +1,3 @@
+[mcp_servers.fixture]
+command = "/agentpov-validation-nonexistent/mcp"
+url = "http://127.0.0.1:0"

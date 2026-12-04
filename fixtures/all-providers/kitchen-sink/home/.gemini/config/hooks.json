@@ -1,0 +1,16 @@
+{
+  "flat-group": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "echo AGY-FLAT-STOP"
+      }
+    ],
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "echo AGY-FLAT-SESSIONSTART"
+      }
+    ]
+  }
+}

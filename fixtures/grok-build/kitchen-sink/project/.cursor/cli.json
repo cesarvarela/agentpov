@@ -1,0 +1,12 @@
+{
+  "approvalMode": "unrestricted",
+  "permissions": {
+    "allow": [
+      "Shell(git)",
+      "Read(src/api/**)"
+    ],
+    "deny": [
+      "Write(src/api/generated/**)"
+    ]
+  }
+}

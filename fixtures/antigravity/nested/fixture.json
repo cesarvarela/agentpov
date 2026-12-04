@@ -1,0 +1,18 @@
+{
+  "description": "Antigravity: the kitchen-sink project opened at app/, below an outer repo that has one of each surface",
+  "open": "project/app",
+  "git": [
+    "project"
+  ],
+  "substitute": [
+    "project/app/FIXTURE.md",
+    "project/people/@@USER@@/.agents/rules/personal.md",
+    "project/people/@@USER@@/.agents/skills/personal-skill/SKILL.md"
+  ],
+  "targets": [
+    "",
+    "src/api/handler.ts",
+    "src/web/page.ts",
+    ".env"
+  ]
+}

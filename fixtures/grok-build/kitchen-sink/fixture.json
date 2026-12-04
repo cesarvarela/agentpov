@@ -1,0 +1,16 @@
+{
+  "description": "Grok Build: every surface the app resolves (.cursor/ rules, skills, commands, subagents, hooks, MCP, permissions) in a project and a fake home with a local plugin",
+  "open": "project",
+  "git": [
+    "project"
+  ],
+  "configDirs": {
+    "grok-build": "home/.cursor"
+  },
+  "targets": [
+    "",
+    "src/api/handler.ts",
+    "README.md",
+    "src/api"
+  ]
+}

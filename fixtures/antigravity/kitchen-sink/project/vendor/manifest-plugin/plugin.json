@@ -1,0 +1,5 @@
+{
+  "name": "manifest-kit",
+  "version": "0.2.0",
+  "description": "Fixture plugin registered via plugins.json single-dir entry."
+}

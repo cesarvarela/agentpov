@@ -1,0 +1,19 @@
+{
+  "description": "Codex: startup failing on invalid TOML in ~/.codex/config.toml",
+  "open": "project/repo/src",
+  "git": [
+    {
+      "path": "project/repo",
+      "args": [
+        "--template=",
+        "--initial-branch=master"
+      ]
+    }
+  ],
+  "configDirs": {
+    "codex": "home/.codex"
+  },
+  "targets": [
+    ""
+  ]
+}

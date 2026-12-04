@@ -1,0 +1,7 @@
+model = "gpt-5"
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[mcp_servers.codex-fixture]
+command = "node"
+args = ["-e", "process.exit(0)"]

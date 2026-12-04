@@ -1,0 +1,4 @@
+---
+alwaysApply: false
+---
+Fixture: rule with no globs and no description, applied only when mentioned.

@@ -1,0 +1,11 @@
+{
+  "description": "Claude Code: the kitchen-sink project opened at app/, below an outer repo that has one of each surface",
+  "open": "project/app",
+  "git": [
+    "project"
+  ],
+  "targets": [
+    "",
+    "secrets/key.txt"
+  ]
+}

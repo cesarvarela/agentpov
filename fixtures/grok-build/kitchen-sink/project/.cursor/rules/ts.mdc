@@ -1,0 +1,5 @@
+---
+globs: src/api/**/*.ts
+alwaysApply: false
+---
+Fixture: rule scoped by globs to src/api/**/*.ts; applies to src/api/handler.ts.

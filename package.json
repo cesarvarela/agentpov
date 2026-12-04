@@ -14,7 +14,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "app:install": "pnpm -F @agentpov/desktop install:app",
-    "worktree:info": "node scripts/checkout.mjs info"
+    "worktree:info": "node scripts/checkout.mjs info",
+    "fixture": "node scripts/fixture.mjs"
   },
   "devDependencies": {
     "turbo": "^2.11.2",

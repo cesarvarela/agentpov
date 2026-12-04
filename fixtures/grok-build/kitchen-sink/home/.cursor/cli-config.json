@@ -1,0 +1,17 @@
+{
+  "approvalMode": "allowlist",
+  "sandbox": {
+    "mode": "enabled",
+    "networkAccess": "user_config_with_defaults"
+  },
+  "permissions": {
+    "allow": [
+      "Shell(git)",
+      "Write(src/**)"
+    ],
+    "deny": [
+      "Read(src/**)",
+      "Read(.env*)"
+    ]
+  }
+}

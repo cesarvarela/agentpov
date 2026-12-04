@@ -1,0 +1,22 @@
+{
+  "description": "Codex: a signed 64-bit maximum model_context_window",
+  "open": "project/repo/src",
+  "git": [
+    {
+      "path": "project/repo",
+      "args": [
+        "--template=",
+        "--initial-branch=master"
+      ]
+    }
+  ],
+  "configDirs": {
+    "codex": "home/.codex"
+  },
+  "substitute": [
+    "home/.codex/config.toml"
+  ],
+  "targets": [
+    ""
+  ]
+}

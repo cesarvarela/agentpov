@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "type": "command",
+        "command": "echo 'User:stop' >> .hooks.log",
+        "timeout": 10
+      }
+    ]
+  }
+}

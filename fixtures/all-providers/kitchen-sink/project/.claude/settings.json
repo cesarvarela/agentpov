@@ -1,0 +1,237 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(./src/**)",
+      "Bash(padding-allow-0:*)",
+      "Bash(padding-allow-1:*)",
+      "Bash(padding-allow-2:*)",
+      "Bash(padding-allow-3:*)",
+      "Bash(padding-allow-4:*)",
+      "Bash(padding-allow-5:*)",
+      "Bash(padding-allow-6:*)",
+      "Bash(padding-allow-7:*)",
+      "Bash(padding-allow-8:*)",
+      "Bash(padding-allow-9:*)",
+      "Bash(padding-allow-10:*)",
+      "Bash(padding-allow-11:*)",
+      "Bash(padding-allow-12:*)",
+      "Bash(padding-allow-13:*)",
+      "Bash(padding-allow-14:*)",
+      "Bash(padding-allow-15:*)",
+      "Bash(padding-allow-16:*)",
+      "Bash(padding-allow-17:*)",
+      "Bash(padding-allow-18:*)",
+      "Bash(padding-allow-19:*)",
+      "Bash(padding-allow-20:*)",
+      "Bash(padding-allow-21:*)",
+      "Bash(padding-allow-22:*)",
+      "Bash(padding-allow-23:*)",
+      "Bash(padding-allow-24:*)",
+      "Bash(padding-allow-25:*)",
+      "Bash(padding-allow-26:*)",
+      "Bash(padding-allow-27:*)",
+      "Bash(padding-allow-28:*)",
+      "Bash(padding-allow-29:*)",
+      "Bash(padding-allow-30:*)",
+      "Bash(padding-allow-31:*)",
+      "Bash(padding-allow-32:*)",
+      "Bash(padding-allow-33:*)",
+      "Bash(padding-allow-34:*)",
+      "Bash(padding-allow-35:*)",
+      "Bash(padding-allow-36:*)",
+      "Bash(padding-allow-37:*)",
+      "Bash(padding-allow-38:*)",
+      "Bash(padding-allow-39:*)",
+      "Bash(padding-allow-40:*)",
+      "Bash(padding-allow-41:*)",
+      "Bash(padding-allow-42:*)",
+      "Bash(padding-allow-43:*)",
+      "Bash(padding-allow-44:*)",
+      "Bash(padding-allow-45:*)",
+      "Bash(padding-allow-46:*)",
+      "Bash(padding-allow-47:*)",
+      "Bash(padding-allow-48:*)",
+      "Bash(padding-allow-49:*)",
+      "Bash(padding-allow-50:*)",
+      "Bash(padding-allow-51:*)",
+      "Bash(padding-allow-52:*)",
+      "Bash(padding-allow-53:*)",
+      "Bash(padding-allow-54:*)",
+      "Bash(padding-allow-55:*)",
+      "Bash(padding-allow-56:*)",
+      "Bash(padding-allow-57:*)",
+      "Bash(padding-allow-58:*)",
+      "Bash(padding-allow-59:*)",
+      "Bash(npm test:*)"
+    ],
+    "ask": [
+      "Bash(padding-ask-0:*)",
+      "Bash(padding-ask-1:*)",
+      "Bash(padding-ask-2:*)",
+      "Bash(padding-ask-3:*)",
+      "Bash(padding-ask-4:*)",
+      "Bash(padding-ask-5:*)",
+      "Bash(padding-ask-6:*)",
+      "Bash(padding-ask-7:*)",
+      "Bash(padding-ask-8:*)",
+      "Bash(padding-ask-9:*)",
+      "Bash(padding-ask-10:*)",
+      "Bash(padding-ask-11:*)",
+      "Bash(padding-ask-12:*)",
+      "Bash(padding-ask-13:*)",
+      "Bash(padding-ask-14:*)",
+      "Bash(padding-ask-15:*)",
+      "Bash(padding-ask-16:*)",
+      "Bash(padding-ask-17:*)",
+      "Bash(padding-ask-18:*)",
+      "Bash(padding-ask-19:*)",
+      "Bash(padding-ask-20:*)",
+      "Bash(padding-ask-21:*)",
+      "Bash(padding-ask-22:*)",
+      "Bash(padding-ask-23:*)",
+      "Bash(padding-ask-24:*)",
+      "Bash(padding-ask-25:*)",
+      "Bash(padding-ask-26:*)",
+      "Bash(padding-ask-27:*)",
+      "Bash(padding-ask-28:*)",
+      "Bash(padding-ask-29:*)",
+      "Bash(padding-ask-30:*)",
+      "Bash(padding-ask-31:*)",
+      "Bash(padding-ask-32:*)",
+      "Bash(padding-ask-33:*)",
+      "Bash(padding-ask-34:*)",
+      "Bash(padding-ask-35:*)",
+      "Bash(padding-ask-36:*)",
+      "Bash(padding-ask-37:*)",
+      "Bash(padding-ask-38:*)",
+      "Bash(padding-ask-39:*)",
+      "Bash(padding-ask-40:*)",
+      "Bash(padding-ask-41:*)",
+      "Bash(padding-ask-42:*)",
+      "Bash(padding-ask-43:*)",
+      "Bash(padding-ask-44:*)",
+      "Bash(padding-ask-45:*)",
+      "Bash(padding-ask-46:*)",
+      "Bash(padding-ask-47:*)",
+      "Bash(padding-ask-48:*)",
+      "Bash(padding-ask-49:*)",
+      "Bash(padding-ask-50:*)",
+      "Bash(padding-ask-51:*)",
+      "Bash(padding-ask-52:*)",
+      "Bash(padding-ask-53:*)",
+      "Bash(padding-ask-54:*)",
+      "Bash(padding-ask-55:*)",
+      "Bash(padding-ask-56:*)",
+      "Bash(padding-ask-57:*)",
+      "Bash(padding-ask-58:*)",
+      "Bash(padding-ask-59:*)",
+      "Edit(./src/api/**)"
+    ],
+    "deny": [
+      "Read(./secrets/**)",
+      "Bash(git push:*)",
+      "Edit(./.env)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo SessionStart >> \"$CLAUDE_PROJECT_DIR/.hooks.log\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo UserPromptSubmit >> \"$CLAUDE_PROJECT_DIR/.hooks.log\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo PreToolUse:Read >> \"$CLAUDE_PROJECT_DIR/.hooks.log\""
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo PreToolUse:Edit|Write >> \"$CLAUDE_PROJECT_DIR/.hooks.log\"",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "MalformedGroupMatcher",
+        "command": "echo MALFORMED-CLAUDE-GROUP"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo PostToolUse:* >> \"$CLAUDE_PROJECT_DIR/.hooks.log\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo Stop >> \"$CLAUDE_PROJECT_DIR/.hooks.log\""
+          }
+        ]
+      }
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "approved-stdio",
+    "approved-http",
+    "denied-by-policy",
+    "claude-disabled-key"
+  ],
+  "disabledMcpjsonServers": [
+    "blocked"
+  ],
+  "deniedMcpServers": [
+    {
+      "serverName": "denied-by-policy"
+    }
+  ],
+  "claudeMdExcludes": [
+    "**/src/legacy/CLAUDE.md"
+  ],
+  "sandbox": {
+    "enabled": true,
+    "filesystem": {
+      "denyWrite": [
+        "./src/legacy"
+      ],
+      "denyRead": [
+        "./secrets/key.txt"
+      ]
+    },
+    "network": {
+      "allowedDomains": [
+        "example.com"
+      ]
+    }
+  }
+}

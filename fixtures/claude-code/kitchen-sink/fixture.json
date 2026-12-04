@@ -1,0 +1,19 @@
+{
+  "description": "Claude Code: a standalone project with every surface the app resolves, plus an isolated CLAUDE_CONFIG_DIR with installed plugins (setup runs `claude plugin`)",
+  "open": "project",
+  "git": [
+    "project"
+  ],
+  "configDirs": {
+    "claude-code": "home/.claude"
+  },
+  "targets": [
+    "",
+    "src/api/handler.ts",
+    "src/web/page.ts",
+    "src/legacy/old.ts",
+    "secrets/key.txt",
+    "secrets/public.txt"
+  ],
+  "setup": "setup.mjs"
+}

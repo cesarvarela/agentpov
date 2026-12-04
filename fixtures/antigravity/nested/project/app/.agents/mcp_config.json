@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "local-stdio": {
+      "command": "node",
+      "args": [
+        "-e",
+        "process.exit(0)"
+      ],
+      "env": {
+        "FIXTURE": "1",
+        "PORT": 8080
+      }
+    },
+    "remote-http": {
+      "serverUrl": "http://127.0.0.1:9/mcp",
+      "headers": {
+        "X-Fixture": "1"
+      }
+    },
+    "disabled-srv": {
+      "command": "node",
+      "args": [
+        "-e",
+        "process.exit(0)"
+      ],
+      "disabled": true
+    }
+  }
+}

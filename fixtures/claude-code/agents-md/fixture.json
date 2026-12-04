@@ -1,0 +1,12 @@
+{
+  "description": "Claude Code: instructions only in AGENTS.md files, no CLAUDE.md anywhere",
+  "open": "project",
+  "git": [
+    "project"
+  ],
+  "targets": [
+    "",
+    "pkg/index.ts",
+    "mixed/index.ts"
+  ]
+}

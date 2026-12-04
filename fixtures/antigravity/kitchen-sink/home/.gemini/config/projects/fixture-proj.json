@@ -1,0 +1,18 @@
+{
+  "id": "fixture-proj",
+  "name": "fixture",
+  "projectResources": {
+    "resources": [
+      {
+        "gitFolder": {
+          "folderUri": "file://@@PROJECT@@"
+        }
+      }
+    ]
+  },
+  "permissionGrants": {
+    "ask": [
+      "command(git push)"
+    ]
+  }
+}

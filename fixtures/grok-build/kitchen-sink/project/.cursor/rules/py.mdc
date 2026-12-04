@@ -1,0 +1,5 @@
+---
+globs: **/*.py
+alwaysApply: false
+---
+Fixture: rule scoped to **/*.py; no target matches it.

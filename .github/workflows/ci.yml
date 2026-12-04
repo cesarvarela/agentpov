@@ -32,3 +32,6 @@ jobs:
       - run: pnpm -F @agentpov/core test
 
       - run: pnpm -F @agentpov/desktop test
+
+      # Committed fixtures: tracked, valid, and copy out cleanly (fixtures/README.md).
+      - run: pnpm fixture check

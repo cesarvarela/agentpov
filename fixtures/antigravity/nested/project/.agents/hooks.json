@@ -1,0 +1,10 @@
+{
+  "outer-audit": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "echo Outer:SessionStart >> \".hooks.log\""
+      }
+    ]
+  }
+}

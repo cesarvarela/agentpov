@@ -1,0 +1,18 @@
+{
+  "userSettings": {
+    "permissionPreset": "AGENT_PERMISSION_PRESET_AUTO",
+    "globalPermissionGrants": {
+      "allow": [
+        "read_url(antigravity.google)"
+      ],
+      "deny": [
+        "command(rm -rf)"
+      ]
+    }
+  },
+  "plugins": {
+    "global-kit": {
+      "enabled": true
+    }
+  }
+}

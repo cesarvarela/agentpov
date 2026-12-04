@@ -1,0 +1,9 @@
+{
+  "hooks": {
+    "afterFileEdit": [
+      {
+        "command": "echo 'Plugin:afterFileEdit' >> .hooks.log"
+      }
+    ]
+  }
+}

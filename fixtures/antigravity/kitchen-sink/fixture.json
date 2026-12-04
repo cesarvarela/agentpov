@@ -1,0 +1,22 @@
+{
+  "description": "Antigravity: a standalone project with every surface the app resolves, plus an isolated global config tree (--config-dir)",
+  "open": "project",
+  "git": [
+    "project"
+  ],
+  "substitute": [
+    "project/FIXTURE.md",
+    "project/people/@@USER@@/.agents/rules/personal.md",
+    "project/people/@@USER@@/.agents/skills/personal-skill/SKILL.md",
+    "home/.gemini/config/projects/fixture-proj.json"
+  ],
+  "targets": [
+    "",
+    "src/api/handler.ts",
+    "src/web/page.ts",
+    ".env"
+  ],
+  "configDirs": {
+    "antigravity": "home/.gemini/config"
+  }
+}

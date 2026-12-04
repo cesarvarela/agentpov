@@ -1,0 +1,24 @@
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
+developer_instructions = "AGENTPOV_FIXTURE_DEVELOPER"
+model_instructions_file = "~/base.md"
+[projects."@@DIR@@/project/repo"]
+trust_level = "trusted"
+[[skills.config]]
+name = "agentpov-fixture-named"
+enabled = false
+[[skills.config]]
+name = "agentpov-fixture-ordered"
+enabled = false
+[[skills.config]]
+path = "@@HOME@@/.codex/skills/ordered/SKILL.md"
+enabled = true
+[[skills.config]]
+path = "skills/relative/SKILL.md"
+enabled = false
+[[skills.config]]
+path = "~/.codex/skills/tilde/SKILL.md"
+enabled = false
+[[skills.config]]
+path = "@@HOME@@/.codex/skills/directory"
+enabled = false

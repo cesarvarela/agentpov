@@ -1,0 +1,13 @@
+{
+  "description": "Codex: a trusted non-git project found by project_root_markers",
+  "open": "project/repo/src/nested",
+  "configDirs": {
+    "codex": "home/.codex"
+  },
+  "substitute": [
+    "home/.codex/config.toml"
+  ],
+  "targets": [
+    ""
+  ]
+}

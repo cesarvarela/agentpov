@@ -1,0 +1,19 @@
+{
+  "exclude": [
+    "excluded-skill",
+    "experimental-.*"
+  ],
+  "inherits": [
+    {
+      "path": "shared/branch-a.json"
+    },
+    {
+      "path": "shared/branch-b.json"
+    }
+  ],
+  "entries": [
+    {
+      "path": "vendor/solo-skill"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "github": {
+      "url": "http://127.0.0.1:9/mcp"
+    },
+    "docs": {
+      "url": "http://127.0.0.1:9/sse",
+      "type": "sse",
+      "disabled": true
+    },
+    "grok-srv": {
+      "command": "node",
+      "args": [
+        "-e",
+        "process.exit(0)"
+      ]
+    }
+  }
+}
