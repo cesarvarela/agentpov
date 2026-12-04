@@ -3,7 +3,6 @@ import { Badge } from "@agentpov/ui";
 import type {
   AgentEntry,
   ConfigLayer,
-  EffectiveValue,
   HookEntry,
   McpServerEntry,
   MemoryEntry,
@@ -13,6 +12,8 @@ import type {
   PermissionRule,
   PluginEntry,
   ResolvedContext,
+  RuleNote,
+  SettingOrigin,
   SkillEntry,
   SkillSource,
   TargetKind,
@@ -398,7 +399,6 @@ export function ruleNote(
   rule: PermissionRule,
   targetKind: TargetKind,
   strongerDecision?: PermissionDecision,
-  agent?: string,
 ): { text: string; className: string } {
   // Dropped before evaluation, so it neither wins nor loses anything.
   if (rule.ignored) {
@@ -412,10 +412,7 @@ export function ruleNote(
       ? `${layerLabel(rule.overriddenBy).toLowerCase()} settings`
       : "another settings file";
     return {
-      text:
-        agent === "grok-build"
-          ? `replaced by the same tool and specifier in ${where}`
-          : `overridden by ${strongerDecision ?? "a stronger rule"} in ${where}`,
+      text: `overridden by ${strongerDecision ?? "a stronger rule"} in ${where}`,
       className: "text-om-amber",
     };
   }
@@ -434,29 +431,46 @@ export function ruleNote(
   return { text: `${layerLabel(rule.layer)} rule`, className: "text-om-muted" };
 }
 
+const NOTE_TONE: Record<RuleNote["tone"], string> = {
+  muted: "text-om-muted",
+  overridden: "text-om-amber",
+  deny: "text-om-deny",
+  allow: "text-om-allow",
+};
+
+/** A provider's note on a rule, as text and colour; a bare match is worded here. */
+function noteView(note: RuleNote, targetKind: TargetKind): { text: string; className: string } {
+  return {
+    text: note.text ?? (targetKind === "directory" ? "matches this folder" : "matches this file"),
+    className: NOTE_TONE[note.tone],
+  };
+}
+
 /** `ALLOW  Edit(src/**)  Project  .claude/settings.json  matches this folder`. */
 export function PermissionRow({
   rule,
+  note: conclusion,
   targetKind,
   strongerDecision,
-  agent,
   folder,
   homeDir,
   active,
   onOpen,
 }: {
   rule: PermissionRule;
+  /** The provider's note on this rule. */
+  note?: RuleNote;
   targetKind: TargetKind;
   /** Decision that overrode this rule, when it was overridden. */
   strongerDecision?: PermissionDecision;
-  /** Which agent produced the rule. Grok replaces by layer, not by decision strength. */
-  agent?: string;
   folder: string;
   homeDir: string;
   active: boolean;
   onOpen: () => void;
 }) {
-  const note = ruleNote(rule, targetKind, strongerDecision, agent);
+  const note = conclusion
+    ? noteView(conclusion, targetKind)
+    : ruleNote(rule, targetKind, strongerDecision);
   const outOfPlay = rule.overridden || rule.ignored !== undefined;
 
   return (
@@ -779,7 +793,7 @@ export function McpServerRow({
 }
 
 /** Source-pane target for a permission rule: its line in the settings file. */
-export function ruleSourceMatches(rule: PermissionRule): string[] {
+export function ruleSourceMatches(rule: { rule: string }): string[] {
   return [`"${rule.rule}"`, rule.rule];
 }
 
@@ -869,7 +883,7 @@ export function hookSource(hook: HookEntry, key: string): SourceTarget {
 
 /** Source-pane target for an effective setting: its key in the file that set it. */
 export function settingSource(
-  setting: EffectiveValue<unknown>,
+  setting: SettingOrigin,
   key: string,
 ): SourceTarget | null {
   if (!setting.source) return null;
@@ -948,9 +962,9 @@ export function SessionSettingsRow({
   activeSourceKey: string | null;
   onOpenSource: (target: SourceTarget) => void;
 }) {
-  const items = sessionSettings(context).filter(
-    (item) => item.id !== "instructionFiles",
-  );
+  const items =
+    context.conclusions?.sessionChips ??
+    sessionSettings(context).filter((item) => item.id !== "instructionFiles");
   const modeNote = context.effective?.permissionMode.note;
 
   return (
@@ -973,11 +987,10 @@ export function SessionSettingsRow({
         label="trust"
         value="assumed trusted"
         title={
-          context.agent === "antigravity"
+          context.conclusions?.text.trust ??
+          (context.agent === "antigravity"
             ? "Antigravity assumes workspace trust here; untrusted folders withhold project hooks."
-            : context.agent === "grok-build"
-              ? "Project rules and hooks load when the workspace is trusted. This view assumes it is."
-              : "The Claude Code lens assumes workspace trust when resolving project configuration."
+            : "The Claude Code lens assumes workspace trust when resolving project configuration.")
         }
         active={false}
       />
@@ -1002,7 +1015,7 @@ export function SettingRow({
   active,
   onOpen,
 }: {
-  setting: EffectiveValue<unknown>;
+  setting: SettingOrigin;
   value: string;
   folder: string;
   homeDir: string;
@@ -1253,14 +1266,20 @@ export function InstructionFilesRow({
   activeSourceKey: string | null;
   onOpenSource: (target: SourceTarget) => void;
 }) {
-  if (context.agent === "antigravity" || context.agent === "grok-build") return null;
-  const setting = context.effective?.instructionFiles;
-  if (!setting || setting.value === DEFAULT_INSTRUCTION_FILES) return null;
+  let row = context.conclusions ? context.conclusions.instructionFiles : undefined;
+  if (!context.conclusions) {
+    if (context.agent === "antigravity") return null;
+    const setting = context.effective?.instructionFiles;
+    if (!setting || setting.value === DEFAULT_INSTRUCTION_FILES) return null;
+    row = { value: instructionFilesValue(context), setting };
+  }
+  if (!row) return null;
+  const setting = row.setting;
   const target = settingSource(setting, "setting:instructionFiles");
   return (
     <SettingRow
       setting={setting}
-      value={instructionFilesValue(context)}
+      value={row.value}
       folder={folder}
       homeDir={homeDir}
       active={activeSourceKey === "setting:instructionFiles"}

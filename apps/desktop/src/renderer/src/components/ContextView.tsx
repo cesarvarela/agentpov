@@ -2,6 +2,7 @@ import { Badge, ScrollArea } from "@agentpov/ui";
 import type {
   PermissionDecision,
   ResolvedContext,
+  RuleRef,
   SettingsEntry,
 } from "@agentpov/core";
 
@@ -134,22 +135,43 @@ function FileContextView({
   const ruleFiles = instructions.filter((entry) => entry.kind === "rule").length;
   const memory = context ? memoryEntries(context) : [];
   const hooks = context ? editHooks(context) : [];
-  const verdicts = context
-    ? verdictToolsFor(context).map((tool) => {
-        const rule = winningRuleFor(context, tool);
-        return {
-          tool,
-          decision: verdictFor(context, tool),
-          call: `${tool}(${rel})`,
-          rule,
-          preset: defaultVerdictFor(context, tool),
-        };
-      })
+  // With no rule, the permission mode decides (acceptEdits, plan, ...).
+  const mode = context?.effective?.permissionMode.value;
+  const verdicts: {
+    tool: string;
+    decision: PermissionDecision;
+    call: string;
+    rule?: RuleRef;
+    reason?: string;
+  }[] = context
+    ? (context.conclusions?.verdicts ??
+        verdictToolsFor(context).map((tool) => {
+          const rule = winningRuleFor(context, tool);
+          const preset = defaultVerdictFor(context, tool);
+          const decision = verdictFor(context, tool);
+          return {
+            tool,
+            decision,
+            ...(rule ? { rule } : {}),
+            reason: preset
+              ? `no rule matches · ${preset.reason}`
+              : context.agent === "antigravity"
+                ? decision === "allow"
+                  ? "inside workspace · Antigravity allows by default"
+                  : !mode || mode === "default"
+                    ? "no rule matches · Antigravity will prompt"
+                    : `no rule matches · left to ${mode} mode`
+                : !mode || mode === "default"
+                  ? "no rule matches · Claude Code will prompt"
+                  : `no rule matches · left to ${mode} mode`,
+          };
+        })
+      ).map((verdict) => ({ ...verdict, call: `${verdict.tool}(${rel})` }))
     : [];
   // Deny rules that hit this file (or something it imports) and were not
   // overridden, minus any already shown as a resolved verdict above.
-  const denyRules = context
-    ? matchingDenyRules(context).filter(
+  const denyRules: RuleRef[] = context
+    ? (context.conclusions?.denyRules ?? matchingDenyRules(context)).filter(
         (rule) => !verdicts.some((verdict) => verdict.call === rule.rule),
       )
     : [];
@@ -161,8 +183,6 @@ function FileContextView({
     ? context.permissions.filter((rule) => rule.ignored).length
     : 0;
   const disabledHooks = hooks.filter((hook) => hook.disabled).length;
-  // With no rule, the permission mode decides (acceptEdits, plan, ...).
-  const mode = context?.effective?.permissionMode.value;
   const settingsFiles: SettingsEntry[] = context
     ? [...context.settings].sort(
         (a, b) => layerRank(a.layer) - layerRank(b.layer),
@@ -233,7 +253,12 @@ function FileContextView({
           ) : null}
           {instructions.length === 0 ? (
             <EmptyRow
-              text={loading ? "Resolving…" : noInstructionsText(context, "file")}
+              text={
+                loading
+                  ? "Resolving…"
+                  : (context?.conclusions?.text.noInstructions.file ??
+                    noInstructionsText(context, "file"))
+              }
             />
           ) : (
             instructions.map((entry) => {
@@ -252,7 +277,8 @@ function FileContextView({
           )}
         </Panel>
 
-        {context?.agent !== "antigravity" || memory.length > 0 ? (
+        {(context?.conclusions?.showEmptyMemory ?? context?.agent !== "antigravity") ||
+        memory.length > 0 ? (
           <Panel
             icon={<MemoryIcon className="text-om-muted" />}
             title="Memory"
@@ -328,21 +354,7 @@ function FileContextView({
                             folder,
                             homeDir,
                           )}`
-                        : verdict.preset
-                          ? `no rule matches · ${verdict.preset.reason}`
-                        : context.agent === "antigravity"
-                          ? verdict.decision === "allow"
-                            ? "inside workspace · Antigravity allows by default"
-                            : !mode || mode === "default"
-                              ? "no rule matches · Antigravity will prompt"
-                              : `no rule matches · left to ${mode} mode`
-                          : context.agent === "grok-build"
-                            ? !mode || mode === "default"
-                              ? "no CLI rule matches · Grok Build asks"
-                              : `no CLI rule matches · CLI approval mode is ${mode}`
-                            : !mode || mode === "default"
-                              ? "no rule matches · Claude Code will prompt"
-                              : `no rule matches · left to ${mode} mode`
+                        : (verdict.reason ?? "")
                     }
                     active={activeSourceKey === key}
                     onOpen={
@@ -395,11 +407,11 @@ function FileContextView({
                       key={key}
                       rule={rule}
                       targetKind="file"
+                      note={context.conclusions?.ruleNotes[context.permissions.indexOf(rule)]}
                       strongerDecision={overridingDecisionFor(
                         context.permissions,
                         rule,
                       )}
-                      agent={context.agent}
                       folder={folder}
                       homeDir={homeDir}
                       active={activeSourceKey === key}
@@ -458,6 +470,7 @@ function FileContextView({
 
         <SandboxPanel
           sandbox={context?.sandbox}
+          text={context?.conclusions?.sandbox}
           agent={context?.agent}
           targetKind="file"
           folder={folder}
@@ -469,14 +482,18 @@ function FileContextView({
         <Panel
           icon={<HookIcon className="text-om-muted" />}
           title="Hooks"
-          note={`${context?.agent === "antigravity" ? "on file edit of this path" : "on Edit of this path"}${disabledHooks > 0 ? ` · ${disabledHooks} disabled` : ""}`}
+          note={`${
+            context?.conclusions?.text.editHooks ??
+            (context?.agent === "antigravity" ? "on file edit of this path" : "on Edit of this path")
+          }${disabledHooks > 0 ? ` · ${disabledHooks} disabled` : ""}`}
         >
           {hooks.length === 0 ? (
             <EmptyRow
               text={
-                context?.agent === "antigravity"
+                context?.conclusions?.text.noEditHooks ??
+                (context?.agent === "antigravity"
                   ? "No hooks fire when editing this file."
-                  : "No hooks fire on an Edit of this file."
+                  : "No hooks fire on an Edit of this file.")
               }
             />
           ) : (

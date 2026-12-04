@@ -1,4 +1,10 @@
-import type { ConfigLayer, ConfigSource, FileSystemReader, TargetKind } from "../../kernel/types.js";
+import type {
+  ConfigLayer,
+  ConfigSource,
+  ContextConclusions,
+  FileSystemReader,
+  TargetKind,
+} from "../../kernel/types.js";
 
 export type MemoryKind =
   | "claude-md"
@@ -479,6 +485,8 @@ export interface ResolvedContext {
   defaultVerdicts?: DefaultVerdict[];
   /** Non-fatal problems hit while resolving (unreadable file, bad JSON, ...). */
   diagnostics: string[];
+  /** What the context screen shows, decided by the provider (being moved there one provider at a time). */
+  conclusions?: ContextConclusions;
 }
 
 export interface ResolveOptions {

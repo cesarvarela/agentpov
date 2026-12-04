@@ -4,6 +4,7 @@ import type {
   MemoryEntry,
   PermissionRule,
   ResolvedContext,
+  RuleNote,
   SkillEntry,
 } from "@agentpov/core";
 
@@ -163,18 +164,19 @@ function SkillRows({
 function PermissionRows({
   rules,
   allRules,
+  notes,
   keyPrefix,
   folder,
   homeDir,
   activeSourceKey,
   onOpenSource,
-  agent,
 }: RowListProps & {
   rules: PermissionRule[];
   /** Every rule in the context, so an overridden row can name what beat it. */
   allRules: PermissionRule[];
+  /** The provider's note on each of `allRules`, same order. */
+  notes?: RuleNote[];
   keyPrefix: string;
-  agent?: string;
 }) {
   return (
     <>
@@ -184,9 +186,9 @@ function PermissionRows({
           <PermissionRow
             key={key}
             rule={rule}
+            note={notes?.[allRules.indexOf(rule)]}
             targetKind="directory"
             strongerDecision={overridingDecisionFor(allRules, rule)}
-            agent={agent}
             folder={folder}
             homeDir={homeDir}
             active={activeSourceKey === key}
@@ -313,11 +315,10 @@ export function FolderContextView({
         </div>
         <p className="text-om-muted text-xs">
           {isRoot
-            ? context?.agent === "grok-build"
-              ? "What Grok Build sees before it touches any file here."
-              : context?.agent === "antigravity"
+            ? (context?.conclusions?.text.folderIntro ??
+              (context?.agent === "antigravity"
                 ? "What Antigravity sees before it touches any file here."
-                : "What Claude Code sees before it touches any file here."
+                : "What Claude Code sees before it touches any file here."))
             : "Inherits the project root, plus what is listed first."}
         </p>
         {context ? <SessionSettingsRow context={context} {...rowProps} /> : null}
@@ -339,7 +340,7 @@ export function FolderContextView({
           {isRoot ? (
             instructions.length === 0 ? (
               <EmptyRow
-                text={loading ? "Resolving…" : noInstructionsText(context, "folder")}
+                text={loading ? "Resolving…" : (context?.conclusions?.text.noInstructions.folder ?? noInstructionsText(context, "folder"))}
               />
             ) : (
               <InstructionRows entries={instructions} {...rowProps} />
@@ -361,7 +362,7 @@ export function FolderContextView({
               <SectionDivider label="inherited" />
               {split.inherited.length === 0 ? (
                 <EmptyRow
-                  text={loading ? "Resolving…" : noInstructionsText(context, "folder")}
+                  text={loading ? "Resolving…" : (context?.conclusions?.text.noInstructions.folder ?? noInstructionsText(context, "folder"))}
                 />
               ) : (
                 <InstructionRows entries={split.inherited} {...rowProps} />
@@ -370,7 +371,8 @@ export function FolderContextView({
           )}
         </Panel>
 
-        {context?.agent !== "antigravity" || memoryFiles.length > 0 ? (
+        {(context?.conclusions?.showEmptyMemory ?? context?.agent !== "antigravity") ||
+        memoryFiles.length > 0 ? (
           <Panel
             icon={<MemoryIcon className="text-om-muted" />}
             title="Memory"
@@ -440,8 +442,8 @@ export function FolderContextView({
                   <PermissionRows
                     rules={folderRules}
                     allRules={allRules}
+                    notes={context?.conclusions?.ruleNotes}
                     keyPrefix="folder-permission"
-                    agent={context?.agent}
                     {...rowProps}
                   />
                 </>
@@ -456,8 +458,8 @@ export function FolderContextView({
                   <PermissionRows
                     rules={group.rules}
                     allRules={allRules}
+                    notes={context?.conclusions?.ruleNotes}
                     keyPrefix="permission"
-                    agent={context?.agent}
                     {...rowProps}
                   />
                 </div>
@@ -468,6 +470,7 @@ export function FolderContextView({
 
         <SandboxPanel
           sandbox={context?.sandbox}
+          text={context?.conclusions?.sandbox}
           agent={context?.agent}
           targetKind="directory"
           {...rowProps}

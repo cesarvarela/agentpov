@@ -1,6 +1,7 @@
 import { createBaseRun, type BaseRun } from "../../kernel/run.js";
 import { type BaseResolveOptions } from "../../kernel/types.js";
 import { type Provider } from "../provider.js";
+import { grokBuildConclusions, type GrokResolved } from "./conclusions.js";
 import { collectGrokDiscovery } from "./discovery.js";
 import { collectGrokHooks } from "./hooks.js";
 import { collectGrokMcp } from "./mcp.js";
@@ -30,7 +31,7 @@ export async function resolveGrokContext(base: BaseRun): Promise<GrokBuildContex
   const mcpServers = await collectGrokMcp(run, plugins);
   const permissions = collectGrokPermissions(run, settings);
 
-  return {
+  const resolved: GrokResolved = {
     agent: "grok-build",
     folder: run.folder,
     file: run.file,
@@ -49,6 +50,7 @@ export async function resolveGrokContext(base: BaseRun): Promise<GrokBuildContex
     effective: settings.effective,
     diagnostics: run.diagnostics,
   };
+  return { ...resolved, conclusions: grokBuildConclusions(resolved) };
 }
 
 export const grokBuildProvider: Provider<"grok-build", BaseResolveOptions, GrokBuildContext> = {

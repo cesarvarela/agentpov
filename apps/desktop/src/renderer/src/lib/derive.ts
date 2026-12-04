@@ -1,5 +1,6 @@
 import type {
   ConfigLayer,
+  SettingOrigin,
   DefaultVerdict,
   EffectiveValue,
   HookEntry,
@@ -70,9 +71,6 @@ export function noInstructionsText(
   if (ctx?.agent === "antigravity") {
     return `No AGENTS.md or GEMINI.md applies to this ${target}.`;
   }
-  if (ctx?.agent === "grok-build") {
-    return `No AGENTS.md or project rule applies to this ${target}.`;
-  }
   const mode = ctx?.effective?.instructionFiles.value ?? DEFAULT_INSTRUCTION_FILES;
   const files =
     mode === "claude-md"
@@ -86,7 +84,6 @@ export function noInstructionsText(
 /** File-level permission tools shown in the file view's Verdicts section. */
 export function verdictToolsFor(ctx: ResolvedContext): readonly string[] {
   if (ctx.agent === "antigravity") return ["read_file", "write_file"] as const;
-  if (ctx.agent === "grok-build") return ["Read", "Write"] as const;
   return ["Edit", "Read", "Write"] as const;
 }
 
@@ -281,37 +278,6 @@ export function isLiveRule(rule: PermissionRule): boolean {
   return !rule.ignored;
 }
 
-const LAYER_RANK: Record<string, number> = {
-  managed: 0,
-  user: 1,
-  project: 2,
-  local: 3,
-  directory: 4,
-};
-
-/**
- * Grok's file verdict. A project rule for the same tool and specifier has
- * already marked the user rule `overridden`, so overridden rules stay out.
- * Among the rules still live, a deny wins over an allow whichever layer each
- * sits in; the higher layer only picks which rule of that decision is shown.
- * Edit is not a Grok tool.
- */
-function grokRuleFor(ctx: ResolvedContext, tool: string): PermissionRule | undefined {
-  const rules = ctx.permissions.filter(
-    (rule) =>
-      isLiveRule(rule) &&
-      !rule.overridden &&
-      rule.matchesFile &&
-      rule.tool === tool,
-  );
-  rules.sort(
-    (a, b) =>
-      DECISION_STRENGTH.indexOf(a.decision) - DECISION_STRENGTH.indexOf(b.decision) ||
-      (LAYER_RANK[b.layer] ?? 0) - (LAYER_RANK[a.layer] ?? 0),
-  );
-  return rules[0];
-}
-
 /**
  * Does `rule` take part in deciding a `tool` call on the target?
  *
@@ -370,7 +336,6 @@ export function verdictFor(
   ctx: ResolvedContext,
   tool: string,
 ): PermissionDecision {
-  if (ctx.agent === "grok-build") return grokRuleFor(ctx, tool)?.decision ?? "ask";
   const rules = liveRulesFor(ctx, tool);
   for (const decision of DECISION_STRENGTH) {
     if (rules.some((rule) => rule.decision === decision)) return decision;
@@ -395,7 +360,6 @@ export function winningRuleFor(
   ctx: ResolvedContext,
   tool: string,
 ): PermissionRule | undefined {
-  if (ctx.agent === "grok-build") return grokRuleFor(ctx, tool);
   const rules = liveRulesFor(ctx, tool);
   for (const decision of DECISION_STRENGTH) {
     const candidates = rules.filter((candidate) => candidate.decision === decision);
@@ -531,13 +495,11 @@ function isDefaultStyle(name: string): boolean {
 export function sessionSettings(ctx: ResolvedContext): SessionSetting[] {
   const effective = ctx.effective;
   if (!effective) return [];
-  if (ctx.agent === "grok-build" || ctx.agent === "antigravity") {
+  if (ctx.agent === "antigravity") {
     return [
       {
         id: "permissionMode",
-        // Grok's mode comes from the CLI config, not the editor; Antigravity's
-        // is the editor's own mode.
-        label: ctx.agent === "grok-build" ? "CLI mode" : "mode",
+        label: "mode",
         value: effective.permissionMode.value,
         setting: effective.permissionMode,
       },
@@ -609,7 +571,7 @@ export function settingKeyName(key: string): string {
 
 /** `from ~/.claude/settings.json · note`, for tooltips. */
 export function settingProvenance(
-  setting: EffectiveValue<unknown>,
+  setting: SettingOrigin,
   folder: string,
   homeDir: string,
 ): string {
