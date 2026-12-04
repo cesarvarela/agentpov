@@ -508,3 +508,6 @@ export interface ResolveOptions {
    */
   user?: string;
 }
+
+/** What `resolveAgentContext` returns for Claude Code. */
+export type ClaudeCodeContext = ResolvedContext & { agent: "claude-code" };

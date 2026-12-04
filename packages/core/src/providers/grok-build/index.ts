@@ -1,5 +1,6 @@
-import { type BaseRun } from "../../kernel/run.js";
-import type { ResolvedContext } from "../claude-code/types.js";
+import { createBaseRun, type BaseRun } from "../../kernel/run.js";
+import { type BaseResolveOptions } from "../../kernel/types.js";
+import { type Provider } from "../provider.js";
 import { collectGrokDiscovery } from "./discovery.js";
 import { collectGrokHooks } from "./hooks.js";
 import { collectGrokMcp } from "./mcp.js";
@@ -7,6 +8,9 @@ import { createGrokRun } from "./paths.js";
 import { collectGrokPlugins } from "./plugins.js";
 import { collectGrokRules } from "./rules.js";
 import { collectGrokPermissions, collectGrokSettings } from "./settings.js";
+import type { GrokBuildContext } from "./types.js";
+
+export type * from "./types.js";
 
 /**
  * Resolves what Grok Build's Agents Window loads for `base.file` inside
@@ -16,7 +20,7 @@ import { collectGrokPermissions, collectGrokSettings } from "./settings.js";
  * Nothing is executed. User Rules and team rules live in the dashboard, not
  * in files, so they are absent here. See `packages/core/GROK.md`.
  */
-export async function resolveGrokContext(base: BaseRun): Promise<ResolvedContext> {
+export async function resolveGrokContext(base: BaseRun): Promise<GrokBuildContext> {
   const run = await createGrokRun(base);
   const plugins = await collectGrokPlugins(run);
   const settings = await collectGrokSettings(run);
@@ -46,3 +50,9 @@ export async function resolveGrokContext(base: BaseRun): Promise<ResolvedContext
     diagnostics: run.diagnostics,
   };
 }
+
+export const grokBuildProvider: Provider<"grok-build", BaseResolveOptions, GrokBuildContext> = {
+  id: "grok-build",
+  resolve: async (folder, target, options) =>
+    resolveGrokContext(await createBaseRun(folder, target, options)),
+};

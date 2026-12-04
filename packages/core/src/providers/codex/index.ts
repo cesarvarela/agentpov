@@ -1,5 +1,6 @@
 import { ancestorsOf, locateRepository } from "../../kernel/run.js";
 import { pathFor, toAbsolute, tidy } from "../../kernel/paths.js";
+import { type Provider } from "../provider.js";
 import { mergeCodexSettings, PROJECT_IGNORED_KEYS, record, string, strings } from "./config.js";
 import { collectDirectoryCapabilities, type ConfigDirectory } from "./directory-capabilities.js";
 import { collectInstructions } from "./instructions.js";
@@ -144,3 +145,8 @@ export async function resolveCodexContext(folder: string, target: string, option
   validateCodexStartup(context);
   return context;
 }
+
+export const codexProvider: Provider<"codex", CodexResolveOptions, CodexContext> = {
+  id: "codex",
+  resolve: resolveCodexContext,
+};

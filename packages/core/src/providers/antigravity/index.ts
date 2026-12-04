@@ -1,4 +1,6 @@
-import type { ResolvedContext } from "../claude-code/types.js";
+import { toAbsolute } from "../../kernel/paths.js";
+import { createBaseRun } from "../../kernel/run.js";
+import { type Provider } from "../provider.js";
 import { collectAgyAgents, collectAgySkills } from "./discovery.js";
 import { collectAgyHooks } from "./hooks.js";
 import { collectAgyMcpServers } from "./mcp.js";
@@ -7,6 +9,9 @@ import { collectAgyPermissions, collectAgySandbox } from "./permissions.js";
 import { collectAgyPlugins } from "./plugins.js";
 import { collectAgyRules } from "./rules.js";
 import { collectAgySettings } from "./settings.js";
+import type { AntigravityContext, AntigravityResolveOptions } from "./types.js";
+
+export type * from "./types.js";
 
 /**
  * Resolves everything Google Antigravity (`agy` CLI / Antigravity App) sees
@@ -15,7 +20,7 @@ import { collectAgySettings } from "./settings.js";
 export async function resolveAntigravityContext(
   base: AgyBaseRun,
   user?: string,
-): Promise<ResolvedContext> {
+): Promise<AntigravityContext> {
   const run = await createAgyRun(base, user);
   const settingsBundle = await collectAgySettings(run);
   const plugins = await collectAgyPlugins(run, settingsBundle);
@@ -47,3 +52,18 @@ export async function resolveAntigravityContext(
     diagnostics: run.diagnostics,
   };
 }
+
+export const antigravityProvider: Provider<
+  "antigravity",
+  AntigravityResolveOptions,
+  AntigravityContext
+> = {
+  id: "antigravity",
+  async resolve(folder, target, options) {
+    const base = await createBaseRun(folder, target, options);
+    const configDir = options.configDir
+      ? { configDir: toAbsolute(base.p, base.folder, options.configDir) }
+      : {};
+    return resolveAntigravityContext({ ...base, ...configDir }, options.user);
+  },
+};
