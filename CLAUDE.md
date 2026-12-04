@@ -12,6 +12,7 @@ instructions, memory, permission rules, hooks, skills, subagents, MCP servers.
   - `screens/<id>/` — one screen per provider, picked only by `screens/registry.tsx`;
   - `dev/Gallery.tsx` — dev builds only: every provider's screen side by side (`#gallery` or Cmd/Ctrl+Shift+G).
 - `apps/landing` — Next site on port 4000 (in the main checkout; see below).
+- `fixtures/<provider>/<scenario>/` — committed test projects and fake homes for every provider ([fixtures/README.md](fixtures/README.md)). Never use them in place: `pnpm fixture run` copies one to a temp folder outside any repo. Their text must stay inert (no instructions, hooks only log, MCP servers point at nothing): agents working here can load them.
 
 ### Providers
 
@@ -40,6 +41,7 @@ pnpm typecheck
 pnpm -F @agentpov/core test
 pnpm -F @agentpov/desktop test
 pnpm -F @agentpov/desktop check:app   # launches the dev app hidden and checks it over CDP
+pnpm fixture list | run <name> [-- <cmd>] | check   # committed fixtures, copied out to a temp folder
 pnpm worktree:info    # this checkout's dev name, ports and data folder
 pnpm app:install      # build, sign and install /Applications/agentpov.app (main checkout only)
 ```
