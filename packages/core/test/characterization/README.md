@@ -28,9 +28,5 @@ defaults: permission mode, no-rule verdicts, sandbox off.
 
 ## Known-wrong behaviour frozen on purpose
 
-A later fix should be a conscious snapshot change.
-
-- **(d) Codex `[shell_environment_policy.set]` values unmasked.** Renderer-only.
-  The resolver carries raw config values by design (`codex.*.json`,
-  `DB_PASS: "hunter2"`); the unmasked display is pinned in
-  `apps/desktop/test/characterization`.
+None at present. A later fix to known-wrong behaviour pinned here should be
+a conscious snapshot change, listed here until it lands.

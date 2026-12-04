@@ -50,7 +50,7 @@ function ConfigViewer({ content, tomlKey, format }: ViewerProps & { format: "TOM
   </div>;
 }
 
-/** A Codex TOML file as a tree, payloads masked, with `tomlKey` revealed and marked. */
+/** A Codex TOML file as a tree, payloads masked, with `tomlKey` expanded and marked (its value stays masked). */
 export function CodexConfigViewer(props: ViewerProps) {
   return <ConfigViewer {...props} format="TOML" />;
 }

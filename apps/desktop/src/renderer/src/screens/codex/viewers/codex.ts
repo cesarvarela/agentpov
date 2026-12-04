@@ -11,9 +11,15 @@ export function codexKeyParts(key: string): string[] {
     .map(part => part.startsWith('"') ? String(JSON.parse(part)) : part);
 }
 
-/** Keep configuration payloads behind the explicitly selected raw Source view. */
+/**
+ * Keep configuration payloads behind the explicitly selected raw Source view.
+ * Every value under `shell_environment_policy.set` is hidden by its path, as
+ * `env` tables are: the variable's name says nothing about what it holds.
+ */
 export function isHiddenCodexValue(key: string): boolean {
-  return codexKeyParts(key).some(part => {
+  const parts = codexKeyParts(key);
+  if (parts.some((part, index) => part === "shell_environment_policy" && parts[index + 1] === "set")) return true;
+  return parts.some(part => {
     if (/(?:_env_var|_env_key|token_limit|max_tokens|context_tokens|max_output_tokens)$/.test(part)) return false;
     return /(?:secret|password|token|api[_-]?key|authorization|credentials)/i.test(part)
       || /^(?:env|(?:http_)?headers|env_http_headers|args|argv|arguments|command(?:_?windows)?|url|.*_url|prompt|notify)$/i.test(part);

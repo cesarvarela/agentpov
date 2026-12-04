@@ -27,6 +27,17 @@ describe("Codex presentation", () => {
     expect(codexDisplayValue("mcp_servers.foo.bearer_token_env_var", "MY_TOKEN")).toBe("MY_TOKEN");
     expect(codexDisplayValue("skills.max_context_tokens", 1000)).toBe("1000");
   });
+  it("masks every value under shell_environment_policy.set by its path, not its name", () => {
+    expect(codexDisplayValue("shell_environment_policy.set.DB_PASS", "secret-db-pass")).toBe("••••••");
+    expect(codexDisplayValue("shell_environment_policy.set.NODE_ENV", "production")).toBe("••••••");
+    expect(codexDisplayValue("profiles.ci.shell_environment_policy.set.DB_URL", "postgres://u:p@h/db")).toBe("••••••");
+    expect(codexDisplayValue("shell_environment_policy", { inherit: "core", set: { DB_PASS: "secret-db-pass" } }))
+      .toBe('{"inherit": core, "set": ••••••}');
+    expect(codexDisplayValue("shell_environment_policy.inherit", "core")).toBe("core");
+    expect(codexDisplayValue("features.set", "on")).toBe("on");
+    expect(codexDisplayValue("set.shell_environment_policy", "on")).toBe("on");
+  });
+
   it("masks executable payloads, URLs and nested credential values", () => {
     for (const key of ["mcp_servers.demo.args", "mcp_servers.demo.url", "hooks.Stop.0.hooks.0.command", "notify"]) {
       expect(codexDisplayValue(key, "sensitive")).toBe("••••••");
@@ -52,6 +63,13 @@ describe("Codex presentation", () => {
     expect(html).not.toContain("secret-");
     expect(render('credentials = { value = "secret-nested" }')).not.toContain("secret-nested");
     expect(render('access_token = "secret-malformed')).not.toContain("secret-malformed");
+    const env = renderToStaticMarkup(createElement(CodexConfigViewer, {
+      ...props, tomlKey: "shell_environment_policy.set.DB_PASS",
+      content: '[shell_environment_policy]\ninherit = "core"\n[shell_environment_policy.set]\nDB_PASS = "secret-env"',
+    }));
+    expect(env).toContain('data-selected-key="shell_environment_policy.set.DB_PASS"');
+    expect(env).not.toContain("secret-env");
+    expect(env).toContain("core");
     const hooks = renderToStaticMarkup(createElement(CodexHooksViewer, { ...props, matches: ["Stop"],
       content: JSON.stringify({ hooks: { Stop: [{ hooks: [{ command: "secret-hook" }] }] } }),
     }));

@@ -106,9 +106,5 @@ node environment without `window.agentpov`.
 
 ## Known-wrong behaviour frozen on purpose
 
-A later fix should be a conscious snapshot change.
-
-- **(d)** Codex shows `[shell_environment_policy.set]` values unmasked under
-  Merged settings. `screen.codex.file-src-api-handler.txt` line 77
-  `User shell_environment_policy.set.DB_PASS hunter2 ~/.codex/config.toml` (also in every Codex
-  folder screen).
+None at present. A later fix to known-wrong behaviour pinned here should be
+a conscious snapshot change, listed here until it lands.

@@ -73,8 +73,8 @@ User sandbox_mode danger-full-access ~/.codex/config.toml ⟨sandbox_mode: dange
 User sandbox_workspace_write.network_access false ~/.codex/config.toml ⟨sandbox_workspace_write.network_access: false⟩
 User projects."/Users/dev/projects/acme".trust_level trusted ~/.codex/config.toml ⟨projects."/Users/dev/projects/acme".trust_level: trusted⟩
 User shell_environment_policy.inherit core ~/.codex/config.toml ⟨shell_environment_policy.inherit: core⟩
-User shell_environment_policy.set.DB_PASS hunter2 ~/.codex/config.toml ⟨shell_environment_policy.set.DB_PASS: hunter2⟩
-User shell_environment_policy.set.NODE_ENV development ~/.codex/config.toml ⟨shell_environment_policy.set.NODE_ENV: development⟩
+User shell_environment_policy.set.DB_PASS •••••• ~/.codex/config.toml ⟨shell_environment_policy.set.DB_PASS: ••••••⟩
+User shell_environment_policy.set.NODE_ENV •••••• ~/.codex/config.toml ⟨shell_environment_policy.set.NODE_ENV: ••••••⟩
 User plugins."linear@openai".enabled true ~/.codex/config.toml ⟨plugins."linear@openai".enabled: true⟩
 User plugins."old@openai".enabled false ~/.codex/config.toml ⟨plugins."old@openai".enabled: false⟩
 User skills.config [{"name": legacy, "enabled": false}] ~/.codex/config.toml ⟨skills.config: [{"name": legacy, "enabled": false}]⟩
