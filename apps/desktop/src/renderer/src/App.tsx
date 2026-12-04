@@ -3,8 +3,6 @@ import { Allotment, LayoutPriority } from "allotment";
 import { AGENTS } from "@agentpov/ui";
 
 import { SUPPORTED_AGENT_IDS } from "./components/AgentSwitcher";
-import { CodexContextView } from "./components/CodexContextView";
-import { ContextView } from "./components/ContextView";
 import { FileTree } from "./components/FileTree";
 import { RemoteDialog } from "./components/RemoteDialog";
 import { SourcePane, SourcePaneEmpty } from "./components/SourcePane";
@@ -19,6 +17,7 @@ import {
   useSidebar,
 } from "./hooks/useSidebar";
 import { useSource } from "./hooks/useSource";
+import { ProviderScreen } from "./screens/registry";
 import { compactPath } from "./lib/paths";
 
 const isMac = window.agentpov?.platform === "darwin";
@@ -237,20 +236,8 @@ export default function App() {
                         Instructions, memory, settings, hooks, skills and MCP servers.
                       </p>
                     </div>
-                  ) : project.context?.agent === "codex" ? (
-                    <CodexContextView
-                      context={project.context}
-                      detail={project.detail}
-                      homeDir={homeDir}
-                      loading={project.loading}
-                      session={project.codexSession}
-                      onSessionChange={project.setCodexSession}
-                      onRefresh={project.refresh}
-                      activeSourceKey={source?.key ?? null}
-                      onOpenSource={openSource}
-                    />
                   ) : (
-                    <ContextView
+                    <ProviderScreen
                       context={project.context}
                       detail={project.detail}
                       folder={folder}
@@ -259,6 +246,9 @@ export default function App() {
                       loading={project.loading}
                       activeSourceKey={source?.key ?? null}
                       onOpenSource={openSource}
+                      codexSession={project.codexSession}
+                      onCodexSessionChange={project.setCodexSession}
+                      onRefresh={project.refresh}
                     />
                   )}
                 </main>

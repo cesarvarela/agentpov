@@ -1,12 +1,13 @@
 import { Fragment, type ReactNode } from "react";
 import type { CodexCapability, CodexContext, CodexSessionOptions, CodexSetting, CodexSource } from "@agentpov/core";
-import type { FileDetail } from "../hooks/useProject";
-import type { SourceTarget } from "../hooks/useSource";
-import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText, codexDisplayValue, codexKey } from "../lib/codex";
-import { basename, dirname, displayPath, formatBytes, languageOf } from "../lib/paths";
-import { BadgedRow, Diagnostics, EmptyRow, FilterableList, GlyphSpacer, LoadingGlyph, OffNote, Panel, RefreshButton, SectionDivider, SettingChip, SKILL_GROUP_THRESHOLD } from "../kit";
-import { CopyError, CopySummaryButton, CoverageNotes, FileTitleButton, FolderTitle, ScreenHeader, ScreenIntro, ScreenScroll, TitleLine, TitleMeta, useCopySummary } from "../frame";
-import { CubeIcon, DocIcon, ExternalLinkIcon, HookIcon, PlayIcon, PluginIcon, SandboxIcon, ShieldIcon, StyleIcon } from "./Icons";
+import type { FileDetail } from "../../hooks/useProject";
+import type { SourceTarget } from "../../hooks/useSource";
+import { codexDisplayValue, codexKey } from "../../lib/codex";
+import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText } from "./codex";
+import { basename, dirname, displayPath, formatBytes, languageOf } from "../../lib/paths";
+import { BadgedRow, Diagnostics, EmptyRow, FilterableList, GlyphSpacer, LoadingGlyph, OffNote, Panel, RefreshButton, SectionDivider, SettingChip, SKILL_GROUP_THRESHOLD } from "../../kit";
+import { CopyError, CopySummaryButton, CoverageNotes, FileTitleButton, FolderTitle, ScreenHeader, ScreenIntro, ScreenScroll, TitleLine, TitleMeta, useCopySummary } from "../../frame";
+import { CubeIcon, DocIcon, ExternalLinkIcon, HookIcon, PlayIcon, PluginIcon, SandboxIcon, ShieldIcon, StyleIcon } from "../../components/Icons";
 
 interface Props {
   context: CodexContext;

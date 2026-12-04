@@ -1,11 +1,12 @@
 import type {} from "../../src/renderer/src/env";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CodexContextView } from "../../src/renderer/src/components/CodexContextView";
+import { CodexContextView } from "../../src/renderer/src/screens/codex";
 import { CodexHooksViewer, TomlViewer } from "../../src/renderer/src/viewers/TomlViewer";
 import { describe, expect, it } from "vitest";
 import { resolveCodexContext } from "@agentpov/core";
-import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText, codexDisplayValue, codexKey } from "../../src/renderer/src/lib/codex";
+import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText } from "../../src/renderer/src/screens/codex";
+import { codexDisplayValue, codexKey } from "../../src/renderer/src/lib/codex";
 import { tomlKeyLine } from "../../src/renderer/src/lib/toml-source";
 import { routeFile } from "@agentpov/core/files";
 

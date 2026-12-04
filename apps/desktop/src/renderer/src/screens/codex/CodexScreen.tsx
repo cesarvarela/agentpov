@@ -1,0 +1,41 @@
+import type { CodexContext, CodexSessionOptions } from "@agentpov/core";
+
+import type { ScreenProps } from "../types";
+import { CodexContextView } from "./CodexContextView";
+
+/** The session preview Codex's screen drives: profile, trust, startup directory. */
+export interface CodexSessionProps {
+  session?: CodexSessionOptions;
+  onSessionChange?: (session: CodexSessionOptions) => void;
+  /** Re-resolve the context. */
+  onRefresh?: () => void;
+}
+
+const noop = () => {};
+
+/** Codex's screen: its own rows and layout, one view for files and folders. */
+export function CodexScreen({
+  context,
+  detail,
+  homeDir,
+  loading,
+  activeSourceKey,
+  onOpenSource,
+  session = {},
+  onSessionChange = noop,
+  onRefresh = noop,
+}: ScreenProps<CodexContext> & CodexSessionProps) {
+  return (
+    <CodexContextView
+      context={context}
+      detail={detail}
+      homeDir={homeDir}
+      loading={loading}
+      session={session}
+      onSessionChange={onSessionChange}
+      onRefresh={onRefresh}
+      activeSourceKey={activeSourceKey}
+      onOpenSource={onOpenSource}
+    />
+  );
+}

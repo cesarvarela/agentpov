@@ -31,11 +31,12 @@ const PROVIDER_IDS = new Set(["claude-code", "codex", "antigravity", "grok-build
 
 /** Count per file, relative to `apps/desktop/src`. */
 const BRANCHING: Record<string, number> = {
-  "renderer/src/App.tsx": 1,
   // The picker's list of every provider, in menu order (measured since the
   // array rule was added; not a new branch).
   "renderer/src/components/AgentSwitcher.tsx": 1,
   "renderer/src/hooks/useProject.ts": 4,
+  // The screen registry: one case per provider, nothing else.
+  "renderer/src/screens/registry.tsx": 4,
 };
 
 const EQUALITY = new Set([

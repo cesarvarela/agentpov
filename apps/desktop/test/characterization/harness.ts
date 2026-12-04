@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { resolveAgentContext, type AgentContext, type AgentId, type CodexContext } from "@agentpov/core";
 import { marksForName, providerFiles, routeFile, type FileRoute } from "@agentpov/core/files";
 
-import { CodexContextView } from "../../src/renderer/src/components/CodexContextView";
+import { CodexContextView } from "../../src/renderer/src/screens/codex";
 import { ContextView } from "../../src/renderer/src/components/ContextView";
 import type { ScreenContext } from "../../src/renderer/src/lib/derive";
 import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
