@@ -21,7 +21,7 @@ export function ScreenHeader({
   tight = false,
   children,
 }: {
-  /** Tighter spacing, for a header without a session-settings block of its own. */
+  /** Tighter spacing (`gap-1` rather than `gap-2.5`), as the folder view draws it. */
   tight?: boolean;
   children: ReactNode;
 }) {
