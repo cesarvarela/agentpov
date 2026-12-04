@@ -1,10 +1,9 @@
 // One app-check session: a fresh temp folder with the fixture project and a
-// fake home, this checkout's dev build launched against them with remote
+// fake home (fixtures/all-providers/kitchen-sink, copied out), this checkout's dev build launched against them with remote
 // debugging on, the fixture folder opened, and everything torn down again.
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { rmSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -64,11 +63,11 @@ export async function startSession({ hidden = true, keep = false, buildCore = tr
     }
 
     stillWanted();
-    // realpath: macOS's tmpdir is a /var symlink, and the app shows real paths.
-    session.tmp = realpathSync(mkdtempSync(join(tmpdir(), "agentpov-app-check-")));
-    session.project = join(session.tmp, "proj");
-    session.home = join(session.tmp, "home");
-    buildFixture({ repoRoot, project: session.project, home: session.home });
+    // A real path under the OS temp folder (the app shows real paths).
+    const fixture = buildFixture();
+    session.tmp = fixture.dir;
+    session.project = fixture.project;
+    session.home = fixture.home;
     log(`fixture in ${session.tmp}`);
 
     const env = {

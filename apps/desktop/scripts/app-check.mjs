@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // app-check: drives this checkout's real desktop dev build over the Chrome
-// DevTools Protocol and checks what it shows for a generated fixture project,
+// DevTools Protocol and checks what it shows for a committed fixture project,
 // across all four providers (Claude Code, Codex, Antigravity, Grok Build).
 // It covers what the desktop unit tests can't, having no DOM: console errors,
 // views rendering, source-pane scrolling, hooks, MCP and permission verdicts.
@@ -17,11 +17,13 @@
 // dev ports.
 //
 // What it does:
-// 1. Builds the fixture into a fresh os.tmpdir() folder: the kitchen-sink
-//    project from .claude/skills/validate-app/scripts/make-fixture.mjs plus
-//    app-check/fixture.mjs's extras, and a fake home with user-level agent
-//    config. Generated at run time on purpose: no agent config files live in
-//    the repo for agents working here to load.
+// 1. Copies the committed fixture fixtures/all-providers/kitchen-sink (the
+//    validate-app kitchen-sink project with the checks' extras for all four
+//    providers, and a fake home with user-level agent config) into a fresh
+//    os.tmpdir() folder with scripts/fixture.mjs, which refuses a folder
+//    inside any git repo and runs `git init` there. Copied out, never opened
+//    in place: inside this repo the app would also see agentpov's own config
+//    and git root. app-check/fixture.mjs names what the checks look for.
 // 2. Launches `node scripts/dev-app.mjs dev --remoteDebuggingPort <port>`
 //    with HOME (and the app's userData) inside that folder, and
 //    AGENTPOV_HIDDEN=1 unless --show (src/main/index.ts: the window is never
