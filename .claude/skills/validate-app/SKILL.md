@@ -111,8 +111,8 @@ node $V/scripts/compare.mjs $S/app.json $S/agent.json
 
 Pass the same `--config-dir` to both, or neither: it swaps the user layer.
 
-- `app-view` makes the same `resolveContext` call the desktop main process
-  makes. Pass `--dir` when the target is a directory.
+- `app-view` makes the same `resolveAgentContext` call the desktop main
+  process makes. Pass `--dir` when the target is a directory.
 - The adapter runs the real agent. `notes.md` says which fields are exact and
   which are the model's self-report, and what side effects running it has —
   heed them before running on a folder you haven't seen.
@@ -145,9 +145,14 @@ the docs listed in `notes.md`:
 - **MCP state**: `enabled` / `disabled` / `unapproved` right per the
   approval settings?
 - **What the UI does with it**: if a category looks right in `app.json` but
-  the user says the app shows otherwise, check
-  `apps/desktop/src/renderer/src/lib/derive.ts` — it filters and regroups
-  before anything renders.
+  the user says the app shows otherwise, check the provider's
+  `packages/core/src/providers/<id>/conclusions.ts` (verdicts, rule notes,
+  which rules aim at a selected folder, wording; `app.json` leaves the
+  conclusions out) and then its screen in
+  `apps/desktop/src/renderer/src/screens/<id>/`, which picks and groups the
+  entries before the shared kit draws them. `pnpm -F @agentpov/desktop dev`
+  with `#gallery` (or Cmd/Ctrl+Shift+G) shows every provider's screen side by
+  side for the selected target.
 
 ### 4. Sweep for new surfaces
 
@@ -157,8 +162,7 @@ newer, find the changelog entries between the two (`notes.md` says where;
 for a subagent, pass an explicit model — `sonnet` at low effort is enough)
 that touch where the agent reads instructions, memory, settings, permissions,
 hooks, skills, subagents, MCP servers or plugins. Check each against
-`packages/core/src/providers/<agent>/` (types in `claude-code/types.ts`,
-`codex/types.ts`) and report the ones the app doesn't model as
+`packages/core/src/providers/<agent>/` (types in its `types.ts`) and report the ones the app doesn't model as
 **NEW**. Also flag documented settings keys or frontmatter fields the app
 parses the old way.
 

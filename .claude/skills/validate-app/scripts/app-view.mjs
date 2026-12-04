@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// What the app shows: runs the same resolveContext call the desktop main
+// What the app shows: runs the same resolveAgentContext call the desktop main
 // process makes (apps/desktop/src/main/index.ts, "context:resolve") and prints
 // it as compact JSON, file contents dropped.
 //

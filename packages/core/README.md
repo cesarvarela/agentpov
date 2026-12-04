@@ -3,25 +3,48 @@
 The resolution engine behind agentpov. Given a project folder and a file
 inside it, it answers: **what does a coding agent actually see here?**
 
-This is implemented. `resolveContext(folder, file, options)` is async, reads
-everything through an injected `FileSystemReader`, and returns a fully
-populated `ResolvedContext`. The types in `src/kernel/types.ts` and `src/providers/claude-code/types.ts` are the contract.
-
-For Codex, use `resolveCodexContext`, or dispatch through
-`resolveAgentContext("codex" | "claude-code" | "antigravity" | "grok-build", folder, target, options)`.
-Codex has a separate result type so Claude permission semantics never leak into
-its preview. See [Codex coverage and inputs](CODEX.md). Antigravity and Grok
-Build return the same `ResolvedContext` as Claude Code. See
-[Antigravity coverage](ANTIGRAVITY.md) and [Grok Build coverage](GROK.md).
+`resolveAgentContext(agent, folder, target, options)` is async, reads
+everything through an injected `FileSystemReader`, and returns the context of
+the agent asked for: `ClaudeCodeContext`, `CodexContext`, `AntigravityContext`
+or `GrokBuildContext`, told apart by `agent`. Each provider's `types.ts` is
+its contract; `src/kernel/types.ts` holds only what every provider shares.
+`resolveContext(folder, file, options)` is the older entry point (Claude Code,
+or Antigravity and Grok Build through `options.agent`).
 
 ```ts
-import { resolveContext, createNodeFileSystem } from "@agentpov/core";
+import { resolveAgentContext, createNodeFileSystem } from "@agentpov/core";
 
-const context = await resolveContext("/projects/acme/shop-api", "src/api/payments.ts", {
+const context = await resolveAgentContext("claude-code", "/projects/acme/shop-api", "src/api/payments.ts", {
   fs: createNodeFileSystem(),
   homeDir: os.homedir(),
 });
 ```
+
+Coverage per agent: [Codex](CODEX.md), [Antigravity](ANTIGRAVITY.md),
+[Grok Build](GROK.md); what no provider models yet: [NOT-MODELED.md](NOT-MODELED.md).
+
+## Layout
+
+- `src/kernel/` — provider-neutral helpers (paths, globs, JSON, the base run)
+  and the shared types. It knows no provider.
+- `src/providers/<id>/` — one folder per agent (`claude-code`, `codex`,
+  `antigravity`, `grok-build`). It may import `kernel/` and
+  `providers/provider.ts`, never another provider. Its `index.ts` exports a
+  `Provider`: `resolve`, `optionsFromEnv` (e.g. `CLAUDE_CONFIG_DIR`,
+  `CODEX_HOME`) and, when its screen keeps a session, `optionsFromSession`
+  (Codex's profile, trust and startup-directory preview). Its `files.ts`
+  exports a `ProviderFiles`: the picker `hint`, the file-tree marks, and which
+  viewer each of its config files gets.
+- `src/providers/<id>/conclusions.ts` — what the app's screen shows, decided
+  here rather than in the renderer: verdicts, rule notes, which rules aim at a
+  selected folder, session chips, wording. Each provider has its own
+  conclusions type (`ClaudeCodeConclusions`, …).
+- `src/providers/registry.ts` — every provider by id; `src/files.ts`
+  (`@agentpov/core/files`) — every provider's renderer-safe `files.ts`, in the
+  same order, with `providerIds`. These two and `src/index.ts` are the only
+  places that list the providers.
+
+`test/boundaries.test.ts` enforces the import rules.
 
 `file` may be absolute or relative to `folder`; the result always reports it
 as absolute. Missing files are never errors — anything present but unusable
@@ -29,7 +52,7 @@ as absolute. Missing files are never errors — anything present but unusable
 
 ## What it collects
 
-`resolveContext` collects, with provenance for every item:
+For Claude Code the resolver collects, with provenance for every item:
 
 - **Memory / instructions** — every `CLAUDE.md` that applies to `file`: the
   enterprise-managed one, the user's `~/.claude/CLAUDE.md`, the project root
@@ -83,11 +106,10 @@ then each folder from the filesystem root down to the target (`CLAUDE.md`,
   place that talks to `node:fs`.
 - **Provenance always.** Every entry carries the absolute path and layer it came
   from — the UI is built entirely around "why is this here?".
-- **One result type, Claude-shaped for now.** `ResolvedContext` was written for
-  Claude Code: `EffectiveSettings`, `SandboxSummary`, output styles and
-  workflows are Claude session concepts that Antigravity and Grok Build fill
-  with defaults, and Codex returns its own `CodexContext`. Splitting the
-  Claude-only fields out is pending.
+- **One result type per agent.** Each provider returns its own context and
+  conclusions. Antigravity's and Grok Build's still carry some Claude-shaped
+  session fields (`EffectiveSettings`, output styles, workflows), filled with
+  defaults where the agent has no such concept.
 
 ## Scripts
 

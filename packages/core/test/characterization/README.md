@@ -3,7 +3,11 @@
 Safety net for the provider refactor. `resolver.test.ts` calls only the public
 `resolveAgentContext` and writes the full result, as JSON, to
 `__snapshots__/<provider>.<target>.json`. A behaviour-neutral refactor must
-leave every file here unchanged.
+leave every file here unchanged. A deliberate addition shows up as new keys
+and nothing else: `conclusions.ruleAimsAtFolder`, for one, moved the folder
+view's "matches this folder" decision from the renderer into each provider's
+`conclusions.ts`. Update with `npx vitest run test/characterization -u` from
+`packages/core`, and check that the diff only adds lines.
 
 Fixtures (`fixtures/*.ts`) are import-free data: an in-memory file map with
 fixed absolute POSIX paths, `platform: "darwin"`, `homeDir: /Users/dev`,

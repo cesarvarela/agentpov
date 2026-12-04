@@ -24,7 +24,9 @@ snapshots alone.
   session chips, the sandbox panel title and rows, section headings with
   counts, per-row state labels (overridden, shadowed, disabled, ignored,
   matches this file/folder, needs approval), empty-state sentences and
-  diagnostics.
+  diagnostics. Which rules match a selected folder is decided in core
+  (`conclusions.ruleAimsAtFolder`, pinned in the core snapshots too); the
+  screens only draw it.
 - `markup.test.ts` → `__snapshots__/markup.<provider>.<target>.html` (and
   `markup.<provider>.empty.<target>.html`): the same fixtures, targets and
   `renderScreen` call as `screens.test.ts`, but the full
@@ -96,7 +98,9 @@ A later fix should be a conscious snapshot change.
   rule text, and the losing allow still reads "matches this file".
   `screen.grok-build.file-src-api-handler.txt` line 18
   `DENY Read(src/**) from Read(src/**) …` (repeats the Read verdict on line 16) and line 22
-  `allow Read(src/api/**) Project … matches this file`.
+  `allow Read(src/api/**) Project … matches this file`. The repeat comes from
+  the kit's `VerdictRows` (`kit/sections/permissions.tsx`), which drops a deny
+  rule only when its text equals the verdict's `Tool(path)` call.
 - **(d)** Codex shows `[shell_environment_policy.set]` values unmasked under
   Merged settings. `screen.codex.file-src-api-handler.txt` line 77
   `User shell_environment_policy.set.DB_PASS hunter2 ~/.codex/config.toml` (also in every Codex
