@@ -23,7 +23,7 @@ const DEBUG_PORT_OFFSET = 5000;
  * Sets everything up and returns the session. `log` prints progress. On any
  * failure part-way it tears down what it already started before rethrowing.
  */
-export async function startSession({ keep = false, buildCore = true, verbose = false, log = () => {}, onSession = () => {} } = {}) {
+export async function startSession({ hidden = true, keep = false, buildCore = true, verbose = false, log = () => {}, onSession = () => {} } = {}) {
   const checkout = checkoutInfo(appDir);
   const rendererPort = checkout.desktopPort;
   const debugPort = rendererPort + DEBUG_PORT_OFFSET;
@@ -34,6 +34,7 @@ export async function startSession({ keep = false, buildCore = true, verbose = f
     tmp: null,
     project: null,
     home: null,
+    bundle: null,
     app: null,
     page: null,
     keep,
@@ -55,6 +56,7 @@ export async function startSession({ keep = false, buildCore = true, verbose = f
       }
     }
     const { bundle, identity } = devBundle(appDir, checkout.appName);
+    session.bundle = bundle;
 
     if (buildCore) {
       log("building @agentpov/core (the desktop app bundles it from dist)");
@@ -77,9 +79,11 @@ export async function startSession({ keep = false, buildCore = true, verbose = f
       AGENTPOV_WORKTREE: checkout.worktree ?? "",
       AGENTPOV_DATA_DIR: join(session.home, "Library", "Application Support", checkout.appName),
       AGENTPOV_SIGN_IDENTITY: identity,
+      // No window, no Dock icon, no focus taken (src/main/index.ts).
+      ...(hidden ? { AGENTPOV_HIDDEN: "1" } : {}),
     };
     // Agent config the real shell may point elsewhere.
-    for (const key of ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "GEMINI_CLI_HOME", "XDG_CONFIG_HOME", "ELECTRON_EXEC_PATH"]) delete env[key];
+    for (const key of [...(hidden ? [] : ["AGENTPOV_HIDDEN"]), "CLAUDE_CONFIG_DIR", "CODEX_HOME", "GEMINI_CLI_HOME", "XDG_CONFIG_HOME", "ELECTRON_EXEC_PATH"]) delete env[key];
 
     stillWanted();
     log(`launching ${checkout.appName} (renderer ${rendererPort}, debugging ${debugPort})`);

@@ -5,14 +5,16 @@
 // It covers what the desktop unit tests can't, having no DOM: console errors,
 // views rendering, source-pane scrolling, hooks, MCP and permission verdicts.
 //
-//   pnpm -F @agentpov/desktop check:app [--keep] [--verbose] [--no-build]
+//   pnpm -F @agentpov/desktop check:app [--show] [--keep] [--verbose] [--no-build]
 //
+//   --show      show the app's window (for debugging); by default it runs
+//               hidden: no window, no Dock icon, never takes focus
 //   --keep      leave the temp folder (fixture project + fake home) behind
 //   --verbose   echo the dev build's output
 //   --no-build  skip `pnpm -F @agentpov/core build` (the app bundles core from dist)
 //
-// Not part of `pnpm test`: it needs Electron, a display (macOS; a window opens
-// and closes) and this checkout's free dev ports.
+// Not part of `pnpm test`: it needs Electron, macOS and this checkout's free
+// dev ports.
 //
 // What it does:
 // 1. Builds the fixture into a fresh os.tmpdir() folder: the kitchen-sink
@@ -21,13 +23,17 @@
 //    config. Generated at run time on purpose: no agent config files live in
 //    the repo for agents working here to load.
 // 2. Launches `node scripts/dev-app.mjs dev --remoteDebuggingPort <port>`
-//    with HOME (and the app's userData) inside that folder. The debugging port
+//    with HOME (and the app's userData) inside that folder, and
+//    AGENTPOV_HIDDEN=1 unless --show (src/main/index.ts: the window is never
+//    shown and isn't throttled, the Dock icon is hidden). The debugging port
 //    is this checkout's renderer port (scripts/checkout.mjs) + 5000, so
 //    checkouts never collide; it fails fast if either port is taken.
 // 3. Opens the fixture by making it the one recent project in localStorage
 //    and clicking it on the welcome screen (no native dialog).
 // 4. Runs app-check/checks.mjs's checks, one PASS/FAIL line each with what
-//    it saw; exits 1 if any fail.
+//    it saw; exits 1 if any fail. Hidden, one more line from
+//    app-check/focus.mjs: sampled every 0.5s from launch to the last check,
+//    the app was never frontmost and had no window on screen.
 // 5. Quits the app it started (its process group, then anything left running
 //    from this checkout's dev bundle), frees the port and removes the temp
 //    folder, also on failure, Ctrl-C or the overall deadline.
@@ -40,17 +46,19 @@
 
 import { CHECKS } from "./app-check/checks.mjs";
 import { FIXTURE } from "./app-check/fixture.mjs";
+import { watchFocus } from "./app-check/focus.mjs";
 import { startSession, stopSession } from "./app-check/session.mjs";
 
 const args = process.argv.slice(2);
-const known = new Set(["--keep", "--verbose", "--no-build"]);
+const known = new Set(["--show", "--keep", "--verbose", "--no-build"]);
 const unknown = args.filter((arg) => !known.has(arg));
 if (unknown.length > 0) {
-  console.error(`app-check: unknown argument ${unknown.join(" ")}\nusage: app-check.mjs [--keep] [--verbose] [--no-build]`);
+  console.error(`app-check: unknown argument ${unknown.join(" ")}\nusage: app-check.mjs [--show] [--keep] [--verbose] [--no-build]`);
   process.exit(2);
 }
 const keep = args.includes("--keep");
 const verbose = args.includes("--verbose");
+const hidden = !args.includes("--show");
 
 /** Everything, launch included, must finish within this. */
 const DEADLINE_MS = 6 * 60_000;
@@ -94,13 +102,18 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
 const deadline = setTimeout(() => void finish(1, `gave up after ${DEADLINE_MS / 60_000} minutes`), DEADLINE_MS);
 deadline.unref();
 
+let focus = null;
 try {
   session = await startSession({
+    hidden,
     keep,
     verbose,
     buildCore: !args.includes("--no-build"),
     log: say,
-    onSession: (started) => (session = started),
+    onSession: (started) => {
+      session = started;
+      if (hidden) focus = watchFocus({ bundle: () => started.bundle, appName: started.checkout.appName });
+    },
   });
 } catch (error) {
   await finish(1, `setup failed: ${error.message}`);
@@ -156,6 +169,13 @@ for (const [name, check] of CHECKS) {
   }
 }
 
+if (focus && !finishing) {
+  const result = await focus.stop();
+  if (!result.ok) failed++;
+  console.log(`${result.ok ? "PASS" : "FAIL"}  hidden: never frontmost, no window on screen: ${result.evidence}`);
+}
+
 if (finishing) await finishing;
-say(failed === 0 ? `all ${CHECKS.length} checks passed` : `${failed} check(s) failed`);
+const total = CHECKS.length + (focus ? 1 : 0);
+say(failed === 0 ? `all ${total} checks passed` : `${failed} check(s) failed`);
 await finish(failed === 0 ? 0 : 1);
