@@ -7,9 +7,6 @@ import type {
 } from "@agentpov/core";
 
 import {
-  contextMarkdown,
-  effectiveItems,
-  explainLines,
   hookScope,
   instructionEntries,
   matchingDenyRules,
@@ -18,6 +15,7 @@ import {
   pluginContributions,
   sessionSettings,
   verdictFor,
+  verdictToolsFor,
   winningRuleFor,
 } from "../../src/renderer/src/lib/derive";
 
@@ -177,7 +175,6 @@ describe("verdicts", () => {
     const ctx = context({ defaultVerdicts: defaults });
     expect(verdictFor(ctx, "Edit")).toBe("allow");
     expect(verdictFor(ctx, "Read")).toBe("allow");
-    expect(contextMarkdown(ctx, HOME)).toContain("Edit(src/a.ts): ALLOW");
 
     const denied = context({ defaultVerdicts: defaults, permissions: [rule("Edit(src/**)", "deny")] });
     expect(verdictFor(denied, "Edit")).toBe("deny");
@@ -258,7 +255,6 @@ describe("plugins and session", () => {
     expect(verdictFor(ctx, "Read")).toBe("deny");
     expect(winningRuleFor(ctx, "Read")?.rule).toBe("Read(src/**)");
     expect(matchingDenyRules(ctx).map((item) => item.rule)).toEqual(["Read(src/**)"]);
-    expect(explainLines(ctx, HOME)[0]?.text).not.toContain("highest-layer");
   });
 
   it("handles Antigravity verdicts, gemini-md instructions and empty copy", () => {
@@ -314,10 +310,8 @@ describe("plugins and session", () => {
     expect(verdictFor(strictAgy, "read_file")).toBe("ask");
     expect(verdictFor(strictAgy, "write_file")).toBe("ask");
 
-    const md = contextMarkdown(defaultAgy, HOME);
-    expect(md).toContain("- read_file(src/a.ts): ALLOW");
-    expect(md).toContain("- write_file(src/a.ts): ALLOW");
-    expect(md).not.toContain("- Edit(");
+    // Its verdict rows are read_file and write_file, never Edit.
+    expect(verdictToolsFor(defaultAgy)).toEqual(["read_file", "write_file"]);
   });
 
   it("lists the mode always and other switches only when not default", () => {
@@ -349,48 +343,11 @@ describe("plugins and session", () => {
   });
 });
 
-describe("summaries", () => {
-  it("leaves out-of-play entries off the tool surface count", () => {
-    const base = { path: "/p", layer: "project" as const };
-    const ctx = context({
-      skills: [
-        { ...base, name: "a", shortName: "a", source: "project" },
-        { ...base, name: "b", shortName: "b", source: "project", disabled: "skillOverrides" },
-      ],
-      mcpServers: [
-        { ...base, name: "db", transport: "stdio", state: "blocked", reason: "deniedMcpServers" },
-      ],
-    });
-    const surface = effectiveItems(ctx, HOME).find((item) =>
-      item.title.startsWith("Tool surface"),
-    );
-    expect(surface?.title).toBe(
-      "Tool surface: 1 skill, 0 subagents, 0 MCP servers (2 more shadowed, disabled or blocked)",
-    );
-  });
-
-  it("exports plugins, ignored rules and blocked servers", () => {
+describe("ignored rules", () => {
+  it("leaves an ignored Write(path) deny out of the Write verdict", () => {
     const ctx = context({
       permissions: [rule("Write(src/**)", "deny", { ignored: "never consulted" })],
-      plugins: [
-        {
-          path: "/c/plugins/installed_plugins.json",
-          layer: "user",
-          id: "tools@market",
-          name: "tools",
-          origin: "marketplace",
-          enabled: false,
-          reason: "disabled by enabledPlugins",
-        },
-      ],
-      mcpServers: [
-        { path: "/p", layer: "managed", name: "db", transport: "stdio", state: "blocked", reason: "deniedMcpServers" },
-      ],
     });
-    const markdown = contextMarkdown(ctx, HOME);
-    expect(markdown).toContain("(ignored: never consulted; matches this file)");
-    expect(markdown).toContain("- OFF tools@market — disabled by enabledPlugins");
-    expect(markdown).toContain("- MCP db blocked: deniedMcpServers");
-    expect(markdown).toContain("- Write(src/a.ts): ASK");
+    expect(verdictFor(ctx, "Write")).toBe("ask");
   });
 });

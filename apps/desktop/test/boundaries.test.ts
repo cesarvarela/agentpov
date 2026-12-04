@@ -26,7 +26,7 @@ const BRANCHING: Record<string, number> = {
   "renderer/src/components/FolderContextView.tsx": 3,
   "renderer/src/components/SandboxPanel.tsx": 1,
   "renderer/src/hooks/useProject.ts": 4,
-  "renderer/src/lib/derive.ts": 15,
+  "renderer/src/lib/derive.ts": 10,
 };
 
 const EQUALITY = new Set([
