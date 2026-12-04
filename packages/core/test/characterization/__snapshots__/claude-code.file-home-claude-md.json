@@ -707,5 +707,124 @@
   ],
   "diagnostics": [
     "/Library/Application Support/ClaudeCode/managed-settings.d/20-broken.json: invalid JSON"
-  ]
+  ],
+  "conclusions": {
+    "verdicts": [
+      {
+        "tool": "Edit",
+        "decision": "ask",
+        "reason": "no rule matches · protected path, so acceptEdits still prompts"
+      },
+      {
+        "tool": "Read",
+        "decision": "deny",
+        "reason": "no rule matches · the file tools refuse reads outside the working directories (/Users/dev/.claude/settings.json)"
+      },
+      {
+        "tool": "Write",
+        "decision": "ask",
+        "reason": "no rule matches · protected path, so acceptEdits still prompts"
+      }
+    ],
+    "denyRules": [],
+    "ruleNotes": [
+      {
+        "tone": "muted",
+        "text": "cannot be overridden"
+      },
+      {
+        "tone": "muted",
+        "text": "User rule"
+      },
+      {
+        "tone": "muted",
+        "text": "User rule"
+      },
+      {
+        "tone": "muted",
+        "text": "Project rule"
+      },
+      {
+        "tone": "muted",
+        "text": "ignored: Claude Code never consults Write(path) rules; use Edit(...) or Read(...)"
+      },
+      {
+        "tone": "muted",
+        "text": "Project rule"
+      },
+      {
+        "tone": "muted",
+        "text": "Project rule"
+      },
+      {
+        "tone": "muted",
+        "text": "Project rule"
+      },
+      {
+        "tone": "muted",
+        "text": "Local rule"
+      }
+    ],
+    "sessionChips": [
+      {
+        "id": "permissionMode",
+        "label": "mode",
+        "value": "acceptEdits",
+        "setting": {
+          "key": "permissions.defaultMode",
+          "source": {
+            "path": "/Users/dev/.claude/settings.json",
+            "layer": "user"
+          }
+        }
+      },
+      {
+        "id": "outputStyle",
+        "label": "output style",
+        "value": "terse",
+        "setting": {
+          "key": "outputStyle",
+          "source": {
+            "path": "/Users/dev/projects/acme/.claude/settings.json",
+            "layer": "project"
+          }
+        }
+      }
+    ],
+    "sandbox": {
+      "title": "Bash sandbox",
+      "note": "Bash commands only · Read, Edit and Write follow permission rules",
+      "off": "Off. Bash commands run unsandboxed, under permission rules only.",
+      "command": "Bash",
+      "flags": [
+        {
+          "id": "autoAllowBashIfSandboxed",
+          "label": "auto-allow Bash",
+          "value": "on",
+          "setting": {
+            "key": "sandbox.autoAllowBashIfSandboxed"
+          }
+        },
+        {
+          "id": "allowUnsandboxedCommands",
+          "label": "unsandboxed retry",
+          "value": "on",
+          "setting": {
+            "key": "sandbox.allowUnsandboxedCommands"
+          }
+        }
+      ]
+    },
+    "showEmptyMemory": true,
+    "text": {
+      "noInstructions": {
+        "file": "No CLAUDE.md or AGENTS.md applies to this file.",
+        "folder": "No CLAUDE.md or AGENTS.md applies to this folder."
+      },
+      "trust": "The Claude Code lens assumes workspace trust when resolving project configuration.",
+      "folderIntro": "What Claude Code sees before it touches any file here.",
+      "editHooks": "on Edit of this path",
+      "noEditHooks": "No hooks fire on an Edit of this file."
+    }
+  }
 }

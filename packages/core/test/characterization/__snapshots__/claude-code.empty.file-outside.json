@@ -84,5 +84,71 @@
       "reason": "Claude Code prompts before edits"
     }
   ],
-  "diagnostics": []
+  "diagnostics": [],
+  "conclusions": {
+    "verdicts": [
+      {
+        "tool": "Edit",
+        "decision": "ask",
+        "reason": "no rule matches · Claude Code prompts before edits"
+      },
+      {
+        "tool": "Read",
+        "decision": "ask",
+        "reason": "no rule matches · outside the working directories, so Claude Code will prompt"
+      },
+      {
+        "tool": "Write",
+        "decision": "ask",
+        "reason": "no rule matches · Claude Code prompts before edits"
+      }
+    ],
+    "denyRules": [],
+    "ruleNotes": [],
+    "sessionChips": [
+      {
+        "id": "permissionMode",
+        "label": "mode",
+        "value": "default",
+        "setting": {
+          "key": "permissions.defaultMode"
+        }
+      }
+    ],
+    "sandbox": {
+      "title": "Bash sandbox",
+      "note": "Bash commands only · Read, Edit and Write follow permission rules",
+      "off": "Off. Bash commands run unsandboxed, under permission rules only.",
+      "command": "Bash",
+      "flags": [
+        {
+          "id": "autoAllowBashIfSandboxed",
+          "label": "auto-allow Bash",
+          "value": "on",
+          "setting": {
+            "key": "sandbox.autoAllowBashIfSandboxed"
+          }
+        },
+        {
+          "id": "allowUnsandboxedCommands",
+          "label": "unsandboxed retry",
+          "value": "on",
+          "setting": {
+            "key": "sandbox.allowUnsandboxedCommands"
+          }
+        }
+      ]
+    },
+    "showEmptyMemory": true,
+    "text": {
+      "noInstructions": {
+        "file": "No CLAUDE.md or AGENTS.md applies to this file.",
+        "folder": "No CLAUDE.md or AGENTS.md applies to this folder."
+      },
+      "trust": "The Claude Code lens assumes workspace trust when resolving project configuration.",
+      "folderIntro": "What Claude Code sees before it touches any file here.",
+      "editHooks": "on Edit of this path",
+      "noEditHooks": "No hooks fire on an Edit of this file."
+    }
+  }
 }
