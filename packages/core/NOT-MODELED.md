@@ -1,7 +1,9 @@
 # What the resolver doesn't model yet
 
 Checked against Claude Code 2.1.280 (docs as of 2.1.283); local-settings
-precedence, the `cc-plugin-agents-md` plugin ID and the no-rule verdicts were
+precedence, the `cc-plugin-agents-md` plugin ID, the no-rule verdicts, the
+order of rules and built-in safety checks, the read-block exemptions, a
+plugin's two IDs across settings files and symlinked instruction files were
 rechecked against 2.1.329 and its docs. Everything else the
 docs describe for instructions, settings, permissions, hooks, skills,
 subagents, MCP, plugins, output styles, workflows and the Bash sandbox is
