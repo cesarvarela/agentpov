@@ -29,15 +29,35 @@ pnpm -F @agentpov/core build
 node .claude/skills/validate-app/agents/codex/view.mjs
 ```
 
-The runner creates temporary projects, compares startup, instruction selection,
-fixture skills and settings, and exits nonzero on differences. It accepts no
-project arguments. See [Codex validation](agents/codex/notes.md) for coverage.
-The remaining headless-session steps apply to Claude Code and Antigravity.
+The runner copies each committed case in `fixtures/codex/` to a temporary
+folder, compares startup, instruction selection, fixture skills and settings,
+and exits nonzero on differences. It accepts no project arguments. See
+[Codex validation](agents/codex/notes.md) for coverage. The remaining
+headless-session steps apply to Claude Code and Antigravity. Grok Build has
+fixtures (`fixtures/grok-build/`) but no adapter here yet, so no headless
+comparison.
 
-One target proves little. For a full check, build both fixtures fresh in the
-scratchpad — never inside a repo, or that repo leaks into them. Each file in
-them says what it tests; hooks only log to `.hooks.log` and MCP servers never
+One target proves little. For a full check, use the committed fixtures in
+`fixtures/` (`pnpm fixture list`; what each covers is in
+[fixtures/README.md](../../../fixtures/README.md)). Never use them in place:
+inside this repo an agent also loads agentpov's own config. `pnpm fixture run`
+copies one to a temp folder outside any repo, runs a command there with the
+fixture's config dir in the environment (`CLAUDE_CONFIG_DIR`,
+`AGENTPOV_FIXTURE_CONFIG_ANTIGRAVITY`, …) and deletes it afterwards. Each
+file says what it tests; hooks only log to `.hooks.log` and MCP servers never
 connect, so running an agent there is harmless.
+
+```bash
+V=$PWD/.claude/skills/validate-app   # absolute: the command runs in the copy
+pnpm fixture run claude-code/kitchen-sink -- sh -c '
+  node '$V'/scripts/app-view.mjs . src/api/handler.ts --config-dir "$CLAUDE_CONFIG_DIR" > '$S'/app.json &&
+  node '$V'/agents/claude-code/view.mjs . src/api/handler.ts --config-dir "$CLAUDE_CONFIG_DIR" > '$S'/agent.json'
+node $V/scripts/compare.mjs $S/app.json $S/agent.json
+```
+
+To keep a copy for several runs, copy them into the scratchpad with the
+same scripts as before (they now copy the committed fixtures and print the
+folder to open):
 
 ```bash
 node $V/scripts/make-fixture.mjs $S/kitchen-sink --config $S/config --force
@@ -73,7 +93,8 @@ this repo does.
 ```
 scripts/app-view.mjs     what the app shows (shared)
 scripts/compare.mjs      diffs the app against any adapter's view (shared)
-scripts/make-fixture.mjs builds a project that exercises every surface (shared)
+scripts/make-fixture.mjs copies a committed fixture (fixtures/claude-code, or
+                         fixtures/antigravity with --agent antigravity) to a path
 agents/<id>/view.mjs     runs the agent headless, prints the common view
 agents/<id>/notes.md     how the adapter works, what to trust, docs, limits
 agents/<id>/ignore.json   accepted differences + last version validated

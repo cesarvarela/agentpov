@@ -8,7 +8,8 @@ permissions, `--output-format stream-json --include-hook-events`,
 logs every instruction file Claude Code loads. One short Sonnet session.
 
 `--config-dir <dir>` runs it with `CLAUDE_CONFIG_DIR=<dir>`, an isolated user
-config (build one with `make-fixture.mjs --config <dir>`), and `app-view.mjs`
+config (copy one with `make-fixture.mjs --config <dir>`, or use
+`$CLAUDE_CONFIG_DIR` under `pnpm fixture run claude-code/kitchen-sink`), and `app-view.mjs`
 takes the same flag. There's no login in that dir, so the model never runs:
 the init event and the session-start `InstructionsLoaded` events still arrive
 (exact), but `afterRead`, `read` and the self-report are `null`/empty.

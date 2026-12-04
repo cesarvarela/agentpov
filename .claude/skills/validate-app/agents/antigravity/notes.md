@@ -23,7 +23,11 @@ Combines exact CLI queries with a short headless `agy -p` session in `<folder>`:
 
 ## Fixtures
 
-Build throwaway Antigravity fixtures outside any git repo (in the scratchpad):
+The fixtures are committed in `fixtures/antigravity/` (`kitchen-sink`, with its
+global config tree in `home/.gemini/config`, and `nested`). Run a command in a
+temp copy with `pnpm fixture run antigravity/kitchen-sink -- <command>` (the
+config tree is in `$AGENTPOV_FIXTURE_CONFIG_ANTIGRAVITY`), or copy them
+outside any git repo (in the scratchpad):
 
 ```bash
 node .claude/skills/validate-app/scripts/make-fixture.mjs $S/agy-kitchen-sink --agent antigravity --config $S/agy-config --force

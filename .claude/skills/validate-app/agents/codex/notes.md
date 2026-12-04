@@ -7,8 +7,9 @@ pnpm -F @agentpov/core build
 node .claude/skills/validate-app/agents/codex/view.mjs
 ```
 
-The runner builds fresh temporary repositories and isolated user homes. It
-cleans them up at exit, prints the scenario and mismatched fields, and exits
+The runner copies each case in `fixtures/codex/` (a repository and an isolated
+user home) to a fresh temporary folder with `scripts/fixture.mjs`. It
+cleans them up after each case, prints the scenario and mismatched fields, and exits
 nonzero on differences or a version mismatch. The fixtures contain no hooks or credentials. The invalid MCP fixture uses a
 nonexistent executable and a port-zero loopback URL. The CLI rejects the
 mixed transport while decoding configuration, before tool startup. The native side uses
