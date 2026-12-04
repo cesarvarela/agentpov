@@ -626,5 +626,119 @@
   },
   "diagnostics": [
     "/Users/dev/projects/acme/.agents/rules/bad.md: skipped by Antigravity — rules/*.md requires frontmatter trigger (always_on | model_decision | glob | manual)"
-  ]
+  ],
+  "conclusions": {
+    "verdicts": [
+      {
+        "tool": "read_file",
+        "decision": "allow",
+        "rule": {
+          "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+          "layer": "user",
+          "rule": "read_file(src)"
+        }
+      },
+      {
+        "tool": "write_file",
+        "decision": "allow",
+        "rule": {
+          "path": "/Users/dev/.gemini/config/projects/proj-1.json",
+          "layer": "local",
+          "rule": "write_file(src/api)"
+        }
+      }
+    ],
+    "denyRules": [],
+    "ruleNotes": [
+      {
+        "tone": "muted",
+        "text": "User rule"
+      },
+      {
+        "tone": "muted",
+        "text": "User rule"
+      },
+      {
+        "tone": "muted",
+        "text": "User rule"
+      },
+      {
+        "tone": "overridden",
+        "text": "overridden by ask in local settings"
+      },
+      {
+        "tone": "allow"
+      },
+      {
+        "tone": "muted",
+        "text": "Local rule"
+      },
+      {
+        "tone": "muted",
+        "text": "Local rule"
+      },
+      {
+        "tone": "allow"
+      },
+      {
+        "tone": "muted",
+        "text": "Local rule"
+      }
+    ],
+    "sessionChips": [
+      {
+        "id": "permissionMode",
+        "label": "mode",
+        "value": "auto",
+        "setting": {
+          "key": "agentMode",
+          "source": {
+            "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+            "layer": "user"
+          },
+          "note": "Antigravity CLI setting"
+        }
+      }
+    ],
+    "sandbox": {
+      "title": "Terminal sandbox",
+      "note": "Terminal commands only · read_file and write_file follow permission rules",
+      "off": "Off. Terminal commands run unsandboxed, under permission rules only.",
+      "command": "Terminal",
+      "flags": [
+        {
+          "id": "autoAllowBashIfSandboxed",
+          "label": "auto-allow commands",
+          "value": "on",
+          "setting": {
+            "key": "agentMode",
+            "source": {
+              "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
+              "layer": "user"
+            }
+          }
+        },
+        {
+          "id": "allowUnsandboxedCommands",
+          "label": "unsandboxed retry",
+          "value": "on",
+          "setting": {
+            "key": "allowUnsandboxedCommands",
+            "note": "commands outside the sandbox prompt (or are evaluated in auto mode)"
+          }
+        }
+      ]
+    },
+    "showEmptyMemory": false,
+    "text": {
+      "noInstructions": {
+        "file": "No AGENTS.md or GEMINI.md applies to this file.",
+        "folder": "No AGENTS.md or GEMINI.md applies to this folder."
+      },
+      "trust": "Antigravity assumes workspace trust here; untrusted folders withhold project hooks.",
+      "folderIntro": "What Antigravity sees before it touches any file here.",
+      "editHooks": "on file edit of this path",
+      "noEditHooks": "No hooks fire when editing this file."
+    }
+  }
 }
