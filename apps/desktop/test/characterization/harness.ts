@@ -13,7 +13,6 @@ import { marksForName, providerFiles, routeFile, type FileRoute } from "@agentpo
 import { CodexContextView, codexRowViewer } from "../../src/renderer/src/screens/codex";
 import { ProviderScreen as ContextView, viewerFor } from "../../src/renderer/src/screens/registry";
 import type { AgentContext as ScreenContext } from "@agentpov/core";
-import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
 import { memfs } from "../../../../packages/core/test/memfs";
 import type {
   CharacterizationFixture,
@@ -94,9 +93,11 @@ export function renderMcpViewer(
   folder: string,
   homeDir: string,
 ): string {
-  const { readMcp } = routeFile(path, agent);
+  const route = routeFile(path, agent);
+  const shown = viewerFor(route);
+  if (!shown) throw new Error(`no view for ${path} under ${agent}`);
   return renderToStaticMarkup(
-    createElement(McpViewer, { path, content, folder, homeDir, readMcp, onOpenPath: noop }),
+    createElement(shown.Viewer, { path, content, folder, homeDir, readMcp: route.readMcp, onOpenPath: noop }),
   );
 }
 
