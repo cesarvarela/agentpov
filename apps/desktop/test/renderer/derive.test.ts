@@ -15,7 +15,6 @@ import {
   pluginContributions,
   sessionSettings,
   verdictFor,
-  verdictToolsFor,
   winningRuleFor,
 } from "../../src/renderer/src/lib/derive";
 
@@ -208,61 +207,15 @@ describe("plugins and session", () => {
     });
   });
 
-  it("handles Antigravity verdicts, gemini-md instructions and empty copy", () => {
+  it("counts Antigravity's GEMINI.md and AGENTS.md as instructions", () => {
     const agyCtx = context({
       agent: "antigravity",
       memory: [
         memory("gemini-md", `${FOLDER}/GEMINI.md`),
         memory("agents-md", `${FOLDER}/AGENTS.md`),
       ],
-      permissions: [
-        rule("read_file(.env)", "deny", {
-          tool: "read_file",
-          specifier: ".env",
-          matchesFile: true,
-        }),
-        rule("write_file(.env)", "allow", {
-          tool: "write_file",
-          specifier: ".env",
-          matchesFile: true,
-          overridden: true,
-          overriddenBy: "user",
-        }),
-      ],
     });
     expect(instructionEntries(agyCtx)).toHaveLength(2);
-    expect(verdictFor(agyCtx, "read_file")).toBe("deny");
-    expect(verdictFor(agyCtx, "write_file")).toBe("deny");
-
-    // Workspace file with no matching rule defaults to allow in Antigravity,
-    // except under strict mode where it asks.
-    const defaultAgy = context({
-      agent: "antigravity",
-      effective: effective({
-        permissionMode: { value: "auto", key: "agentMode" },
-        instructionFiles: { value: "gemini-md-and-agents-md", key: "instructionFiles" },
-        autoMemory: { value: false, key: "autoMemory" },
-        workflows: { value: false, key: "workflows" },
-      }),
-    });
-    expect(verdictFor(defaultAgy, "read_file")).toBe("allow");
-    expect(verdictFor(defaultAgy, "write_file")).toBe("allow");
-    expect(noInstructionsText(defaultAgy, "file")).toBe(
-      "No AGENTS.md or GEMINI.md applies to this file.",
-    );
-    // Antigravity sessionSettings only shows mode (no Claude autoMemory/workflows leaks).
-    expect(sessionSettings(defaultAgy).map((item) => item.id)).toEqual(["permissionMode"]);
-    expect(sessionSettings(defaultAgy).map((item) => item.label)).toEqual(["mode"]);
-
-    const strictAgy = context({
-      agent: "antigravity",
-      effective: effective({ permissionMode: { value: "strict", key: "toolPermission" } }),
-    });
-    expect(verdictFor(strictAgy, "read_file")).toBe("ask");
-    expect(verdictFor(strictAgy, "write_file")).toBe("ask");
-
-    // Its verdict rows are read_file and write_file, never Edit.
-    expect(verdictToolsFor(defaultAgy)).toEqual(["read_file", "write_file"]);
   });
 
   it("lists the mode always and other switches only when not default", () => {

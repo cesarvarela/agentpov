@@ -316,9 +316,7 @@ export function FolderContextView({
         <p className="text-om-muted text-xs">
           {isRoot
             ? (context?.conclusions?.text.folderIntro ??
-              (context?.agent === "antigravity"
-                ? "What Antigravity sees before it touches any file here."
-                : "What Claude Code sees before it touches any file here."))
+              "What Claude Code sees before it touches any file here.")
             : "Inherits the project root, plus what is listed first."}
         </p>
         {context ? <SessionSettingsRow context={context} {...rowProps} /> : null}
@@ -371,8 +369,7 @@ export function FolderContextView({
           )}
         </Panel>
 
-        {(context?.conclusions?.showEmptyMemory ?? context?.agent !== "antigravity") ||
-        memoryFiles.length > 0 ? (
+        {(context?.conclusions?.showEmptyMemory ?? true) || memoryFiles.length > 0 ? (
           <Panel
             icon={<MemoryIcon className="text-om-muted" />}
             title="Memory"
@@ -471,7 +468,6 @@ export function FolderContextView({
         <SandboxPanel
           sandbox={context?.sandbox}
           text={context?.conclusions?.sandbox}
-          agent={context?.agent}
           targetKind="directory"
           {...rowProps}
         />

@@ -68,9 +68,6 @@ export function noInstructionsText(
   ctx: ResolvedContext | null,
   target: "file" | "folder",
 ): string {
-  if (ctx?.agent === "antigravity") {
-    return `No AGENTS.md or GEMINI.md applies to this ${target}.`;
-  }
   const mode = ctx?.effective?.instructionFiles.value ?? DEFAULT_INSTRUCTION_FILES;
   const files =
     mode === "claude-md"
@@ -82,8 +79,7 @@ export function noInstructionsText(
 }
 
 /** File-level permission tools shown in the file view's Verdicts section. */
-export function verdictToolsFor(ctx: ResolvedContext): readonly string[] {
-  if (ctx.agent === "antigravity") return ["read_file", "write_file"] as const;
+export function verdictToolsFor(_ctx: ResolvedContext): readonly string[] {
   return ["Edit", "Read", "Write"] as const;
 }
 
@@ -219,10 +215,10 @@ const DECISION_STRENGTH: PermissionDecision[] = ["deny", "ask", "allow"];
  */
 const BLOCKED_BY_READ_DENY = new Set(["Edit", "Write"]);
 
-/** A `Read(path)` or `read_file(path)` deny that hits the target, so it blocks edits there too. */
+/** A `Read(path)` deny that hits the target, so it blocks edits there too. */
 function isPathReadDeny(rule: PermissionRule): boolean {
   return (
-    (rule.tool === "Read" || rule.tool === "read_file") &&
+    rule.tool === "Read" &&
     rule.decision === "deny" &&
     rule.specifier !== undefined &&
     rule.matchesFile
@@ -232,17 +228,13 @@ function isPathReadDeny(rule: PermissionRule): boolean {
 /**
  * Do two rules compete for the selected target? Mirrors core's `competes`: the
  * same tool, and either both hit the target or the rule text is identical (for
- * tools whose specifier is not a path); across tools, a `Read(path)` /
- * `read_file(path)` deny that hits the target competes with an Edit/Write/
- * `write_file` rule that hits it too.
+ * tools whose specifier is not a path); across tools, a `Read(path)` deny
+ * that hits the target competes with an Edit or Write rule that hits it too.
  */
 function competes(a: PermissionRule, b: PermissionRule): boolean {
   if (a.ignored || b.ignored) return false;
   if (a.tool !== b.tool) {
-    const blocksWrite =
-      (b.tool === "Read" && BLOCKED_BY_READ_DENY.has(a.tool)) ||
-      (b.tool === "read_file" && a.tool === "write_file");
-    return isPathReadDeny(b) && blocksWrite && a.matchesFile;
+    return isPathReadDeny(b) && BLOCKED_BY_READ_DENY.has(a.tool) && a.matchesFile;
   }
   if (a.matchesFile && b.matchesFile) return true;
   return a.rule === b.rule && !a.carvedOutBy && !b.carvedOutBy;
@@ -291,14 +283,6 @@ export function isLiveRule(rule: PermissionRule): boolean {
 function decides(rule: PermissionRule, tool: string): boolean {
   if (rule.tool === tool) return true;
   if (tool === "Write" && rule.tool === "Edit") return true;
-  // Antigravity: allowing write_file on a path implicitly grants read_file.
-  if (tool === "read_file" && rule.tool === "write_file" && rule.decision === "allow") {
-    return true;
-  }
-  // Antigravity: denying read_file on a path blocks write_file.
-  if (tool === "write_file" && rule.tool === "read_file" && isPathReadDeny(rule)) {
-    return true;
-  }
   return BLOCKED_BY_READ_DENY.has(tool) && rule.tool === "Read" && isPathReadDeny(rule);
 }
 
@@ -328,9 +312,7 @@ export function defaultVerdictFor(
 /**
  * Deny beats ask beats allow — the order the merged rule set is evaluated in.
  * Nothing matching means the agent's default applies: the resolver's
- * `defaultVerdicts` when present (Claude Code), else Antigravity auto-allows
- * file reads and writes inside the active workspace (except under `strict`
- * toolPermission), and anything else asks.
+ * `defaultVerdicts` when present, else it asks.
  */
 export function verdictFor(
   ctx: ResolvedContext,
@@ -342,11 +324,6 @@ export function verdictFor(
   }
   const preset = defaultVerdictFor(ctx, tool);
   if (preset) return preset.decision;
-  if (ctx.agent === "antigravity" && (tool === "read_file" || tool === "write_file")) {
-    const mode = ctx.effective?.permissionMode.value;
-    if (mode === "strict") return "ask";
-    if (relativeTo(ctx.file, ctx.folder) !== null) return "allow";
-  }
   return "ask";
 }
 
@@ -495,16 +472,6 @@ function isDefaultStyle(name: string): boolean {
 export function sessionSettings(ctx: ResolvedContext): SessionSetting[] {
   const effective = ctx.effective;
   if (!effective) return [];
-  if (ctx.agent === "antigravity") {
-    return [
-      {
-        id: "permissionMode",
-        label: "mode",
-        value: effective.permissionMode.value,
-        setting: effective.permissionMode,
-      },
-    ];
-  }
   const out: SessionSetting[] = [
     {
       id: "permissionMode",

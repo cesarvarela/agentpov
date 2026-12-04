@@ -1,4 +1,4 @@
-import type { BaseResolveOptions } from "../../kernel/types.js";
+import type { BaseResolveOptions, ContextConclusions } from "../../kernel/types.js";
 import type { ResolvedContext } from "../claude-code/types.js";
 
 /**
@@ -6,7 +6,11 @@ import type { ResolvedContext } from "../claude-code/types.js";
  * result and entry shapes for now: a known debt, counted in
  * `test/boundaries.test.ts`.
  */
-export type AntigravityContext = ResolvedContext & { agent: "antigravity" };
+export type AntigravityContext = ResolvedContext & {
+  agent: "antigravity";
+  /** What the context screen shows, decided by `conclusions.ts`. */
+  conclusions: ContextConclusions;
+};
 
 export interface AntigravityResolveOptions extends BaseResolveOptions {
   /**

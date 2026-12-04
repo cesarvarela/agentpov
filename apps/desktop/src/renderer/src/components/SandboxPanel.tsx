@@ -1,7 +1,6 @@
 import { Badge } from "@agentpov/ui";
 import type {
   PermissionDecision,
-  ResolvedContext,
   SandboxListItem,
   SandboxPathRule,
   SandboxSummary,
@@ -94,7 +93,6 @@ function listText(items: SandboxListItem[]): string {
 export function SandboxPanel({
   sandbox,
   text,
-  agent,
   targetKind,
   folder,
   homeDir,
@@ -104,7 +102,6 @@ export function SandboxPanel({
   sandbox: SandboxSummary | undefined;
   /** The provider's words for this panel. */
   text?: SandboxText;
-  agent?: ResolvedContext["agent"];
   targetKind: TargetKind;
   folder: string;
   homeDir: string;
@@ -114,20 +111,15 @@ export function SandboxPanel({
   // Nothing to say when nobody configured it: the default is off.
   if (!sandbox || (!sandbox.enabled.value && !sandbox.enabled.source)) return null;
 
-  const isAgy = agent === "antigravity";
   const words: SandboxText = text ?? {
-    title: isAgy ? "Terminal sandbox" : "Bash sandbox",
-    note: isAgy
-      ? "Terminal commands only · read_file and write_file follow permission rules"
-      : "Bash commands only · Read, Edit and Write follow permission rules",
-    off: isAgy
-      ? "Off. Terminal commands run unsandboxed, under permission rules only."
-      : "Off. Bash commands run unsandboxed, under permission rules only.",
-    command: isAgy ? "Terminal" : "Bash",
+    title: "Bash sandbox",
+    note: "Bash commands only · Read, Edit and Write follow permission rules",
+    off: "Off. Bash commands run unsandboxed, under permission rules only.",
+    command: "Bash",
     flags: [
       {
         id: "autoAllowBashIfSandboxed",
-        label: isAgy ? "auto-allow commands" : "auto-allow Bash",
+        label: "auto-allow Bash",
         value: sandbox.autoAllowBashIfSandboxed.value ? "on" : "off",
         setting: sandbox.autoAllowBashIfSandboxed,
       },

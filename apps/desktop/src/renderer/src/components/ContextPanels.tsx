@@ -988,9 +988,7 @@ export function SessionSettingsRow({
         value="assumed trusted"
         title={
           context.conclusions?.text.trust ??
-          (context.agent === "antigravity"
-            ? "Antigravity assumes workspace trust here; untrusted folders withhold project hooks."
-            : "The Claude Code lens assumes workspace trust when resolving project configuration.")
+          "The Claude Code lens assumes workspace trust when resolving project configuration."
         }
         active={false}
       />
@@ -1268,7 +1266,6 @@ export function InstructionFilesRow({
 }) {
   let row = context.conclusions ? context.conclusions.instructionFiles : undefined;
   if (!context.conclusions) {
-    if (context.agent === "antigravity") return null;
     const setting = context.effective?.instructionFiles;
     if (!setting || setting.value === DEFAULT_INSTRUCTION_FILES) return null;
     row = { value: instructionFilesValue(context), setting };

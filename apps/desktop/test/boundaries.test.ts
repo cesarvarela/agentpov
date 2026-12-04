@@ -21,12 +21,7 @@ const PROVIDER_IDS = new Set(["claude-code", "codex", "antigravity", "grok-build
 /** Ceiling per file, relative to `apps/desktop/src`. */
 const BRANCHING: Record<string, number> = {
   "renderer/src/App.tsx": 1,
-  "renderer/src/components/ContextPanels.tsx": 2,
-  "renderer/src/components/ContextView.tsx": 4,
-  "renderer/src/components/FolderContextView.tsx": 2,
-  "renderer/src/components/SandboxPanel.tsx": 1,
   "renderer/src/hooks/useProject.ts": 4,
-  "renderer/src/lib/derive.ts": 4,
 };
 
 const EQUALITY = new Set([

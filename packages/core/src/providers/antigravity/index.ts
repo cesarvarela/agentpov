@@ -1,6 +1,7 @@
 import { toAbsolute } from "../../kernel/paths.js";
 import { createBaseRun } from "../../kernel/run.js";
 import { type Provider } from "../provider.js";
+import { antigravityConclusions, type AgyResolved } from "./conclusions.js";
 import { collectAgyAgents, collectAgySkills } from "./discovery.js";
 import { collectAgyHooks } from "./hooks.js";
 import { collectAgyMcpServers } from "./mcp.js";
@@ -32,7 +33,7 @@ export async function resolveAntigravityContext(
   const permissions = collectAgyPermissions(run, settingsBundle);
   const sandbox = collectAgySandbox(run, settingsBundle, permissions);
 
-  return {
+  const resolved: AgyResolved = {
     agent: "antigravity",
     folder: run.folder,
     file: run.file,
@@ -51,6 +52,7 @@ export async function resolveAntigravityContext(
     effective: settingsBundle.effective,
     diagnostics: run.diagnostics,
   };
+  return { ...resolved, conclusions: antigravityConclusions(resolved) };
 }
 
 export const antigravityProvider: Provider<

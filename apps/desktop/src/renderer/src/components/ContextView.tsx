@@ -155,15 +155,9 @@ function FileContextView({
             ...(rule ? { rule } : {}),
             reason: preset
               ? `no rule matches · ${preset.reason}`
-              : context.agent === "antigravity"
-                ? decision === "allow"
-                  ? "inside workspace · Antigravity allows by default"
-                  : !mode || mode === "default"
-                    ? "no rule matches · Antigravity will prompt"
-                    : `no rule matches · left to ${mode} mode`
-                : !mode || mode === "default"
-                  ? "no rule matches · Claude Code will prompt"
-                  : `no rule matches · left to ${mode} mode`,
+              : !mode || mode === "default"
+                ? "no rule matches · Claude Code will prompt"
+                : `no rule matches · left to ${mode} mode`,
           };
         })
       ).map((verdict) => ({ ...verdict, call: `${verdict.tool}(${rel})` }))
@@ -277,8 +271,7 @@ function FileContextView({
           )}
         </Panel>
 
-        {(context?.conclusions?.showEmptyMemory ?? context?.agent !== "antigravity") ||
-        memory.length > 0 ? (
+        {(context?.conclusions?.showEmptyMemory ?? true) || memory.length > 0 ? (
           <Panel
             icon={<MemoryIcon className="text-om-muted" />}
             title="Memory"
@@ -471,7 +464,6 @@ function FileContextView({
         <SandboxPanel
           sandbox={context?.sandbox}
           text={context?.conclusions?.sandbox}
-          agent={context?.agent}
           targetKind="file"
           folder={folder}
           homeDir={homeDir}
@@ -483,17 +475,14 @@ function FileContextView({
           icon={<HookIcon className="text-om-muted" />}
           title="Hooks"
           note={`${
-            context?.conclusions?.text.editHooks ??
-            (context?.agent === "antigravity" ? "on file edit of this path" : "on Edit of this path")
+            context?.conclusions?.text.editHooks ?? "on Edit of this path"
           }${disabledHooks > 0 ? ` · ${disabledHooks} disabled` : ""}`}
         >
           {hooks.length === 0 ? (
             <EmptyRow
               text={
                 context?.conclusions?.text.noEditHooks ??
-                (context?.agent === "antigravity"
-                  ? "No hooks fire when editing this file."
-                  : "No hooks fire on an Edit of this file.")
+                "No hooks fire on an Edit of this file."
               }
             />
           ) : (
