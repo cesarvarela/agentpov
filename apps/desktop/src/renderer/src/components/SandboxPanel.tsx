@@ -1,4 +1,3 @@
-import { Badge } from "@agentpov/ui";
 import type {
   PermissionDecision,
   SandboxListItem,
@@ -12,15 +11,16 @@ import { layerLabel, settingProvenance } from "../lib/derive";
 import { rowPath } from "../lib/paths";
 import type { SourceTarget } from "../hooks/useSource";
 import {
-  DECISION_VARIANT,
+  AccessRow,
   EmptyRow,
-  OffNote,
+  ListRow,
   Panel,
+  PathRuleRow,
   RowButton,
   SectionDivider,
   SettingChip,
-  settingSource,
-} from "./ContextPanels";
+} from "../kit";
+import { settingSource } from "./ContextPanels";
 import { SandboxIcon } from "./Icons";
 
 /**
@@ -166,42 +166,18 @@ export function SandboxPanel({
           ? accessReason(sandbox.target.reason, access)
           : "";
         const target = rule ? ruleTarget(rule, key) : enabledTarget;
-        const body = (
-          <>
-            <Badge
-              variant={DECISION_VARIANT[ACCESS[verdict]]}
-              className="w-[46px] shrink-0 justify-center"
-            >
-              {ACCESS[verdict]}
-            </Badge>
-            <span className="shrink-0 font-mono text-xs">{commandLabel} {access}</span>
-            <span className="text-om-muted shrink-0 text-[11px]">{here}</span>
-            <span
-              className="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]"
-              title={explanation}
-            >
-              {explanation}
-            </span>
-          </>
-        );
-        return target ? (
-          <RowButton
+        return (
+          <AccessRow
             key={key}
-            active={activeSourceKey === target.key}
-            height="h-[30px]"
+            decision={ACCESS[verdict]}
+            command={commandLabel}
+            access={access}
+            here={here}
+            explanation={explanation}
             title={sandbox.target?.reason}
-            onClick={() => onOpenSource(target)}
-          >
-            {body}
-          </RowButton>
-        ) : (
-          <div
-            key={key}
-            className="border-om-border/60 flex h-[30px] items-center gap-2.5 border-t px-3 first:border-t-0"
-            title={sandbox.target?.reason}
-          >
-            {body}
-          </div>
+            active={target ? activeSourceKey === target.key : false}
+            onOpen={target ? () => onOpenSource(target) : undefined}
+          />
         );
       })}
 
@@ -230,51 +206,27 @@ export function SandboxPanel({
           const key = `sandbox:path:${rule.path}:${rule.kind}:${rule.pattern}:${index}`;
           const kind = PATH_KIND[rule.kind];
           return (
-            <RowButton
+            <PathRuleRow
               key={key}
-              active={activeSourceKey === key}
-              dim={rule.ignored !== undefined}
-              height="h-[30px]"
+              decision={kind.decision}
+              access={kind.access}
+              pattern={rule.pattern}
+              fromPermission={rule.fromPermission}
+              fromCredentials={rule.fromCredentials}
+              badge={layerLabel(rule.layer)}
+              ignored={rule.ignored}
+              matches={
+                rule.matchesTarget
+                  ? targetKind === "directory"
+                    ? "matches this folder"
+                    : "matches this file"
+                  : null
+              }
+              path={rowPath(rule.path, folder, homeDir)}
               title={rule.ignored ? `ignored: ${rule.ignored}` : rule.resolved}
-              onClick={() => onOpenSource(ruleTarget(rule, key))}
-            >
-              <Badge
-                variant={DECISION_VARIANT[kind.decision]}
-                className="w-[46px] shrink-0 justify-center"
-              >
-                {kind.access}
-              </Badge>
-              <span
-                className={`min-w-0 flex-1 truncate font-mono text-xs ${
-                  rule.ignored ? "text-om-muted line-through" : ""
-                }`}
-              >
-                {rule.pattern}
-                {rule.fromPermission ? (
-                  <span className="text-om-muted"> from {rule.fromPermission}</span>
-                ) : rule.fromCredentials ? (
-                  <span className="text-om-muted"> credentials ({rule.fromCredentials})</span>
-                ) : null}
-              </span>
-              <Badge className="w-[66px] shrink-0 justify-center">
-                {layerLabel(rule.layer)}
-              </Badge>
-              {rule.ignored ? (
-                <OffNote text={`ignored: ${rule.ignored}`} />
-              ) : rule.matchesTarget ? (
-                <span
-                  className={`shrink-0 text-[11px] ${
-                    kind.decision === "deny" ? "text-om-deny" : "text-om-allow"
-                  }`}
-                >
-                  {targetKind === "directory" ? "matches this folder" : "matches this file"}
-                </span>
-              ) : (
-                <span className="text-om-muted max-w-[35%] shrink-0 truncate font-mono text-[11px]">
-                  {rowPath(rule.path, folder, homeDir)}
-                </span>
-              )}
-            </RowButton>
+              active={activeSourceKey === key}
+              onOpen={() => onOpenSource(ruleTarget(rule, key))}
+            />
           );
         })
       )}
@@ -288,16 +240,5 @@ export function SandboxPanel({
         </>
       ) : null}
     </Panel>
-  );
-}
-
-function ListRow({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="border-om-border/60 flex h-[30px] items-center gap-2.5 border-t px-3 first:border-t-0">
-      <span className="text-om-muted w-[104px] shrink-0 text-[11px]">{label}</span>
-      <span className="min-w-0 flex-1 truncate font-mono text-xs" title={value}>
-        {value}
-      </span>
-    </div>
   );
 }

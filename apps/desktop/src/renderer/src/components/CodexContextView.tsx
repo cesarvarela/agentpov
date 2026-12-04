@@ -5,10 +5,8 @@ import type { FileDetail } from "../hooks/useProject";
 import type { SourceTarget } from "../hooks/useSource";
 import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText, codexDisplayValue, codexKey } from "../lib/codex";
 import { basename, dirname, displayPath, formatBytes, languageOf } from "../lib/paths";
-import { Diagnostics, EmptyRow, LoadingGlyph, OffNote, Panel, RowButton, SectionDivider, SettingChip, SKILL_GROUP_THRESHOLD } from "./ContextPanels";
+import { BadgedRow, Diagnostics, EmptyRow, FilterableList, GlyphSpacer, LoadingGlyph, OffNote, Panel, RefreshButton, SectionDivider, SettingChip, SKILL_GROUP_THRESHOLD } from "../kit";
 import { CubeIcon, DocIcon, ExternalLinkIcon, HookIcon, PlayIcon, PluginIcon, SandboxIcon, ShieldIcon, StyleIcon } from "./Icons";
-import { RefreshButton } from "../kit/RefreshButton";
-import { FilterableList } from "../kit/FilterableList";
 
 interface Props {
   context: CodexContext;
@@ -31,11 +29,10 @@ function SourceRow({ source, name = "", matches, tomlKey, dim, title, height = "
   source: CodexSource; name?: string; matches?: string[]; tomlKey?: string; dim?: boolean; title?: string; height?: string; children: ReactNode;
 }) {
   const key = sourceKey(source, name);
-  return <RowButton active={activeSourceKey === key} dim={dim} height={height} title={title ?? source.path}
+  return <BadgedRow badge={source.layer} active={activeSourceKey === key} dim={dim} height={height} title={title ?? source.path}
     onClick={() => onOpenSource({ key, path: source.path, codex: true, tomlKey, matches: matches ?? (name ? [name] : undefined) })}>
-    <Badge className="w-[66px] shrink-0 justify-center">{source.layer}</Badge>
     {children}
-  </RowButton>;
+  </BadgedRow>;
 }
 
 function SettingRows({ items, ...actions }: SourceActions & { items: CodexSetting[] }) {
@@ -194,7 +191,7 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
     <Panel icon={<DocIcon className="text-om-muted" />} title="Instructions" note={blocked ? `${context.instructions.length} files found` : `${context.instructions.filter(item => item.state === "loaded" || item.state === "truncated").length} · startup chain`}>
       {context.instructions.length === 0 ? <EmptyRow text="No instruction files found in the startup chain." /> : context.instructions.map(item =>
         <SourceRow key={item.path} source={item} {...actions} dim={item.state !== "loaded" && item.state !== "truncated"} title={blocked ? item.path : `${item.reason}\n${item.path}`}>
-          {!blocked && (item.state === "loaded" || item.state === "truncated") ? <LoadingGlyph loading="always" reason={item.reason} /> : <span className="w-4 shrink-0" />}
+          {!blocked && (item.state === "loaded" || item.state === "truncated") ? <LoadingGlyph loading="always" reason={item.reason} /> : <GlyphSpacer />}
           <span className="min-w-0 flex-1 truncate font-mono text-xs">{pathLabel(item.path)}</span>
           {!blocked && item.state !== "loaded" && <OffNote text={item.state} title={item.reason} />}
           <span className="text-om-muted shrink-0 text-[11px]">{formatBytes(item.bytes)}</span>

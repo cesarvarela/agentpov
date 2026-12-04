@@ -1,5 +1,5 @@
-import { Badge, ScrollArea } from "@agentpov/ui";
-import type { SettingsEntry, VerdictDecision } from "@agentpov/core";
+import { ScrollArea } from "@agentpov/ui";
+import type { SettingsEntry } from "@agentpov/core";
 
 import {
   NO_CONTEXT_TEXT,
@@ -15,18 +15,20 @@ import { basename, dirname, displayPath, languageOf, relativeTo, rowPath } from 
 import type { FileDetail, SelectedTarget } from "../hooks/useProject";
 import type { SourceTarget } from "../hooks/useSource";
 import {
-  DECISION_VARIANT,
+  CountedFileRow,
   Diagnostics,
   EmptyRow,
+  LoadingLegend,
+  Panel,
+  SectionDivider,
+  VerdictRow,
+} from "../kit";
+import {
   HookRow,
   InstructionFilesRow,
   InstructionRow,
-  LoadingGlyph,
-  LoadingLegend,
-  Panel,
+  MemoryRow,
   PermissionRow,
-  RowButton,
-  SectionDivider,
   SessionSettingsRow,
   hookSource,
   instructionKey,
@@ -37,59 +39,6 @@ import {
 import { FolderContextView } from "./FolderContextView";
 import { SandboxPanel } from "./SandboxPanel";
 import { DocIcon, HookIcon, MemoryIcon, ShieldIcon } from "./Icons";
-
-/** One `DENY  Edit(foo.ts)  from <rule> · <layer> · <file>` line. */
-function VerdictRow({
-  decision,
-  call,
-  callTitle,
-  explanation,
-  active,
-  onOpen,
-}: {
-  decision: VerdictDecision;
-  call: string;
-  /** Full `Tool(path)` text for the tooltip when `call` is just the tool name. */
-  callTitle?: string;
-  explanation: string;
-  active: boolean;
-  /** Omitted when no rule backs the verdict, which makes the row inert. */
-  onOpen?: () => void;
-}) {
-  const body = (
-    <>
-      <Badge
-        variant={DECISION_VARIANT[decision]}
-        className="w-[46px] shrink-0 justify-center"
-      >
-        {decision.toUpperCase()}
-      </Badge>
-      <span className="min-w-0 flex-1 truncate font-mono text-xs" title={callTitle ?? call}>
-        {call}
-      </span>
-      <span
-        className="text-om-muted shrink-0 text-[11px] whitespace-nowrap"
-        title={explanation}
-      >
-        {explanation}
-      </span>
-    </>
-  );
-
-  if (!onOpen) {
-    return (
-      <div className="border-om-border/60 flex h-[30px] w-full shrink-0 items-center gap-2.5 border-t px-3 first:border-t-0">
-        {body}
-      </div>
-    );
-  }
-
-  return (
-    <RowButton active={active} height="h-[30px]" title={explanation} onClick={onOpen}>
-      {body}
-    </RowButton>
-  );
-}
 
 interface FileContextViewProps {
   context: ScreenContext | null;
@@ -254,30 +203,18 @@ function FileContextView({
               <EmptyRow text="No memory files for this project." />
             ) : (
               memory.map((entry) => (
-                <RowButton
+                <MemoryRow
                   key={entry.path}
+                  entry={entry}
                   active={activeSourceKey === `memory:${entry.path}`}
-                  height="h-8"
-                  title={entry.path}
-                  onClick={() =>
+                  onOpen={() =>
                     onOpenSource({
                       key: `memory:${entry.path}`,
                       path: entry.path,
                       layer: entry.layer,
                     })
                   }
-                >
-                  <Badge className="w-[66px] shrink-0 justify-center">
-                    {layerLabel(entry.layer)}
-                  </Badge>
-                  <LoadingGlyph loading={entry.loading} reason={entry.reason} />
-                  <span className="w-[150px] shrink-0 truncate font-mono text-xs">
-                    {basename(entry.path)}
-                  </span>
-                  <span className="text-om-muted min-w-0 flex-1 truncate text-[11px]">
-                    {entry.summary}
-                  </span>
-                </RowButton>
+                />
               ))
             )}
           </Panel>
@@ -394,29 +331,21 @@ function FileContextView({
                     (rule) => rule.path === entry.path,
                   ).length;
                   return (
-                    <RowButton
+                    <CountedFileRow
                       key={key}
-                      active={activeSourceKey === key}
-                      height="h-[30px]"
+                      badge={layerLabel(entry.layer)}
+                      path={rowPath(entry.path, folder, homeDir)}
+                      count={`${count} rule${count === 1 ? "" : "s"}`}
                       title={entry.path}
-                      onClick={() =>
+                      active={activeSourceKey === key}
+                      onOpen={() =>
                         onOpenSource({
                           key,
                           path: entry.path,
                           layer: entry.layer,
                         })
                       }
-                    >
-                      <Badge className="w-[66px] shrink-0 justify-center">
-                        {layerLabel(entry.layer)}
-                      </Badge>
-                      <span className="min-w-0 flex-1 truncate font-mono text-xs">
-                        {rowPath(entry.path, folder, homeDir)}
-                      </span>
-                      <span className="text-om-muted shrink-0 text-[11px]">
-                        {`${count} rule${count === 1 ? "" : "s"}`}
-                      </span>
-                    </RowButton>
+                    />
                   );
                 })
               )}

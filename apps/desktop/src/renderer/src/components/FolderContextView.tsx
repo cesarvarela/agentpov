@@ -20,34 +20,35 @@ import {
 import { basename, dirname, displayPath } from "../lib/paths";
 import type { SourceTarget } from "../hooks/useSource";
 import {
-  AgentRow,
   Diagnostics,
   EmptyRow,
+  LoadingLegend,
+  Panel,
+  SectionDivider,
+  SKILL_GROUP_THRESHOLD,
+} from "../kit";
+import {
+  AgentRow,
   HookRow,
   InstructionFilesRow,
-  LoadingGlyph,
+  InstructionRow,
+  McpServerRow,
+  MemoryRow,
   OutputStyleRow,
+  PermissionRow,
   PluginRow,
   SessionSettingsRow,
   SettingRow,
+  SETTINGS_LAYER_ORDER,
+  SKILL_SOURCE_LABEL,
+  SkillRow,
   WorkflowRow,
+  groupSkillsBySource,
   hookSource,
   instructionKey,
   instructionSource,
-  settingSource,
-  LoadingLegend,
-  McpServerRow,
-  Panel,
-  PermissionRow,
-  RowButton,
-  SectionDivider,
-  SETTINGS_LAYER_ORDER,
-  SKILL_GROUP_THRESHOLD,
-  SKILL_SOURCE_LABEL,
-  InstructionRow,
-  SkillRow,
-  groupSkillsBySource,
   ruleSourceMatches,
+  settingSource,
 } from "./ContextPanels";
 import {
   CubeIcon,
@@ -382,30 +383,18 @@ export function FolderContextView({
               <EmptyRow text="No memory files for this project." />
             ) : (
               memoryFiles.map((entry) => (
-                <RowButton
+                <MemoryRow
                   key={entry.path}
+                  entry={entry}
                   active={activeSourceKey === `memory:${entry.path}`}
-                  height="h-8"
-                  title={entry.path}
-                  onClick={() =>
+                  onOpen={() =>
                     onOpenSource({
                       key: `memory:${entry.path}`,
                       path: entry.path,
                       layer: entry.layer,
                     })
                   }
-                >
-                  <Badge className="w-[66px] shrink-0 justify-center">
-                    {layerLabel(entry.layer)}
-                  </Badge>
-                  <LoadingGlyph loading={entry.loading} reason={entry.reason} />
-                  <span className="w-[150px] shrink-0 truncate font-mono text-xs">
-                    {basename(entry.path)}
-                  </span>
-                  <span className="text-om-muted min-w-0 flex-1 truncate text-[11px]">
-                    {entry.summary}
-                  </span>
-                </RowButton>
+                />
               ))
             )}
           </Panel>
