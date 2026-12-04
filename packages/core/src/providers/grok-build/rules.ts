@@ -1,7 +1,7 @@
 import { listDir, readText, sizeOf } from "../../kernel/run.js";
 import { parseFrontmatterFields, summarize, type FrontmatterValue } from "../../kernel/frontmatter.js";
 import { tidy } from "../../kernel/paths.js";
-import type { MemoryEntry, MemoryLoading } from "../claude-code/types.js";
+import type { GrokBuildMemoryEntry, GrokBuildMemoryLoading } from "./types.js";
 import { type LoadedGrokPlugin } from "./plugins.js";
 import {
   globMatchesTarget,
@@ -28,8 +28,8 @@ import {
 export async function collectGrokRules(
   run: GrokRun,
   plugins: LoadedGrokPlugin[],
-): Promise<MemoryEntry[]> {
-  const out: MemoryEntry[] = [];
+): Promise<GrokBuildMemoryEntry[]> {
+  const out: GrokBuildMemoryEntry[] = [];
 
   for (const plugin of plugins) {
     for (const file of plugin.ruleFiles) {
@@ -92,9 +92,9 @@ async function mdcFiles(run: GrokRun, dir: string): Promise<string[]> {
 async function ruleEntry(
   run: GrokRun,
   file: string,
-  layer: MemoryEntry["layer"],
+  layer: GrokBuildMemoryEntry["layer"],
   plugin?: string,
-): Promise<MemoryEntry | null> {
+): Promise<GrokBuildMemoryEntry | null> {
   const content = await readText(run, file);
   if (content === null) return null;
   const fields = parseFrontmatterFields(content);
@@ -102,7 +102,7 @@ async function ruleEntry(
   const description = stringField(fields["description"]);
   const globs = always ? [] : splitPatterns(fields["globs"]);
 
-  let loading: MemoryLoading;
+  let loading: GrokBuildMemoryLoading;
   let reason: string;
   if (always || (globs.length === 0 && description === undefined && fields["alwaysApply"] === undefined && !file.endsWith(".mdc"))) {
     // A plugin `.md` with no frontmatter is included in full; it has no

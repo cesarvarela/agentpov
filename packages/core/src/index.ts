@@ -32,7 +32,28 @@ export type {
   AntigravitySkillEntry,
   AntigravitySkillSource,
 } from "./providers/antigravity/index.js";
-export type { GrokBuildContext } from "./providers/grok-build/index.js";
+export type {
+  GrokBuildAgentEntry,
+  GrokBuildContext,
+  GrokBuildEffectiveSettings,
+  GrokBuildEffectiveValue,
+  GrokBuildHookEntry,
+  GrokBuildHookSource,
+  GrokBuildInstructionFilesMode,
+  GrokBuildMcpServerEntry,
+  GrokBuildMcpServerState,
+  GrokBuildMemoryEntry,
+  GrokBuildMemoryKind,
+  GrokBuildMemoryLoading,
+  GrokBuildPermissionDecision,
+  GrokBuildPermissionRule,
+  GrokBuildPluginEntry,
+  GrokBuildPluginOrigin,
+  GrokBuildSandboxSummary,
+  GrokBuildSettingsEntry,
+  GrokBuildSkillEntry,
+  GrokBuildSkillSource,
+} from "./providers/grok-build/index.js";
 
 import type { AgentId } from "./kernel/types.js";
 import type { AntigravityContext } from "./providers/antigravity/index.js";

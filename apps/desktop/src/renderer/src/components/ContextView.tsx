@@ -309,7 +309,11 @@ function FileContextView({
                       key={key}
                       rule={rule}
                       targetKind="file"
-                      note={context.conclusions.ruleNotes[context.permissions.indexOf(rule)]}
+                      note={
+                        context.conclusions.ruleNotes[
+                          (context.permissions as ReadonlyArray<typeof rule>).indexOf(rule)
+                        ]
+                      }
                       folder={folder}
                       homeDir={homeDir}
                       active={activeSourceKey === key}

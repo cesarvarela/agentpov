@@ -6,6 +6,8 @@ import type {
   AntigravityContext,
   AntigravityEffectiveSettings,
   EffectiveSettings,
+  GrokBuildContext,
+  GrokBuildEffectiveSettings,
   MemoryEntry,
   PermissionRule,
   ResolvedContext,
@@ -13,6 +15,8 @@ import type {
 
 /** Antigravity's resolved context, before its conclusions are drawn. */
 type AntigravityResolved = Omit<AntigravityContext, "conclusions">;
+/** Grok Build's resolved context, before its conclusions are drawn. */
+type GrokBuildResolved = Omit<GrokBuildContext, "conclusions">;
 
 export const HOME = "/Users/me";
 export const FOLDER = "/Users/me/app";
@@ -46,18 +50,31 @@ export function antigravityEffective(
   };
 }
 
+/** `effective()`, with the instruction files Grok Build always loads. */
+function grokBuildEffective(): GrokBuildEffectiveSettings {
+  const { instructionFiles, ...shared } = effective();
+  return { ...shared, instructionFiles: { ...instructionFiles, value: "claude-md-or-agents-md" } };
+}
+
 export function context(
   agent: "antigravity",
   overrides?: Partial<AntigravityResolved>,
 ): AntigravityResolved;
-export function context<Agent extends "claude-code" | "grok-build">(
-  agent: Agent,
+export function context(
+  agent: "grok-build",
+  overrides?: Partial<GrokBuildResolved>,
+): GrokBuildResolved;
+export function context(
+  agent: "claude-code",
   overrides?: Partial<ResolvedContext>,
-): ResolvedContext & { agent: Agent };
+): ResolvedContext & { agent: "claude-code" };
 export function context(
   agent: NonNullable<ResolvedContext["agent"]>,
-  overrides: Partial<ResolvedContext> | Partial<AntigravityResolved> = {},
-): ResolvedContext | AntigravityResolved {
+  overrides:
+    | Partial<ResolvedContext>
+    | Partial<AntigravityResolved>
+    | Partial<GrokBuildResolved> = {},
+): ResolvedContext | AntigravityResolved | GrokBuildResolved {
   const off = { value: false, key: "sandbox.enabled" };
   const base = {
     folder: FOLDER,
@@ -89,14 +106,17 @@ export function context(
   if (agent === "antigravity") {
     return { ...base, effective: antigravityEffective(), ...overrides, agent };
   }
+  if (agent === "grok-build") {
+    return { ...base, effective: grokBuildEffective(), ...overrides, agent };
+  }
   return { ...base, effective: effective(), ...overrides, agent };
 }
 
-export function rule(
+export function rule<Decision extends PermissionRule["decision"]>(
   text: string,
-  decision: PermissionRule["decision"],
-  extra: Partial<PermissionRule> = {},
-): PermissionRule {
+  decision: Decision,
+  extra: Partial<Omit<PermissionRule, "decision">> = {},
+): PermissionRule & { decision: Decision } {
   const match = /^([^(]+)(?:\((.*)\))?$/.exec(text)!;
   return {
     path: SETTINGS,

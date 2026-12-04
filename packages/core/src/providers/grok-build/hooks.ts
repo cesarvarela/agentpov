@@ -2,7 +2,7 @@ import { readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
-import type { HookEntry, HookSource } from "../claude-code/types.js";
+import type { GrokBuildHookEntry, GrokBuildHookSource } from "./types.js";
 import { type LoadedGrokPlugin } from "./plugins.js";
 import { managedHooksPath, type GrokRun } from "./paths.js";
 
@@ -19,8 +19,8 @@ const EDIT_TOOLS = ["Write", "TabWrite", "Edit", "StrReplace"];
 export async function collectGrokHooks(
   run: GrokRun,
   plugins: LoadedGrokPlugin[],
-): Promise<HookEntry[]> {
-  const out: HookEntry[] = [];
+): Promise<GrokBuildHookEntry[]> {
+  const out: GrokBuildHookEntry[] = [];
   await readHookFile(run, managedHooksPath(run.platform), "managed", "settings", out);
   await readHookFile(
     run,
@@ -54,8 +54,8 @@ async function readHookFile(
   run: GrokRun,
   path: string,
   layer: ConfigLayer,
-  source: HookSource,
-  out: HookEntry[],
+  source: GrokBuildHookSource,
+  out: GrokBuildHookEntry[],
   plugin?: string,
 ): Promise<void> {
   const raw = await readText(run, path);
@@ -74,8 +74,8 @@ function parseHookBody(
   parsed: unknown,
   path: string,
   layer: ConfigLayer,
-  source: HookSource,
-  out: HookEntry[],
+  source: GrokBuildHookSource,
+  out: GrokBuildHookEntry[],
   plugin?: string,
 ): void {
   if (!isRecord(parsed) || !isRecord(parsed["hooks"])) {
@@ -99,11 +99,11 @@ function parseHookBody(
 function hookEntry(
   path: string,
   layer: ConfigLayer,
-  source: HookSource,
+  source: GrokBuildHookSource,
   event: string,
   handler: unknown,
   plugin?: string,
-): HookEntry | null {
+): GrokBuildHookEntry | null {
   if (!isRecord(handler)) return null;
   const type = typeof handler["type"] === "string" ? handler["type"] : undefined;
   const command = typeof handler["command"] === "string" ? handler["command"] : undefined;

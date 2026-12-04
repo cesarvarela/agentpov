@@ -37,13 +37,6 @@ const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../src");
  * provider gets its own types.
  */
 const KNOWN_DEBT: Record<string, number> = {
-  "providers/grok-build/discovery.ts": 1,
-  "providers/grok-build/hooks.ts": 1,
-  "providers/grok-build/mcp.ts": 1,
-  "providers/grok-build/plugins.ts": 1,
-  "providers/grok-build/rules.ts": 1,
-  "providers/grok-build/settings.ts": 1,
-  "providers/grok-build/types.ts": 1,
 };
 const DEBT_TARGET = "providers/claude-code/types.ts";
 

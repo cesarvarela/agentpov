@@ -2,7 +2,11 @@ import { listDir, readText } from "../../kernel/run.js";
 import { parseFrontmatterFields, type FrontmatterValue } from "../../kernel/frontmatter.js";
 import { tidy } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
-import type { AgentEntry, SkillEntry, SkillSource } from "../claude-code/types.js";
+import type {
+  GrokBuildAgentEntry,
+  GrokBuildSkillEntry,
+  GrokBuildSkillSource,
+} from "./types.js";
 import { type LoadedGrokPlugin } from "./plugins.js";
 import {
   globMatchesTarget,
@@ -35,7 +39,7 @@ interface SkillHit {
   /** Lower wins. */
   rank: number;
   layer: ConfigLayer;
-  source: SkillSource;
+  source: GrokBuildSkillSource;
   plugin?: string;
 }
 
@@ -86,7 +90,7 @@ function bandRank(base: number, depth: number, kind = 0): number {
 export async function collectGrokDiscovery(
   run: GrokRun,
   plugins: LoadedGrokPlugin[],
-): Promise<{ skills: SkillEntry[]; agents: AgentEntry[] }> {
+): Promise<{ skills: GrokBuildSkillEntry[]; agents: GrokBuildAgentEntry[] }> {
   const skillHits: SkillHit[] = [];
   const agentHits: AgentHit[] = [];
   const seenSkills = new Set<string>();
@@ -96,7 +100,7 @@ export async function collectGrokDiscovery(
     dir: string,
     rank: number,
     layer: ConfigLayer,
-    source: SkillSource,
+    source: GrokBuildSkillSource,
     scopeDir?: string,
     plugin?: string,
   ): Promise<void> => {
@@ -188,7 +192,7 @@ async function scanProject(
 
   const consider = async (dir: string): Promise<void> => {
     const depth = projectDepth(run, dir);
-    const skillMarkers: [string, number, SkillSource][] = [
+    const skillMarkers: [string, number, GrokBuildSkillSource][] = [
       [".cursor", 0, "project"],
       [".agents", 1, "project"],
       [".claude", 2, "project"],
@@ -311,8 +315,11 @@ async function pushCommandDir(
   }
 }
 
-async function materializeSkills(run: GrokRun, hits: SkillHit[]): Promise<SkillEntry[]> {
-  const entries: (SkillEntry & { rank: number })[] = [];
+async function materializeSkills(
+  run: GrokRun,
+  hits: SkillHit[],
+): Promise<GrokBuildSkillEntry[]> {
+  const entries: (GrokBuildSkillEntry & { rank: number })[] = [];
   for (const hit of hits) {
     const content = await readText(run, hit.skillMd);
     if (content === null) continue;
@@ -357,7 +364,7 @@ async function materializeSkills(run: GrokRun, hits: SkillHit[]): Promise<SkillE
   }
 
   entries.sort((a, b) => a.rank - b.rank || a.path.localeCompare(b.path));
-  const winners = new Map<string, SkillEntry>();
+  const winners = new Map<string, GrokBuildSkillEntry>();
   for (const entry of entries) {
     if (entry.disabled) continue;
     if (!winners.has(entry.shortName)) winners.set(entry.shortName, entry);
@@ -371,8 +378,11 @@ async function materializeSkills(run: GrokRun, hits: SkillHit[]): Promise<SkillE
   return entries.map(({ rank: _rank, ...entry }) => entry);
 }
 
-async function materializeAgents(run: GrokRun, hits: AgentHit[]): Promise<AgentEntry[]> {
-  const entries: (AgentEntry & { rank: number })[] = [];
+async function materializeAgents(
+  run: GrokRun,
+  hits: AgentHit[],
+): Promise<GrokBuildAgentEntry[]> {
+  const entries: (GrokBuildAgentEntry & { rank: number })[] = [];
   for (const hit of hits) {
     const content = await readText(run, hit.file);
     if (content === null) continue;
@@ -402,7 +412,7 @@ async function materializeAgents(run: GrokRun, hits: AgentHit[]): Promise<AgentE
   }
 
   entries.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
-  const winners = new Map<string, AgentEntry>();
+  const winners = new Map<string, GrokBuildAgentEntry>();
   for (const entry of entries) {
     if (entry.disabled) continue;
     const existing = winners.get(entry.name);

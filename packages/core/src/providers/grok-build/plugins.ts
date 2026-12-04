@@ -1,7 +1,7 @@
 import { listDir, readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
-import type { PluginEntry } from "../claude-code/types.js";
+import type { GrokBuildPluginEntry } from "./types.js";
 import { type GrokRun } from "./paths.js";
 
 const RULE_EXT = new Set([".md", ".mdc", ".markdown"]);
@@ -14,7 +14,7 @@ const TEXT_EXT = new Set([".md", ".mdc", ".markdown", ".txt"]);
  * is not on disk, so a found plugin is listed as enabled and the reason says so.
  */
 export interface LoadedGrokPlugin {
-  entry: PluginEntry;
+  entry: GrokBuildPluginEntry;
   root: string;
   skillFiles: string[];
   ruleFiles: string[];
@@ -68,7 +68,7 @@ async function loadPlugin(
   const hooks = await componentFiles(run, pluginRoot, parsed["hooks"], run.p.join("hooks", "hooks.json"), "hook");
   const mcp = await componentFiles(run, pluginRoot, parsed["mcpServers"], "mcp.json", "mcp");
 
-  const entry: PluginEntry = {
+  const entry: GrokBuildPluginEntry = {
     id: `${name}@directory`,
     name,
     origin: "directory",

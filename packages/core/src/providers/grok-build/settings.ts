@@ -3,18 +3,18 @@ import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
 import type {
-  EffectiveSettings,
-  EffectiveValue,
-  PermissionRule,
-  SandboxSummary,
-  SettingsEntry,
-} from "../claude-code/types.js";
+  GrokBuildEffectiveSettings,
+  GrokBuildEffectiveValue,
+  GrokBuildPermissionRule,
+  GrokBuildSandboxSummary,
+  GrokBuildSettingsEntry,
+} from "./types.js";
 import { expandUser, globMatchesTarget, type GrokRun } from "./paths.js";
 
 export interface GrokSettingsBundle {
-  entries: SettingsEntry[];
-  effective: EffectiveSettings;
-  sandbox: SandboxSummary;
+  entries: GrokBuildSettingsEntry[];
+  effective: GrokBuildEffectiveSettings;
+  sandbox: GrokBuildSandboxSummary;
 }
 
 /**
@@ -23,7 +23,7 @@ export interface GrokSettingsBundle {
  * `sandbox` are what the CLI records; file allow/deny rules are `permissions`.
  */
 export async function collectGrokSettings(run: GrokRun): Promise<GrokSettingsBundle> {
-  const entries: SettingsEntry[] = [];
+  const entries: GrokBuildSettingsEntry[] = [];
   await readSettings(run, run.p.join(run.cursorHome, "cli-config.json"), "user", entries);
   await readSettings(run, run.p.join(run.projectRoot, ".cursor", "cli.json"), "project", entries);
   return {
@@ -37,7 +37,7 @@ async function readSettings(
   run: GrokRun,
   path: string,
   layer: ConfigLayer,
-  out: SettingsEntry[],
+  out: GrokBuildSettingsEntry[],
 ): Promise<void> {
   const raw = await readText(run, path);
   if (raw === null) return;
@@ -52,8 +52,8 @@ async function readSettings(
 export function collectGrokPermissions(
   run: GrokRun,
   bundle: GrokSettingsBundle,
-): PermissionRule[] {
-  const rules: PermissionRule[] = [];
+): GrokBuildPermissionRule[] {
+  const rules: GrokBuildPermissionRule[] = [];
   for (const entry of bundle.entries) {
     const permissions = isRecord(entry.values["permissions"]) ? entry.values["permissions"] : undefined;
     if (!permissions) continue;
@@ -66,10 +66,10 @@ export function collectGrokPermissions(
 
 function pushList(
   run: GrokRun,
-  entry: SettingsEntry,
+  entry: GrokBuildSettingsEntry,
   value: unknown,
   decision: "allow" | "deny",
-  out: PermissionRule[],
+  out: GrokBuildPermissionRule[],
 ): void {
   if (!Array.isArray(value)) return;
   for (const item of value) {
@@ -100,8 +100,8 @@ function pathMatches(run: GrokRun, specifier: string): boolean {
 }
 
 /** A project rule for the same tool and specifier replaces the user rule. */
-function markOverrides(rules: PermissionRule[]): void {
-  const winners = new Map<string, PermissionRule>();
+function markOverrides(rules: GrokBuildPermissionRule[]): void {
+  const winners = new Map<string, GrokBuildPermissionRule>();
   for (const rule of rules) {
     const key = `${rule.tool}\0${rule.specifier ?? ""}`;
     const existing = winners.get(key);
@@ -126,9 +126,9 @@ function rank(layer: ConfigLayer): number {
   return 0;
 }
 
-function effectiveOf(entries: SettingsEntry[]): EffectiveSettings {
+function effectiveOf(entries: GrokBuildSettingsEntry[]): GrokBuildEffectiveSettings {
   const mode = pickString(entries, "approvalMode");
-  const permissionMode: EffectiveValue<string> = mode
+  const permissionMode: GrokBuildEffectiveValue<string> = mode
     ? { value: mode.value, key: "approvalMode", source: { path: mode.path, layer: mode.layer } }
     : {
         value: "default",
@@ -146,7 +146,7 @@ function effectiveOf(entries: SettingsEntry[]): EffectiveSettings {
   };
 }
 
-function sandboxOf(entries: SettingsEntry[]): SandboxSummary {
+function sandboxOf(entries: GrokBuildSettingsEntry[]): GrokBuildSandboxSummary {
   const picked = pickSandbox(entries);
   const mode = picked?.mode ?? null;
   const enabled = mode !== null && mode !== "disabled";
@@ -177,7 +177,7 @@ interface PickedString {
   layer: ConfigLayer;
 }
 
-function pickString(entries: SettingsEntry[], key: string): PickedString | null {
+function pickString(entries: GrokBuildSettingsEntry[], key: string): PickedString | null {
   let found: PickedString | null = null;
   for (const entry of entries) {
     const value = entry.values[key];
@@ -190,7 +190,7 @@ function pickString(entries: SettingsEntry[], key: string): PickedString | null 
 }
 
 function pickSandbox(
-  entries: SettingsEntry[],
+  entries: GrokBuildSettingsEntry[],
 ): { mode: string; network?: string; path: string; layer: ConfigLayer } | null {
   let found: { mode: string; network?: string; path: string; layer: ConfigLayer } | null = null;
   for (const entry of entries) {

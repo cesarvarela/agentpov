@@ -2,7 +2,7 @@ import { readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
-import type { McpServerEntry } from "../claude-code/types.js";
+import type { GrokBuildMcpServerEntry } from "./types.js";
 import { type LoadedGrokPlugin } from "./plugins.js";
 import { type GrokRun } from "./paths.js";
 
@@ -15,8 +15,8 @@ import { type GrokRun } from "./paths.js";
 export async function collectGrokMcp(
   run: GrokRun,
   plugins: LoadedGrokPlugin[],
-): Promise<McpServerEntry[]> {
-  const out: McpServerEntry[] = [];
+): Promise<GrokBuildMcpServerEntry[]> {
+  const out: GrokBuildMcpServerEntry[] = [];
   await readMcpFile(run, run.p.join(run.cursorHome, "mcp.json"), "user", out);
   await readMcpFile(run, run.p.join(run.projectRoot, ".cursor", "mcp.json"), "project", out);
   for (const plugin of plugins) {
@@ -35,7 +35,7 @@ async function readMcpFile(
   run: GrokRun,
   path: string,
   layer: ConfigLayer,
-  out: McpServerEntry[],
+  out: GrokBuildMcpServerEntry[],
   plugin?: string,
 ): Promise<void> {
   const raw = await readText(run, path);
@@ -53,7 +53,7 @@ function parseMcpBody(
   parsed: unknown,
   path: string,
   layer: ConfigLayer,
-  out: McpServerEntry[],
+  out: GrokBuildMcpServerEntry[],
   plugin?: string,
 ): void {
   const servers = serversOf(parsed);
@@ -88,7 +88,7 @@ function serverEntry(
   name: string,
   config: Record<string, unknown>,
   plugin?: string,
-): McpServerEntry {
+): GrokBuildMcpServerEntry {
   const declared = typeof config["type"] === "string" ? config["type"].toLowerCase() : undefined;
   const command = typeof config["command"] === "string" ? config["command"] : undefined;
   const url = typeof config["url"] === "string" ? config["url"] : undefined;
@@ -131,7 +131,7 @@ function stringRecord(value: unknown): Record<string, string> | undefined {
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-function noteDuplicates(run: GrokRun, servers: McpServerEntry[]): void {
+function noteDuplicates(run: GrokRun, servers: GrokBuildMcpServerEntry[]): void {
   const seen = new Map<string, string>();
   for (const server of servers) {
     const previous = seen.get(server.name);
