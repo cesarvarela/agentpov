@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { resolveAgentContext, resolveContext, type ResolveOptions } from "../src/index.js";
+import {
+  resolveAgentContext,
+  resolveContext,
+  type BaseResolveOptions,
+} from "../src/index.js";
 import { memfs } from "./memfs.js";
 
 const HOME = "/Users/dev";
@@ -9,7 +13,7 @@ const FOLDER = "/projects/acme";
 function run(
   files: Record<string, string>,
   target = "src/api/handler.ts",
-  extra: Partial<ResolveOptions> = {},
+  extra: Partial<BaseResolveOptions> = {},
 ) {
   return resolveContext(FOLDER, target, {
     agent: "grok-build",

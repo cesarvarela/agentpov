@@ -1,10 +1,11 @@
 import type {
   ConfigLayer,
   ConfigSource,
-  ContextConclusions,
   RuleNote,
+  RuleRef,
   TargetKind,
   VerdictDecision,
+  VerdictRow as Verdict,
 } from "@agentpov/core";
 
 import { ShieldIcon } from "../../components/Icons";
@@ -117,23 +118,26 @@ function PermissionRuleRow({
  * it and are not already shown as a verdict.
  */
 function VerdictRows({
-  conclusions,
+  verdicts: concluded,
+  denyRules: denying,
   subject,
   env,
 }: {
-  conclusions: ContextConclusions;
+  verdicts: readonly Verdict[];
+  /** Deny rules that hit the target and were not overridden. */
+  denyRules: readonly RuleRef[];
   /** The target as a call names it, e.g. `src/a.ts`. */
   subject: string;
   env: RowEnv;
 }) {
   // The provider's verdicts, each with the `Tool(path)` call it judges.
-  const verdicts = conclusions.verdicts.map((verdict) => ({
+  const verdicts = concluded.map((verdict) => ({
     ...verdict,
     call: `${verdict.tool}(${subject})`,
   }));
   // Deny rules that hit this file (or something it imports) and were not
   // overridden, minus any already shown as a resolved verdict above.
-  const denyRules = conclusions.denyRules.filter(
+  const denyRules = denying.filter(
     (rule) => !verdicts.some((verdict) => verdict.call === rule.rule),
   );
   return (
@@ -204,8 +208,13 @@ export function FilePermissionsPanel({
   loading: boolean;
   /** Null while there is no context. */
   resolved: {
-    conclusions: ContextConclusions;
-    /** Every rule, in the order `conclusions.ruleNotes` follows. */
+    /** The provider's verdicts on the target, one per tool. */
+    verdicts: readonly Verdict[];
+    /** Deny rules that hit the target and were not overridden. */
+    denyRules: readonly RuleRef[];
+    /** The note beside each rule, in the order of `rules`. */
+    ruleNotes: readonly RuleNote[];
+    /** Every rule, in the order `ruleNotes` follows. */
     rules: readonly RuleItem[];
     /** Settings files read, in any order. */
     settings: readonly ConfigSource[];
@@ -235,7 +244,12 @@ export function FilePermissionsPanel({
         <EmptyRow text={loading ? RESOLVING : "No verdicts resolved."} />
       ) : (
         <>
-          <VerdictRows conclusions={resolved.conclusions} subject={resolved.subject} env={env} />
+          <VerdictRows
+            verdicts={resolved.verdicts}
+            denyRules={resolved.denyRules}
+            subject={resolved.subject}
+            env={env}
+          />
 
           <SectionDivider label="Matching rules" />
           {matching.length === 0 ? (
@@ -243,7 +257,7 @@ export function FilePermissionsPanel({
           ) : (
             matching.map((rule, index) => {
               const key = `permission:${rule.path}:${rule.rule}:${index}`;
-              return ruleRow(rule, key, resolved.conclusions.ruleNotes[rules.indexOf(rule)], "file", env);
+              return ruleRow(rule, key, resolved.ruleNotes[rules.indexOf(rule)], "file", env);
             })
           )}
 

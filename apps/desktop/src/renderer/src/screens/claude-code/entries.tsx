@@ -7,7 +7,7 @@
  */
 import type {
   AgentsMdPlacement,
-  ContextConclusions,
+  ClaudeCodeConclusions,
   HookEntry,
   MemoryEntry,
   OutputStyleEntry,
@@ -140,9 +140,7 @@ export function pluginOrigin(plugin: PluginEntry): string {
     ? (plugin.marketplace ?? "marketplace")
     : plugin.origin === "skills-dir"
       ? "skills dir"
-      : plugin.origin === "directory"
-        ? "directory"
-        : "synced";
+      : "synced";
 }
 
 /**
@@ -202,7 +200,8 @@ export const NO_CONTEXT_TEXT = {
   editHooks: "on Edit of this path",
   noEditHooks: "No hooks fire on an Edit of this file.",
   showEmptyMemory: true,
-} as const satisfies Omit<ContextConclusions["text"], "trust"> & { showEmptyMemory: boolean };
+} as const satisfies Omit<ClaudeCodeConclusions["text"], "trust"> &
+  Pick<ClaudeCodeConclusions, "showEmptyMemory">;
 
 /**
  * Instruction files: every CLAUDE.md and AGENTS.md, every `.claude/rules`
@@ -214,7 +213,6 @@ export function instructionEntries(ctx: ResolvedContext): MemoryEntry[] {
   return ctx.memory.filter(
     (entry) =>
       entry.kind === "claude-md" ||
-      entry.kind === "gemini-md" ||
       entry.kind === "agents-md" ||
       entry.kind === "inline" ||
       entry.kind === "rule" ||
@@ -223,14 +221,13 @@ export function instructionEntries(ctx: ResolvedContext): MemoryEntry[] {
 }
 
 /**
- * Instruction files counted as files in panel notes: CLAUDE.md, GEMINI.md,
- * AGENTS.md, rules and the managed `claudeMd` text. Imports are counted inside
+ * Instruction files counted as files in panel notes: CLAUDE.md, AGENTS.md,
+ * rules and the managed `claudeMd` text. Imports are counted inside
  * the file that pulls them in.
  */
 export function isInstructionFile(entry: MemoryEntry): boolean {
   return (
     entry.kind === "claude-md" ||
-    entry.kind === "gemini-md" ||
     entry.kind === "agents-md" ||
     entry.kind === "inline" ||
     entry.kind === "rule"

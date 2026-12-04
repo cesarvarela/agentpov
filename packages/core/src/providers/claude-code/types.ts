@@ -1,15 +1,18 @@
 import type {
   ConfigLayer,
   ConfigSource,
-  ContextConclusions,
   FileSystemReader,
+  RuleNote,
+  RuleRef,
+  SandboxText,
+  SessionChip,
+  SettingRowConclusion,
   TargetKind,
+  VerdictRow,
 } from "../../kernel/types.js";
 
 export type MemoryKind =
   | "claude-md"
-  /** A `GEMINI.md` instruction file (Antigravity / Gemini). */
-  | "gemini-md"
   /**
    * An `AGENTS.md` / `.claude/AGENTS.md` / `.agents/AGENTS.md` read directly,
    * not through an `@import`.
@@ -291,11 +294,10 @@ export interface McpServerEntry extends ConfigSource {
 
 /**
  * Where a plugin was found. The id is `<name>@<origin>`, where origin is the
- * marketplace name for `marketplace` plugins, `directory` for local/workspace
- * or global directory plugins (Antigravity), and `skills-dir` or `synced` for
- * Claude Code's other origins.
+ * marketplace name for `marketplace` plugins, and `skills-dir` or `synced`
+ * for Claude Code's other origins.
  */
-export type PluginOrigin = "marketplace" | "skills-dir" | "synced" | "directory";
+export type PluginOrigin = "marketplace" | "skills-dir" | "synced";
 
 /** A plugin Claude Code knows about, enabled or not. */
 export interface PluginEntry extends ConfigSource {
@@ -368,7 +370,6 @@ export interface EffectiveValue<T> {
 export type InstructionFilesMode =
   | "claude-md-or-agents-md"
   | "claude-md-and-agents-md"
-  | "gemini-md-and-agents-md"
   | "claude-md"
   | "managed-only";
 
@@ -466,8 +467,8 @@ export interface SettingsEntry extends ConfigSource {
 
 /** Everything that shapes how an agent sees one file or folder inside a project. */
 export interface ResolvedContext {
-  /** Which agent this context was resolved for (absent in older saved Claude Code contexts). */
-  agent?: "claude-code" | "antigravity" | "grok-build";
+  /** Which agent this context was resolved for (absent in older saved contexts). */
+  agent?: "claude-code";
   /** Absolute path of the project folder the resolution ran against. */
   folder: string;
   /**
@@ -500,35 +501,68 @@ export interface ResolvedContext {
 
 export interface ResolveOptions {
   fs: FileSystemReader;
-  /** Which agent to resolve context for; defaults to `"claude-code"`. */
-  agent?: "claude-code" | "antigravity" | "grok-build";
+  /** Which agent to resolve context for; only `"claude-code"` here. */
+  agent?: "claude-code";
   /**
    * Whether the target is a file or a directory; defaults to `"file"`. The
    * caller decides — the resolver never stats the target itself.
    */
   targetKind?: TargetKind;
-  /** Absolute home directory, used for the user layer (`~/.claude`, `~/.gemini`). */
+  /** Absolute home directory, used for the user layer (`~/.claude`). */
   homeDir: string;
   /**
-   * User config directory override: `CLAUDE_CONFIG_DIR` for Claude Code
-   * (replaces `~/.claude`, moves `.claude.json` inside it); for Antigravity,
-   * replaces `~/.gemini/config` (and CLI settings under it).
+   * User config directory override, as `CLAUDE_CONFIG_DIR`: replaces
+   * `~/.claude` and moves `.claude.json` inside it.
    */
   configDir?: string;
   /** Absolute managed-settings path override; defaults per platform. */
   managedSettingsPath?: string;
   /** Platform, defaults to process.platform. */
   platform?: NodeJS.Platform;
-  /**
-   * OS username for `{user}` expansion in Antigravity's
-   * `.gemini/config.json` `personal_customization_dir`.
-   */
-  user?: string;
 }
 
 /** What `resolveAgentContext` returns for Claude Code. */
 export type ClaudeCodeContext = ResolvedContext & {
   agent: "claude-code";
   /** What the context screen shows, decided by `conclusions.ts`. */
-  conclusions: ContextConclusions;
+  conclusions: ClaudeCodeConclusions;
 };
+
+/**
+ * What Claude Code's context screen shows that depends on its rules, decided by
+ * `conclusions.ts` from the resolved context.
+ */
+export interface ClaudeCodeConclusions {
+  /** File verdict rows, in display order. */
+  verdicts: VerdictRow[];
+  /** Deny rules that still apply to the target, shown as their own rows. */
+  denyRules: RuleRef[];
+  /** The note beside each permission rule: one per `permissions` entry, same order. */
+  ruleNotes: RuleNote[];
+  /**
+   * One per `permissions` entry, same order: the rule aims at the target
+   * folder itself rather than at the whole project, so the folder view lists
+   * it under "this folder". Always false for a file target and for the
+   * project root.
+   */
+  ruleAimsAtFolder: boolean[];
+  /** Session-wide switches shown under the target's name. */
+  sessionChips: SessionChip[];
+  /** The `instructionFiles` setting, when it is not the default. */
+  instructionFiles?: SettingRowConclusion;
+  sandbox: SandboxText;
+  /** Whether the Memory panel shows when there is no memory file. */
+  showEmptyMemory: true;
+  text: {
+    /** Empty Instructions panel, for a file target and for a folder target. */
+    noInstructions: { file: string; folder: string };
+    /** Tooltip of the trust chip. */
+    trust: string;
+    /** The line under the project root's name. */
+    folderIntro: string;
+    /** Note of the file view's Hooks panel: which hooks are listed. */
+    editHooks: string;
+    /** Empty file-view Hooks panel. */
+    noEditHooks: string;
+  };
+}

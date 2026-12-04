@@ -69,7 +69,7 @@ export function context(
   overrides?: Partial<ResolvedContext>,
 ): ResolvedContext & { agent: "claude-code" };
 export function context(
-  agent: NonNullable<ResolvedContext["agent"]>,
+  agent: "claude-code" | "antigravity" | "grok-build",
   overrides:
     | Partial<ResolvedContext>
     | Partial<AntigravityResolved>
@@ -103,13 +103,17 @@ export function context(
     },
     diagnostics: [],
   };
+  // The overloads pair each agent with its own overrides.
   if (agent === "antigravity") {
-    return { ...base, effective: antigravityEffective(), ...overrides, agent };
+    const own = overrides as Partial<AntigravityResolved>;
+    return { ...base, effective: antigravityEffective(), ...own, agent };
   }
   if (agent === "grok-build") {
-    return { ...base, effective: grokBuildEffective(), ...overrides, agent };
+    const own = overrides as Partial<GrokBuildResolved>;
+    return { ...base, effective: grokBuildEffective(), ...own, agent };
   }
-  return { ...base, effective: effective(), ...overrides, agent };
+  const own = overrides as Partial<ResolvedContext>;
+  return { ...base, effective: effective(), ...own, agent };
 }
 
 export function rule<Decision extends PermissionRule["decision"]>(

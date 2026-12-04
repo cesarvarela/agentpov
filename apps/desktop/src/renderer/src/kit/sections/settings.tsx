@@ -1,4 +1,4 @@
-import type { ContextConclusions, SettingOrigin } from "@agentpov/core";
+import type { SessionChip, SettingOrigin } from "@agentpov/core";
 
 import { SettingValueRow } from "../entryRows";
 import { ChipRow, SettingChip } from "../SettingChip";
@@ -7,22 +7,25 @@ import { layerLabel, settingKeyName, settingSource } from "./labels";
 
 /**
  * The session-wide switches that change what the panels below mean, as the
- * provider chose them (`conclusions.sessionChips`), then the trust chip with
- * the provider's tooltip, then the provider's note on the mode.
+ * provider chose them (`chips`), then the trust chip with the provider's
+ * tooltip (`trust`), then the provider's note on the mode.
  */
 export function SessionChipRow({
-  conclusions,
+  chips,
+  trust,
   note,
   env,
 }: {
-  conclusions: ContextConclusions;
+  chips: readonly SessionChip[];
+  /** What "assumed trusted" means here, as the trust chip's tooltip. */
+  trust: string;
   /** Why the mode reads the way it does, when there is something to say. */
   note: string | undefined;
   env: RowEnv;
 }) {
   return (
     <ChipRow note={note}>
-      {conclusions.sessionChips.map((item) => {
+      {chips.map((item) => {
         const key = `session:${item.id}`;
         const target = settingSource(item.setting, key);
         return (
@@ -39,7 +42,7 @@ export function SessionChipRow({
       <SettingChip
         label="trust"
         value="assumed trusted"
-        title={conclusions.text.trust}
+        title={trust}
         active={false}
       />
     </ChipRow>

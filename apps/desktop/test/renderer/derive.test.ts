@@ -118,15 +118,15 @@ describe("plugins and session", () => {
     });
   });
 
-  it("counts Antigravity's GEMINI.md and AGENTS.md as instructions", () => {
-    const agyCtx = context({
-      agent: "antigravity",
+  it("counts CLAUDE.md and AGENTS.md as instructions", () => {
+    const ctx = context({
+      agent: "claude-code",
       memory: [
-        memory("gemini-md", `${FOLDER}/GEMINI.md`),
+        memory("claude-md", `${FOLDER}/CLAUDE.md`),
         memory("agents-md", `${FOLDER}/AGENTS.md`),
       ],
     });
-    expect(instructionEntries(agyCtx)).toHaveLength(2);
+    expect(instructionEntries(ctx)).toHaveLength(2);
   });
 
   it("words when a skill's or subagent's hook is registered", () => {

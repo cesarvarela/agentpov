@@ -49,7 +49,8 @@ export function FileView({
       chips={
         context ? (
           <SessionChipRow
-            conclusions={context.conclusions}
+            chips={context.conclusions.sessionChips}
+            trust={context.conclusions.text.trust}
             note={context.effective?.permissionMode.note}
             env={env}
           />
@@ -82,7 +83,9 @@ export function FileView({
         resolved={
           context
             ? {
-                conclusions: context.conclusions,
+                verdicts: context.conclusions.verdicts,
+                denyRules: context.conclusions.denyRules,
+                ruleNotes: context.conclusions.ruleNotes,
                 rules: context.permissions,
                 settings: context.settings,
                 subject,

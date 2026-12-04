@@ -68,7 +68,7 @@ export function FileInstructionsPanel<E extends InstructionKeyFields>({
   env,
   render,
 }: {
-  setting: SettingRowConclusion | undefined;
+  setting?: SettingRowConclusion;
   entries: readonly E[];
   /** How many entries count as files in the note (imports do not). */
   files: number;
@@ -118,7 +118,7 @@ export function FolderInstructionsPanel<E extends InstructionKeyFields>({
   render,
 }: {
   isRoot: boolean;
-  setting: SettingRowConclusion | undefined;
+  setting?: SettingRowConclusion;
   /** Entries the folder itself adds (none at the root). */
   own: readonly E[];
   /** Everything else, in precedence order (all of them at the root). */

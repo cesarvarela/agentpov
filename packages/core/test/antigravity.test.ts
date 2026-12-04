@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { matchesManifestFilter } from "../src/providers/antigravity/paths.js";
-import { resolveContext, type ResolveOptions } from "../src/index.js";
+import { resolveContext, type AntigravityResolveOptions } from "../src/index.js";
 import { memfs } from "./memfs.js";
 
 const HOME = "/Users/dev";
@@ -10,7 +10,7 @@ const FOLDER = "/projects/acme";
 function run(
   files: Record<string, string>,
   target = "src/api/handler.ts",
-  extra: Partial<ResolveOptions> = {},
+  extra: Partial<AntigravityResolveOptions> = {},
 ) {
   return resolveContext(FOLDER, target, {
     agent: "antigravity",

@@ -58,11 +58,15 @@ function FileView({
       {...header}
       detail={detail}
       chips={
-        <SessionChipRow conclusions={conclusions} note={context.effective.permissionMode.note} env={env} />
+        <SessionChipRow
+          chips={conclusions.sessionChips}
+          trust={conclusions.text.trust}
+          note={context.effective.permissionMode.note}
+          env={env}
+        />
       }
     >
       <FileInstructionsPanel
-        setting={conclusions.instructionFiles}
         entries={context.memory}
         files={context.memory.filter(isInstructionFile).length}
         rules={context.memory.filter((entry) => entry.kind === "rule").length}
@@ -78,7 +82,9 @@ function FileView({
       <FilePermissionsPanel
         loading={loading}
         resolved={{
-          conclusions,
+          verdicts: conclusions.verdicts,
+          denyRules: conclusions.denyRules,
+          ruleNotes: conclusions.ruleNotes,
           rules: context.permissions,
           settings: context.settings,
           subject,
@@ -126,12 +132,16 @@ function FolderView({
       {...title}
       rootIntro={conclusions.text.folderIntro}
       chips={
-        <SessionChipRow conclusions={conclusions} note={context.effective.permissionMode.note} env={env} />
+        <SessionChipRow
+          chips={conclusions.sessionChips}
+          trust={conclusions.text.trust}
+          note={context.effective.permissionMode.note}
+          env={env}
+        />
       }
     >
       <FolderInstructionsPanel
         isRoot={isRoot}
-        setting={conclusions.instructionFiles}
         own={split.own}
         inherited={split.inherited}
         loading={loading}

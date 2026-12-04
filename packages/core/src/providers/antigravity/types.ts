@@ -2,8 +2,12 @@ import type {
   BaseResolveOptions,
   ConfigLayer,
   ConfigSource,
-  ContextConclusions,
+  RuleNote,
+  RuleRef,
+  SandboxText,
+  SessionChip,
   TargetKind,
+  VerdictRow,
 } from "../../kernel/types.js";
 
 /**
@@ -334,7 +338,7 @@ export interface AntigravityContext {
   /** Non-fatal problems hit while resolving (unreadable file, bad JSON, ...). */
   diagnostics: string[];
   /** What the context screen shows, decided by `conclusions.ts`. */
-  conclusions: ContextConclusions;
+  conclusions: AntigravityConclusions;
 }
 
 export interface AntigravityResolveOptions extends BaseResolveOptions {
@@ -348,4 +352,42 @@ export interface AntigravityResolveOptions extends BaseResolveOptions {
    * `personal_customization_dir`.
    */
   user?: string;
+}
+
+/**
+ * What Antigravity's context screen shows that depends on its rules, decided by
+ * `conclusions.ts` from the resolved context.
+ * Antigravity has no instruction-files setting and no memory files.
+ */
+export interface AntigravityConclusions {
+  /** File verdict rows, in display order. */
+  verdicts: VerdictRow[];
+  /** Deny rules that still apply to the target, shown as their own rows. */
+  denyRules: RuleRef[];
+  /** The note beside each permission rule: one per `permissions` entry, same order. */
+  ruleNotes: RuleNote[];
+  /**
+   * One per `permissions` entry, same order: the rule aims at the target
+   * folder itself rather than at the whole project, so the folder view lists
+   * it under "this folder". Always false for a file target and for the
+   * project root.
+   */
+  ruleAimsAtFolder: boolean[];
+  /** Session-wide switches shown under the target's name. */
+  sessionChips: SessionChip[];
+  sandbox: SandboxText;
+  /** Whether the Memory panel shows when there is no memory file. */
+  showEmptyMemory: false;
+  text: {
+    /** Empty Instructions panel, for a file target and for a folder target. */
+    noInstructions: { file: string; folder: string };
+    /** Tooltip of the trust chip. */
+    trust: string;
+    /** The line under the project root's name. */
+    folderIntro: string;
+    /** Note of the file view's Hooks panel: which hooks are listed. */
+    editHooks: string;
+    /** Empty file-view Hooks panel. */
+    noEditHooks: string;
+  };
 }

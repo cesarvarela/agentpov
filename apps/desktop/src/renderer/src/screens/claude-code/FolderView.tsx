@@ -76,7 +76,8 @@ export function FolderView({
       chips={
         context ? (
           <SessionChipRow
-            conclusions={context.conclusions}
+            chips={context.conclusions.sessionChips}
+            trust={context.conclusions.text.trust}
             note={context.effective?.permissionMode.note}
             env={env}
           />

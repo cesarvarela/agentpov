@@ -13,7 +13,6 @@
  */
 import type {
   ConfigLayer,
-  ContextConclusions,
   RuleNote,
   RuleRef,
   SessionChip,
@@ -24,6 +23,7 @@ import type {
 import { patternAimsAtFolder } from "../../kernel/glob.js";
 import { relativeInside } from "../../kernel/paths.js";
 import type {
+  ClaudeCodeConclusions,
   ClaudeCodeContext,
   DefaultVerdict,
   InstructionFilesMode,
@@ -44,7 +44,6 @@ export const DEFAULT_INSTRUCTION_FILES: InstructionFilesMode = "claude-md-or-age
 export const INSTRUCTION_FILES_LABEL: Record<InstructionFilesMode, string> = {
   "claude-md-or-agents-md": "CLAUDE.md, else AGENTS.md",
   "claude-md-and-agents-md": "CLAUDE.md and AGENTS.md",
-  "gemini-md-and-agents-md": "GEMINI.md and AGENTS.md",
   "claude-md": "CLAUDE.md only, AGENTS.md ignored",
   "managed-only": "managed instructions only",
 };
@@ -328,7 +327,7 @@ function specifierPattern(specifier: string, root: string, homeDir: string): str
   return raw.replace(/^\.\//, "");
 }
 
-export function claudeCodeConclusions(ctx: ClaudeResolved, homeDir: string): ContextConclusions {
+export function claudeCodeConclusions(ctx: ClaudeResolved, homeDir: string): ClaudeCodeConclusions {
   const instructionFiles = instructionFilesRow(ctx);
   return {
     verdicts: verdictRows(ctx),

@@ -43,9 +43,11 @@ export interface FileSystemReader {
 }
 
 // ---------------------------------------------------------------------------
-// Conclusions: what a provider has already decided for the context screen.
-// Vocabulary only. Each provider computes these in its own folder; nothing
-// here decides anything.
+// Conclusions: what a provider has already decided for its context screen.
+// Vocabulary only: the pieces a provider's conclusions are built from and the
+// screen kit's props are typed on. Each provider declares its own conclusions
+// type in its `types.ts` and computes it in its `conclusions.ts`; nothing here
+// decides anything.
 
 /** What the agent does with a call: let it through, prompt, or refuse it. */
 export type VerdictDecision = "allow" | "ask" | "deny";
@@ -110,45 +112,6 @@ export interface SandboxText {
   command: string;
   /** Switches shown as chips while it is on, in order. */
   flags: SessionChip[];
-}
-
-/**
- * Everything the shared context screen needs that depends on the agent's
- * rules, already decided by the provider that resolved the context.
- */
-export interface ContextConclusions {
-  /** File verdict rows, in display order. */
-  verdicts: VerdictRow[];
-  /** Deny rules that still apply to the target, shown as their own rows. */
-  denyRules: RuleRef[];
-  /** The note beside each permission rule: one per `permissions` entry, same order. */
-  ruleNotes: RuleNote[];
-  /**
-   * One per `permissions` entry, same order: the rule aims at the target
-   * folder itself rather than at the whole project, so the folder view lists
-   * it under "this folder". Always false for a file target and for the
-   * project root.
-   */
-  ruleAimsAtFolder: boolean[];
-  /** Session-wide switches shown under the target's name. */
-  sessionChips: SessionChip[];
-  /** The instruction-files setting, when it is not the default. */
-  instructionFiles?: SettingRowConclusion;
-  sandbox: SandboxText;
-  /** Whether the Memory panel shows when there is no memory file. */
-  showEmptyMemory: boolean;
-  text: {
-    /** Empty Instructions panel, for a file target and for a folder target. */
-    noInstructions: { file: string; folder: string };
-    /** Tooltip of the trust chip. */
-    trust: string;
-    /** The line under the project root's name. */
-    folderIntro: string;
-    /** Note of the file view's Hooks panel: which hooks are listed. */
-    editHooks: string;
-    /** Empty file-view Hooks panel. */
-    noEditHooks: string;
-  };
 }
 
 /** What every provider's resolver needs to start a run. */

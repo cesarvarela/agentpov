@@ -10,7 +10,6 @@
  */
 import type {
   ConfigLayer,
-  ContextConclusions,
   RuleNote,
   RuleRef,
   SessionChip,
@@ -20,7 +19,7 @@ import type {
 } from "../../kernel/types.js";
 import { patternAimsAtFolder } from "../../kernel/glob.js";
 import { relativeInside } from "../../kernel/paths.js";
-import type { GrokBuildContext } from "./types.js";
+import type { GrokBuildConclusions, GrokBuildContext } from "./types.js";
 
 /** The resolved context the conclusions are drawn from. */
 export type GrokResolved = Omit<GrokBuildContext, "conclusions">;
@@ -147,7 +146,7 @@ function specifierPattern(specifier: string, root: string, homeDir: string): str
   return raw.replace(/^\.\//, "");
 }
 
-export function grokBuildConclusions(ctx: GrokResolved, homeDir: string): ContextConclusions {
+export function grokBuildConclusions(ctx: GrokResolved, homeDir: string): GrokBuildConclusions {
   const noInstructions = (target: string) =>
     `No AGENTS.md or project rule applies to this ${target}.`;
   return {

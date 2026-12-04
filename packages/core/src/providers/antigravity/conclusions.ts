@@ -12,7 +12,6 @@
  */
 import type {
   ConfigLayer,
-  ContextConclusions,
   RuleNote,
   RuleRef,
   SessionChip,
@@ -22,7 +21,7 @@ import type {
 } from "../../kernel/types.js";
 import { patternAimsAtFolder } from "../../kernel/glob.js";
 import { relativeInside } from "../../kernel/paths.js";
-import type { AntigravityContext } from "./types.js";
+import type { AntigravityConclusions, AntigravityContext } from "./types.js";
 
 /** The resolved context the conclusions are drawn from. */
 export type AgyResolved = Omit<AntigravityContext, "conclusions">;
@@ -241,7 +240,7 @@ function specifierPattern(specifier: string, root: string, homeDir: string): str
   return raw.replace(/^\.\//, "");
 }
 
-export function antigravityConclusions(ctx: AgyResolved, homeDir: string): ContextConclusions {
+export function antigravityConclusions(ctx: AgyResolved, homeDir: string): AntigravityConclusions {
   return {
     verdicts: verdictRows(ctx),
     denyRules: denyRules(ctx).map(ruleRef),
