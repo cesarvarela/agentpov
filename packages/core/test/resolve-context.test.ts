@@ -5,7 +5,7 @@ import {
   resolveContext,
   type ResolvedContext,
 } from "../src/index.js";
-import { projectSlug } from "../src/memory.js";
+import { projectSlug } from "../src/providers/claude-code/memory.js";
 import { memfs } from "./memfs.js";
 
 const HOME = "/home/dev";

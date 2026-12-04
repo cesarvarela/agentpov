@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveAgentContext, resolveCodexContext, type CodexResolveOptions } from "../src/index.js";
-import { mergeCodexSettings, parseCodexToml } from "../src/codex/config.js";
+import { mergeCodexSettings, parseCodexToml } from "../src/providers/codex/config.js";
 import { memfs } from "./memfs.js";
 
 const root = { "/repo/.git/HEAD": "ref: refs/heads/main" };

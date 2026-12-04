@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveContext, type ResolvedContext } from "../src/index.js";
-import { parseInstalledPlugins } from "../src/plugins.js";
+import { parseInstalledPlugins } from "../src/providers/claude-code/plugins.js";
 import { memfs } from "./memfs.js";
 
 const HOME = "/home/dev";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveContext, type ResolvedContext } from "../src/index.js";
-import { projectSlug } from "../src/memory.js";
+import { projectSlug } from "../src/providers/claude-code/memory.js";
 import { memfs } from "./memfs.js";
 
 // Rules checked against Claude Code 2.1.280 by starting it in a folder below

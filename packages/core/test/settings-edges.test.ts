@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { parseLenientJson } from "../src/json.js";
+import { parseLenientJson } from "../src/kernel/json.js";
 import { resolveContext, type ResolvedContext } from "../src/index.js";
 import { memfs } from "./memfs.js";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { matchesManifestFilter } from "../src/antigravity/paths.js";
+import { matchesManifestFilter } from "../src/providers/antigravity/paths.js";
 import { resolveContext, type ResolveOptions } from "../src/index.js";
 import { memfs } from "./memfs.js";
 

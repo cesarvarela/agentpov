@@ -7,8 +7,8 @@
   "types": "./dist/index.d.ts",
   "exports": {
     "./toml": {
-      "types": "./dist/codex/config.d.ts",
-      "default": "./dist/codex/config.js"
+      "types": "./dist/providers/codex/config.d.ts",
+      "default": "./dist/providers/codex/config.js"
     },
     ".": {
       "types": "./dist/index.d.ts",

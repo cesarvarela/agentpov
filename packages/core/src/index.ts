@@ -1,10 +1,10 @@
-export * from "./types.js";
-export { createNodeFileSystem } from "./node-fs.js";
-export { resolveCodexContext } from "./codex/index.js";
-export * from "./codex/types.js";
+export * from "./providers/claude-code/types.js";
+export { createNodeFileSystem } from "./kernel/node-fs.js";
+export { resolveCodexContext } from "./providers/codex/index.js";
+export * from "./providers/codex/types.js";
 
-import { resolveCodexContext } from "./codex/index.js";
-import type { AgentId, CodexContext, CodexResolveOptions } from "./codex/types.js";
+import { resolveCodexContext } from "./providers/codex/index.js";
+import type { AgentId, CodexContext, CodexResolveOptions } from "./providers/codex/types.js";
 
 export type AgentContext = ResolvedContext | CodexContext;
 
@@ -23,23 +23,23 @@ export async function resolveAgentContext(
   return { ...await resolveContext(folder, target, options), agent: "claude-code" };
 }
 
-import { resolveAntigravityContext } from "./antigravity/index.js";
-import { resolveGrokContext } from "./grok/index.js";
-import { locateRepository, managedDirFor, type ResolveRun } from "./context.js";
-import { claudeDefaultVerdicts } from "./default-verdicts.js";
-import { collectAgents, collectSkills } from "./discovery.js";
-import { collectEffective } from "./effective.js";
-import { collectHooks } from "./hooks.js";
-import { collectMcpServers } from "./mcp.js";
-import { collectMemory } from "./memory.js";
-import { collectOutputStyles } from "./output-styles.js";
-import { pathFor, tidy, toAbsolute } from "./paths.js";
-import { collectPermissions } from "./permissions.js";
-import { collectPlugins } from "./plugins.js";
-import { collectSandbox } from "./sandbox.js";
-import { collectSettings, managedSettingsPathFor } from "./settings.js";
-import { collectWorkflows } from "./workflows.js";
-import { type ResolvedContext, type ResolveOptions } from "./types.js";
+import { resolveAntigravityContext } from "./providers/antigravity/index.js";
+import { resolveGrokContext } from "./providers/grok-build/index.js";
+import { locateRepository, managedDirFor, type ResolveRun } from "./kernel/run.js";
+import { claudeDefaultVerdicts } from "./providers/claude-code/default-verdicts.js";
+import { collectAgents, collectSkills } from "./providers/claude-code/discovery.js";
+import { collectEffective } from "./providers/claude-code/effective.js";
+import { collectHooks } from "./providers/claude-code/hooks.js";
+import { collectMcpServers } from "./providers/claude-code/mcp.js";
+import { collectMemory } from "./providers/claude-code/memory.js";
+import { collectOutputStyles } from "./providers/claude-code/output-styles.js";
+import { pathFor, tidy, toAbsolute } from "./kernel/paths.js";
+import { collectPermissions } from "./providers/claude-code/permissions.js";
+import { collectPlugins } from "./providers/claude-code/plugins.js";
+import { collectSandbox } from "./providers/claude-code/sandbox.js";
+import { collectSettings, managedSettingsPathFor } from "./providers/claude-code/settings.js";
+import { collectWorkflows } from "./providers/claude-code/workflows.js";
+import { type ResolvedContext, type ResolveOptions } from "./providers/claude-code/types.js";
 
 /**
  * Resolve everything a coding agent would see for `target` inside `folder`,

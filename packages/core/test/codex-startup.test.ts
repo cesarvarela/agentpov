@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { resolveAgentContext, resolveCodexContext } from "../src/index.js";
-import { parseCodexToml } from "../src/codex/config.js";
+import { parseCodexToml } from "../src/providers/codex/config.js";
 import { memfs } from "./memfs.js";
 
 const configPath = "/home/test/.codex/config.toml";

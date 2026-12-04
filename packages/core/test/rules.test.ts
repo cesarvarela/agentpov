@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveContext, type MemoryEntry, type ResolvedContext } from "../src/index.js";
-import { expandBraces } from "../src/memory.js";
-import { parseFrontmatter, parseFrontmatterFields } from "../src/frontmatter.js";
+import { expandBraces } from "../src/providers/claude-code/memory.js";
+import { parseFrontmatter, parseFrontmatterFields } from "../src/kernel/frontmatter.js";
 import { memfs } from "./memfs.js";
 
 const HOME = "/home/dev";

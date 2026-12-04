@@ -6,7 +6,7 @@ import {
   REASON_AGENTS_INSTEAD,
   REASON_MANAGED_INLINE,
   projectSlug,
-} from "../src/memory.js";
+} from "../src/providers/claude-code/memory.js";
 import { memfs } from "./memfs.js";
 
 // AGENTS.md, the managed `claudeMd` setting and auto memory settings.

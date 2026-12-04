@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isProtectedPath } from "../src/default-verdicts.js";
+import { isProtectedPath } from "../src/providers/claude-code/default-verdicts.js";
 import { resolveContext, type PermissionDecision } from "../src/index.js";
 import { memfs } from "./memfs.js";
 

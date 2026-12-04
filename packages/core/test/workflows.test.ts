@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { locateRepository, type ResolveRun } from "../src/context.js";
-import { collectEffective } from "../src/effective.js";
-import { pathFor } from "../src/paths.js";
-import { collectPlugins } from "../src/plugins.js";
-import { collectSettings } from "../src/settings.js";
-import { collectWorkflows, parseWorkflowMeta } from "../src/workflows.js";
+import { locateRepository, type ResolveRun } from "../src/kernel/run.js";
+import { collectEffective } from "../src/providers/claude-code/effective.js";
+import { pathFor } from "../src/kernel/paths.js";
+import { collectPlugins } from "../src/providers/claude-code/plugins.js";
+import { collectSettings } from "../src/providers/claude-code/settings.js";
+import { collectWorkflows, parseWorkflowMeta } from "../src/providers/claude-code/workflows.js";
 import { memfs } from "./memfs.js";
 
 const HOME = "/home/dev";

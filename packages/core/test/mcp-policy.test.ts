@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveContext, type McpServerEntry, type ResolvedContext } from "../src/index.js";
-import { mcpUrlMatches } from "../src/mcp.js";
+import { mcpUrlMatches } from "../src/providers/claude-code/mcp.js";
 import { memfs } from "./memfs.js";
 
 const HOME = "/home/dev";
