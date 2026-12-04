@@ -4,12 +4,21 @@
  * the session chips, the instruction-files row, the Bash sandbox panel's
  * words and the empty-state sentences.
  *
- * Claude Code's merge rule: every layer goes into one rule set, read
- * deny → ask → allow. File paths are checked against `Edit(path)` and
- * `Read(path)` rules only, Edit rules cover Write, and a `Read(path)` deny
- * blocks Edit and Write on the same path. With no matching rule, the
- * resolver's `defaultVerdicts` (mode, working directories, protected paths)
- * decide.
+ * Claude Code's merge rule: every layer goes into one rule set. File paths
+ * are checked against `Edit(path)` and `Read(path)` rules only, Edit rules
+ * cover Write, and a `Read(path)` deny blocks Edit and Write on the same
+ * path. Rules and the resolver's `defaultVerdicts` (mode, working
+ * directories, protected paths, block switches) are weighed in this order
+ * (docs: /permission-modes, "Available modes" and "Protected paths"; checked
+ * against Claude Code 2.1.329):
+ *
+ * 1. a hard block (`beats: "all-rules"`) stands whatever rules match;
+ * 2. a deny rule denies;
+ * 3. an ask rule prompts, which `dontAsk` turns into a denial;
+ * 4. a safety check (`beats: "allow-rules"`: protected paths, plan mode)
+ *    decides, and an allow rule can't pre-approve it;
+ * 5. an allow rule allows;
+ * 6. otherwise the default verdict decides, else Claude Code prompts.
  */
 import type {
   ConfigLayer,
@@ -47,9 +56,6 @@ export const INSTRUCTION_FILES_LABEL: Record<InstructionFilesMode, string> = {
   "claude-md": "CLAUDE.md only, AGENTS.md ignored",
   "managed-only": "managed instructions only",
 };
-
-/** Strongest first: the merged rule set is evaluated in this order. */
-const DECISION_STRENGTH: PermissionDecision[] = ["deny", "ask", "allow"];
 
 /** Tools a matching `Read(path)` deny also blocks (docs: /permissions, "Read and Edit"). */
 const BLOCKED_BY_READ_DENY = new Set(["Edit", "Write"]);
@@ -123,30 +129,77 @@ function defaultVerdictFor(ctx: ClaudeResolved, tool: string): DefaultVerdict | 
 }
 
 /**
- * Deny beats ask beats allow. Nothing matching means the resolver's
- * `defaultVerdicts` decide, else Claude Code asks.
+ * The live rule with `decision` that takes part for `tool`, preferring one
+ * written for the tool itself over one that reaches it from another tool.
  */
-export function verdictFor(ctx: ClaudeResolved, tool: string): PermissionDecision {
+function firstRule(
+  rules: PermissionRule[],
+  tool: string,
+  decision: PermissionDecision,
+): PermissionRule | undefined {
+  const candidates = rules.filter((candidate) => candidate.decision === decision);
+  return candidates.find((candidate) => candidate.tool === tool) ?? candidates[0];
+}
+
+interface Outcome {
+  decision: PermissionDecision;
+  /** The rule that decides, when one does. */
+  rule?: PermissionRule;
+  /** Why, when no rule decides. */
+  reason?: string;
+}
+
+/** How Claude Code decides a `tool` call on the target, in the order in the header. */
+function outcomeFor(ctx: ClaudeResolved, tool: string): Outcome {
   const rules = liveRulesFor(ctx, tool);
-  for (const decision of DECISION_STRENGTH) {
-    if (rules.some((rule) => rule.decision === decision)) return decision;
+  const preset = defaultVerdictFor(ctx, tool);
+  const noRule = (reason: string) => (rules.length === 0 ? `no rule matches · ${reason}` : reason);
+
+  if (preset?.beats === "all-rules") {
+    return { decision: preset.decision, reason: noRule(preset.reason) };
   }
-  return defaultVerdictFor(ctx, tool)?.decision ?? "ask";
+  const deny = firstRule(rules, tool, "deny");
+  if (deny) return { decision: "deny", rule: deny };
+  const ask = firstRule(rules, tool, "ask");
+  if (ask) {
+    if (ctx.effective.permissionMode.value === "dontAsk") {
+      return { decision: "deny", reason: `dontAsk denies the prompt ${ask.rule} would show` };
+    }
+    return { decision: "ask", rule: ask };
+  }
+  const allow = firstRule(rules, tool, "allow");
+  if (preset?.beats === "allow-rules") {
+    return {
+      decision: preset.decision,
+      reason: allow ? `${allow.rule} can't pre-approve it · ${preset.reason}` : `no rule matches · ${preset.reason}`,
+    };
+  }
+  if (allow) return { decision: "allow", rule: allow };
+  if (preset) return { decision: preset.decision, reason: `no rule matches · ${preset.reason}` };
+  // With no rule, the permission mode decides (acceptEdits, plan, ...).
+  const mode = ctx.effective.permissionMode.value;
+  return {
+    decision: "ask",
+    reason:
+      !mode || mode === "default"
+        ? "no rule matches · Claude Code will prompt"
+        : `no rule matches · left to ${mode} mode`,
+  };
+}
+
+/** The decision for a `tool` call on the target (order in the header). */
+export function verdictFor(ctx: ClaudeResolved, tool: string): PermissionDecision {
+  return outcomeFor(ctx, tool).decision;
 }
 
 /**
- * The rule that decides the verdict for `tool`: the first live rule in
- * deny → ask → allow order, preferring one written for the tool itself over
- * one that reaches it from another tool. Undefined when nothing matches.
+ * The rule that decides the verdict for `tool`, preferring one written for
+ * the tool itself over one that reaches it from another tool. Undefined when
+ * no rule decides: nothing matches, or a hard block, a safety check or
+ * `dontAsk` decides instead.
  */
 export function winningRuleFor(ctx: ClaudeResolved, tool: string): PermissionRule | undefined {
-  const rules = liveRulesFor(ctx, tool);
-  for (const decision of DECISION_STRENGTH) {
-    const candidates = rules.filter((candidate) => candidate.decision === decision);
-    const rule = candidates.find((candidate) => candidate.tool === tool) ?? candidates[0];
-    if (rule) return rule;
-  }
-  return undefined;
+  return outcomeFor(ctx, tool).rule;
 }
 
 /** Every deny rule that still applies to the target: live, matching, not overridden. */
@@ -229,22 +282,10 @@ export function noInstructionsText(ctx: ClaudeResolved, target: "file" | "folder
 }
 
 function verdictRows(ctx: ClaudeResolved): VerdictRow[] {
-  // With no rule, the permission mode decides (acceptEdits, plan, ...).
-  const mode = ctx.effective.permissionMode.value;
   return VERDICT_TOOLS.map((tool) => {
-    const decision = verdictFor(ctx, tool);
-    const rule = winningRuleFor(ctx, tool);
+    const { decision, rule, reason } = outcomeFor(ctx, tool);
     if (rule) return { tool, decision, rule: ruleRef(rule) };
-    const preset = defaultVerdictFor(ctx, tool);
-    return {
-      tool,
-      decision,
-      reason: preset
-        ? `no rule matches · ${preset.reason}`
-        : !mode || mode === "default"
-          ? "no rule matches · Claude Code will prompt"
-          : `no rule matches · left to ${mode} mode`,
-    };
+    return { tool, decision, reason: reason ?? "" };
   });
 }
 

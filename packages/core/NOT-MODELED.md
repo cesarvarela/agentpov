@@ -51,7 +51,10 @@ Grouped by how much each one changes what the app shows.
   approval are named, not predicted; a write inside the working directory
   that a symlink resolves outside it still prompts in Claude Code, but the
   reader can't see symlinks; the protected-path list is taken from the
-  2.1.329 binary and matched by name only.
+  2.1.329 binary and matched by name only; the docs' session-specific
+  exemptions from it (the session's plan files, a background session's
+  scratch directory, markdown in the auto-memory and subagent-memory
+  directories) are not modelled.
 - `settings.local.json` stays in the folder when the repo root, its `.git` or
   its `.claude` belongs to another user; ownership isn't visible, so the root
   file is always used.

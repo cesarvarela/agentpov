@@ -10,6 +10,7 @@ import {
   verdictFor,
   winningRuleFor,
 } from "../src/providers/claude-code/conclusions.js";
+import type { DefaultVerdict } from "../src/providers/claude-code/types.js";
 import { context, effective, rule } from "./context-fixture.js";
 
 // Moved from apps/desktop/test/renderer/derive.test.ts with the code.
@@ -110,6 +111,115 @@ describe("Claude Code verdicts", () => {
       permissions: [rule("Write(src/**)", "deny", { ignored: "never consulted" })],
     });
     expect(verdictFor(ctx, "Write")).toBe("ask");
+  });
+});
+
+// Docs: /permission-modes ("Available modes", "Protected paths"); the order is
+// checked against Claude Code 2.1.329.
+describe("Claude Code's checks against rules", () => {
+  const edits = (verdict: Omit<DefaultVerdict, "tool">): DefaultVerdict[] => [
+    { tool: "Read", decision: "allow", reason: "reads inside the working directories don't prompt" },
+    { tool: "Edit", ...verdict },
+    { tool: "Write", ...verdict },
+  ];
+  const protectedAsk = edits({ decision: "ask", reason: "protected path, so acceptEdits still prompts", beats: "allow-rules" });
+  const mode = (value: string) => effective({ permissionMode: { value, key: "permissions.defaultMode" } });
+  const rows = (ctx: ReturnType<typeof claude>) =>
+    Object.fromEntries(claudeCodeConclusions(ctx, "/h").verdicts.map((row) => [row.tool, row]));
+
+  it("doesn't let an allow rule pre-approve a protected-path write", () => {
+    const ctx = claude({ defaultVerdicts: protectedAsk, permissions: [rule("Edit(.claude/**)", "allow")] });
+    expect(verdictFor(ctx, "Edit")).toBe("ask");
+    expect(winningRuleFor(ctx, "Edit")).toBeUndefined();
+    expect(rows(ctx).Write).toEqual({
+      tool: "Write",
+      decision: "ask",
+      reason: "Edit(.claude/**) can't pre-approve it · protected path, so acceptEdits still prompts",
+    });
+    // The Read row has no safety check, so its allow rule still allows.
+    const read = claude({ defaultVerdicts: protectedAsk, permissions: [rule("Read(.claude/**)", "allow")] });
+    expect(rows(read).Read).toMatchObject({ decision: "allow", rule: { rule: "Read(.claude/**)" } });
+  });
+
+  it("still lets deny and ask rules decide before a safety check", () => {
+    const deny = rule("Edit(.claude/**)", "deny");
+    const denied = claude({ defaultVerdicts: protectedAsk, permissions: [rule("Edit(.claude/**)", "allow"), deny] });
+    expect(verdictFor(denied, "Edit")).toBe("deny");
+    expect(winningRuleFor(denied, "Edit")).toBe(deny);
+
+    const ask = rule("Edit(.claude/**)", "ask");
+    const asked = claude({ defaultVerdicts: protectedAsk, permissions: [ask] });
+    expect(verdictFor(asked, "Edit")).toBe("ask");
+    expect(winningRuleFor(asked, "Edit")).toBe(ask);
+    expect(rows(asked).Edit).toMatchObject({ decision: "ask", rule: { rule: "Edit(.claude/**)" } });
+  });
+
+  it("turns an ask rule's prompt into a denial under dontAsk", () => {
+    const ctx = claude({
+      effective: mode("dontAsk"),
+      defaultVerdicts: edits({ decision: "deny", reason: "dontAsk denies what isn't pre-approved" }),
+      permissions: [rule("Edit(src/**)", "ask")],
+    });
+    expect(verdictFor(ctx, "Edit")).toBe("deny");
+    expect(winningRuleFor(ctx, "Edit")).toBeUndefined();
+    expect(rows(ctx).Edit).toEqual({
+      tool: "Edit",
+      decision: "deny",
+      reason: "dontAsk denies the prompt Edit(src/**) would show",
+    });
+  });
+
+  it("keeps plan mode's refusal over an allow rule", () => {
+    const ctx = claude({
+      effective: mode("plan"),
+      defaultVerdicts: edits({ decision: "deny", reason: "plan mode blocks edits until you approve the plan", beats: "allow-rules" }),
+      permissions: [rule("Edit(src/**)", "allow")],
+    });
+    expect(verdictFor(ctx, "Write")).toBe("deny");
+    expect(rows(ctx).Edit).toEqual({
+      tool: "Edit",
+      decision: "deny",
+      reason: "Edit(src/**) can't pre-approve it · plan mode blocks edits until you approve the plan",
+    });
+  });
+
+  it("keeps a hard block over every rule", () => {
+    const reason = "writes outside the working directories are refused (/Users/me/.claude/settings.json)";
+    const ctx = claude({
+      defaultVerdicts: edits({ decision: "deny", reason, beats: "all-rules" }),
+      permissions: [rule("Edit(//elsewhere/**)", "allow"), rule("Edit(//elsewhere/**)", "ask")],
+    });
+    expect(verdictFor(ctx, "Edit")).toBe("deny");
+    expect(winningRuleFor(ctx, "Edit")).toBeUndefined();
+    expect(rows(ctx).Edit).toEqual({ tool: "Edit", decision: "deny", reason });
+    // With nothing matching, the row reads like any other no-rule row.
+    const bare = claude({ defaultVerdicts: edits({ decision: "deny", reason, beats: "all-rules" }) });
+    expect(rows(bare).Edit).toEqual({ tool: "Edit", decision: "deny", reason: `no rule matches · ${reason}` });
+  });
+
+  it("lets an allow rule decide an ordinary path", () => {
+    const allow = rule("Edit(src/**)", "allow");
+    const ctx = claude({
+      defaultVerdicts: edits({ decision: "ask", reason: "Claude Code prompts before edits" }),
+      permissions: [allow],
+    });
+    expect(verdictFor(ctx, "Edit")).toBe("allow");
+    expect(winningRuleFor(ctx, "Edit")).toBe(allow);
+    expect(rows(ctx).Edit).toMatchObject({ decision: "allow", rule: { rule: "Edit(src/**)" } });
+  });
+
+  it("keeps the no-rule rows", () => {
+    expect(rows(claude({ defaultVerdicts: protectedAsk })).Edit).toEqual({
+      tool: "Edit",
+      decision: "ask",
+      reason: "no rule matches · protected path, so acceptEdits still prompts",
+    });
+    expect(rows(claude()).Edit).toEqual({ tool: "Edit", decision: "ask", reason: "no rule matches · Claude Code will prompt" });
+    expect(rows(claude({ effective: mode("acceptEdits") })).Edit).toEqual({
+      tool: "Edit",
+      decision: "ask",
+      reason: "no rule matches · left to acceptEdits mode",
+    });
   });
 });
 

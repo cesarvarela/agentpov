@@ -697,12 +697,14 @@
     {
       "tool": "Edit",
       "decision": "ask",
-      "reason": "protected path, so acceptEdits still prompts"
+      "reason": "protected path, so acceptEdits still prompts",
+      "beats": "allow-rules"
     },
     {
       "tool": "Write",
       "decision": "ask",
-      "reason": "protected path, so acceptEdits still prompts"
+      "reason": "protected path, so acceptEdits still prompts",
+      "beats": "allow-rules"
     }
   ],
   "diagnostics": [
