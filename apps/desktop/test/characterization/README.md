@@ -24,6 +24,17 @@ snapshots alone.
   counts, per-row state labels (overridden, shadowed, disabled, ignored,
   matches this file/folder, needs approval), empty-state sentences and
   diagnostics.
+- `markup.test.ts` → `__snapshots__/markup.<provider>.<target>.html` (and
+  `markup.<provider>.empty.<target>.html`): the same fixtures, targets and
+  `renderScreen` call as `screens.test.ts`, but the full
+  `renderToStaticMarkup` output, so every tag, attribute, attribute value and
+  class (in order, double spaces included) is pinned, not just the visible
+  text. A refactor that only moves components (the kit and frame extraction)
+  must leave these byte-identical. Normalized only for diffability: each tag
+  and each text run between tags on its own line, exactly as rendered. React
+  `useId` values (`_R_…_`, which follow the tree's shape) would be replaced
+  by `«id:N»` in order of first appearance; today's fixtures render none
+  (only `FilterableList` calls `useId`, and only past eight items).
 - `file-knowledge.test.ts`, through `@agentpov/core/files` (each provider's
   `files.ts`; a file is read by the provider that owns its path). The older
   files keep section titles naming the functions this replaced; the test's

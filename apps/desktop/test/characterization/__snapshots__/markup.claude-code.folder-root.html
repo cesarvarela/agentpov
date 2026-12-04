@@ -1,0 +1,1098 @@
+<div data-slot="scroll-area" class="min-h-0 overflow-y-auto overflow-x-hidden [scrollbar-width:thin] [scrollbar-color:var(--om-border)_transparent] [&amp;::-webkit-scrollbar]:w-2 [&amp;::-webkit-scrollbar-track]:bg-transparent [&amp;::-webkit-scrollbar-thumb]:rounded-full [&amp;::-webkit-scrollbar-thumb]:bg-[var(--om-border)] flex flex-1 flex-col gap-3.5 px-5 py-4">
+<div class="flex shrink-0 flex-col gap-1">
+<div class="flex flex-wrap items-baseline gap-2">
+<span class="font-mono text-[17px] font-medium" title="/Users/dev/projects/acme">
+acme
+</span>
+<span data-slot="badge" class="inline-flex items-center justify-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-amber-border bg-om-amber-bg text-om-amber">
+folder
+</span>
+</div>
+<p class="text-om-muted text-xs">
+What Claude Code sees before it touches any file here.
+</p>
+<div class="flex shrink-0 flex-wrap items-center gap-1.5">
+<button type="button" title="permissions.defaultMode in ~/.claude/settings.json" class="flex h-6 shrink-0 items-center gap-1.5 rounded-[4px] border px-2 text-[11px] cursor-pointer transition-colors border-om-border hover:bg-om-raised">
+<span class="text-om-muted">
+mode
+</span>
+<span class="text-om-text font-mono">
+acceptEdits
+</span>
+</button>
+<button type="button" title="outputStyle in acme/.claude/settings.json" class="flex h-6 shrink-0 items-center gap-1.5 rounded-[4px] border px-2 text-[11px] cursor-pointer transition-colors border-om-border hover:bg-om-raised">
+<span class="text-om-muted">
+output style
+</span>
+<span class="text-om-text font-mono">
+terse
+</span>
+</button>
+<span class="flex h-6 shrink-0 items-center gap-1.5 rounded-[4px] border px-2 text-[11px] border-om-border" title="The Claude Code lens assumes workspace trust when resolving project configuration.">
+<span class="text-om-muted">
+trust
+</span>
+<span class="text-om-text font-mono">
+assumed trusted
+</span>
+</span>
+</div>
+</div>
+<div class="flex flex-col gap-3.5">
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M3.5 1.75h5l3.5 3.5v9h-8.5z">
+</path>
+<path d="M8.5 1.75v3.5h3.5">
+</path>
+<path d="M5.75 8.5h4.5M5.75 11h3">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Instructions
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+7 entries · ordered by precedence, lowest first
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="/Users/dev/.claude/CLAUDE.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="always loaded" aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+<span class="text-om-text min-w-0 flex-1 truncate font-mono text-xs">
+~/.claude/CLAUDE.md
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+40 B
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/CLAUDE.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="always loaded" aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+<span class="text-om-text min-w-0 flex-1 truncate font-mono text-xs">
+acme/CLAUDE.md
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+43 B
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/docs/conventions.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-7 pr-3 pl-[34px]   hover:bg-om-raised">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted shrink-0">
+<path d="M4 3.5v6a3 3 0 003 3h5">
+</path>
+</svg>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[52px] shrink-0 justify-center">
+import
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="inlined at line 2 of CLAUDE.md" aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate font-mono text-xs">
+acme/docs/conventions.md
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+inlined at line 2 of CLAUDE.md
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/CLAUDE.local.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Local
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="always loaded" aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+<span class="text-om-text min-w-0 flex-1 truncate font-mono text-xs">
+acme/CLAUDE.local.md
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+40 B
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/rules/api.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 min-h-[42px] py-1.5 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-violet" title="loaded when Claude reads a file matching src/api/**" aria-label="on read" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25">
+</circle>
+<path d="M6 1.75a4.25 4.25 0 000 8.5z" fill="currentColor" stroke="none">
+</path>
+</svg>
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="text-om-text truncate font-mono text-xs">
+acme/.claude/rules/api.md
+</span>
+<span class="text-om-muted truncate font-mono text-[11px]" title="src/api/**">
+src/api/**
+</span>
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+64 B
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/rules/general.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="always loaded" aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="text-om-text truncate font-mono text-xs">
+acme/.claude/rules/general.md
+</span>
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+29 B
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/rules/web.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 min-h-[42px] py-1.5 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-violet" title="loaded when Claude reads a file matching src/web/**" aria-label="on read" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25">
+</circle>
+<path d="M6 1.75a4.25 4.25 0 000 8.5z" fill="currentColor" stroke="none">
+</path>
+</svg>
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="text-om-text truncate font-mono text-xs">
+acme/.claude/rules/web.md
+</span>
+<span class="text-om-muted truncate font-mono text-[11px]" title="src/web/**">
+src/web/**
+</span>
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+66 B
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<rect x="2.75" y="2.75" width="10.5" height="10.5" rx="2">
+</rect>
+<path d="M5.75 6.25h4.5M5.75 9.25h2.5">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Memory
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+<span class="font-mono">
+~/.claude/projects/-Users-dev-projects-acme/memory/
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="/Users/dev/.claude/projects/-Users-dev-projects-acme/memory/MEMORY.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="always loaded" aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs">
+MEMORY.md
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+- [Ports](ports.md) — dev ports
+</span>
+</button>
+<button type="button" title="/Users/dev/.claude/projects/-Users-dev-projects-acme/memory/ports.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-violet" title="recalled on demand" aria-label="on demand" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" stroke-dasharray="2 1.8">
+</circle>
+</svg>
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs">
+ports.md
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+Dev ports for acme
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M8 1.75l5 2v4.1c0 3-2 5.3-5 6.4-3-1.1-5-3.4-5-6.4V3.75z">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Permissions
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+6 of 9 rules could apply here · 1 ignored
+</span>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-col">
+<div class="text-om-muted border-om-border/60 flex h-6 items-center border-t px-3 text-[10px] tracking-[0.04em] uppercase">
+local
+</div>
+<button type="button" title="/Users/dev/projects/acme/.claude/settings.local.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center opacity-50">
+allow
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-muted line-through">
+Edit(./src/**)
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Local
+</span>
+<span class="text-om-muted shrink-0 truncate font-mono text-[11px]" title="/Users/dev/projects/acme/.claude/settings.local.json">
+acme/.claude/settings.local.json
+</span>
+<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-amber" title="overridden by deny in project settings">
+overridden by deny in project settings
+</span>
+</button>
+</div>
+<div class="flex flex-col">
+<div class="text-om-muted border-om-border/60 flex h-6 items-center border-t px-3 text-[10px] tracking-[0.04em] uppercase">
+project
+</div>
+<button type="button" title="ignored: Claude Code never consults Write(path) rules; use Edit(...) or Read(...)" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-muted line-through">
+Write(./docs/**)
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="text-om-muted shrink-0 truncate font-mono text-[11px]" title="/Users/dev/projects/acme/.claude/settings.json">
+acme/.claude/settings.json
+</span>
+<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-muted" title="ignored: Claude Code never consults Write(path) rules; use Edit(...) or Read(...)">
+ignored: Claude Code never consults Write(path) rules; use Edit(...) or Read(...)
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-border bg-om-bg text-om-muted w-[46px] shrink-0 justify-center opacity-50">
+ask
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-muted line-through">
+Edit(./src/api/**)
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="text-om-muted shrink-0 truncate font-mono text-[11px]" title="/Users/dev/projects/acme/.claude/settings.json">
+acme/.claude/settings.json
+</span>
+<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-amber" title="overridden by deny in project settings">
+overridden by deny in project settings
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-text">
+Read(./secrets/**)
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="text-om-muted shrink-0 truncate font-mono text-[11px]" title="/Users/dev/projects/acme/.claude/settings.json">
+acme/.claude/settings.json
+</span>
+<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-deny" title="matches this folder">
+matches this folder
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-text">
+Edit(./.env)
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="text-om-muted shrink-0 truncate font-mono text-[11px]" title="/Users/dev/projects/acme/.claude/settings.json">
+acme/.claude/settings.json
+</span>
+<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-deny" title="matches this folder">
+matches this folder
+</span>
+</button>
+</div>
+<div class="flex flex-col">
+<div class="text-om-muted border-om-border/60 flex h-6 items-center border-t px-3 text-[10px] tracking-[0.04em] uppercase">
+user
+</div>
+<button type="button" title="/Users/dev/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center opacity-50">
+allow
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-muted line-through">
+Read(./src/**)
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+<span class="text-om-muted shrink-0 truncate font-mono text-[11px]" title="/Users/dev/.claude/settings.json">
+~/.claude/settings.json
+</span>
+<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-amber" title="overridden by deny in project settings">
+overridden by deny in project settings
+</span>
+</button>
+</div>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.5">
+</rect>
+<path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Bash sandbox
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+Bash commands only · Read, Edit and Write follow permission rules
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="Read: allowed by default (sandboxed commands can read the whole filesystem); denyRead &quot;./secrets&quot; (project settings) blocks paths inside. Write: allowed inside the working directory; Edit(./.env) (project settings) blocks paths inside." class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<span class="shrink-0 font-mono text-xs">
+Bash read
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+in this folder
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]" title="allowed by default (sandboxed commands can read the whole filesystem); denyRead &quot;./secrets&quot; (project settings) blocks paths inside">
+allowed by default (sandboxed commands can read the whole filesystem); denyRead &quot;./secrets&quot; (project settings) blocks paths inside
+</span>
+</button>
+<button type="button" title="Read: allowed by default (sandboxed commands can read the whole filesystem); denyRead &quot;./secrets&quot; (project settings) blocks paths inside. Write: allowed inside the working directory; Edit(./.env) (project settings) blocks paths inside." class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<span class="shrink-0 font-mono text-xs">
+Bash write
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+in this folder
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]" title="allowed inside the working directory; Edit(./.env) (project settings) blocks paths inside">
+allowed inside the working directory; Edit(./.env) (project settings) blocks paths inside
+</span>
+</button>
+<div class="border-om-border/60 flex flex-wrap items-center gap-1.5 border-t px-3 py-1.5">
+<span class="flex h-6 shrink-0 items-center gap-1.5 rounded-[4px] border px-2 text-[11px] border-om-border" title="sandbox.autoAllowBashIfSandboxed not set, default">
+<span class="text-om-muted">
+auto-allow Bash
+</span>
+<span class="text-om-text font-mono">
+on
+</span>
+</span>
+<span class="flex h-6 shrink-0 items-center gap-1.5 rounded-[4px] border px-2 text-[11px] border-om-border" title="sandbox.allowUnsandboxedCommands not set, default">
+<span class="text-om-muted">
+unsandboxed retry
+</span>
+<span class="text-om-text font-mono">
+on
+</span>
+</span>
+</div>
+<div class="text-om-muted border-om-border/60 flex h-6 items-center border-t px-3 text-[10px] tracking-[0.04em] uppercase">
+paths
+</div>
+<button type="button" title="/Users/dev/projects/acme/dist" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+write
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs ">
+./dist
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="shrink-0 text-[11px] text-om-allow">
+matches this folder
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/secrets" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+read
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs ">
+./secrets
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="shrink-0 text-[11px] text-om-deny">
+matches this folder
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/secrets" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+read
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs ">
+./secrets/**
+<span class="text-om-muted">
+ from Read(./secrets/**)
+</span>
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="shrink-0 text-[11px] text-om-deny">
+matches this folder
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.env" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+write
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs ">
+./.env
+<span class="text-om-muted">
+ from Edit(./.env)
+</span>
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="shrink-0 text-[11px] text-om-deny">
+matches this folder
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/src" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+write
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs ">
+./src/**
+<span class="text-om-muted">
+ from Edit(./src/**)
+</span>
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Local
+</span>
+<span class="shrink-0 text-[11px] text-om-allow">
+matches this folder
+</span>
+</button>
+<div class="text-om-muted border-om-border/60 flex h-6 items-center border-t px-3 text-[10px] tracking-[0.04em] uppercase">
+commands and network
+</div>
+<div class="border-om-border/60 flex h-[30px] items-center gap-2.5 border-t px-3 first:border-t-0">
+<span class="text-om-muted w-[104px] shrink-0 text-[11px]">
+excluded
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs" title="docker">
+docker
+</span>
+</div>
+<div class="border-om-border/60 flex h-[30px] items-center gap-2.5 border-t px-3 first:border-t-0">
+<span class="text-om-muted w-[104px] shrink-0 text-[11px]">
+domains allowed
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs" title="github.com">
+github.com
+</span>
+</div>
+<div class="border-om-border/60 flex h-[30px] items-center gap-2.5 border-t px-3 first:border-t-0">
+<span class="text-om-muted w-[104px] shrink-0 text-[11px]">
+domains denied
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs" title="evil.example.com">
+evil.example.com
+</span>
+</div>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M11 2.75v5.5a3 3 0 01-6 0V6.5">
+</path>
+<path d="M3 4.75l2-2 2 2">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Hooks
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+4 hooks
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="/Users/dev/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span class="text-om-text w-[92px] shrink-0 truncate text-[11px] font-medium" title="PostToolUse">
+PostToolUse
+</span>
+<span class="text-om-muted w-[86px] shrink-0 truncate font-mono text-[11px]">
+Edit|Write
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="truncate font-mono text-xs " title="prettier --write">
+prettier --write
+</span>
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+</button>
+<button type="button" title="/Users/dev/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span class="text-om-text w-[92px] shrink-0 truncate text-[11px] font-medium" title="Stop">
+Stop
+</span>
+<span class="text-om-muted w-[86px] shrink-0 truncate font-mono text-[11px]">
+*
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="truncate font-mono text-xs " title="notify.sh">
+notify.sh
+</span>
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span class="text-om-text w-[92px] shrink-0 truncate text-[11px] font-medium" title="PreToolUse">
+PreToolUse
+</span>
+<span class="text-om-muted w-[86px] shrink-0 truncate font-mono text-[11px]">
+Bash
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="truncate font-mono text-xs " title="./scripts/guard-bash.sh">
+./scripts/guard-bash.sh
+</span>
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+</button>
+<button type="button" title="/Users/dev/.claude/plugins/cache/official/guard/1.0.0/hooks/hooks.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 min-h-[42px] py-1.5 px-3   hover:bg-om-raised">
+<span class="text-om-text w-[92px] shrink-0 truncate text-[11px] font-medium" title="PreToolUse">
+PreToolUse
+</span>
+<span class="text-om-muted w-[86px] shrink-0 truncate font-mono text-[11px]">
+Edit
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="truncate font-mono text-xs " title="/Users/dev/.claude/plugins/cache/official/guard/1.0.0/check.sh">
+/Users/dev/.claude/plugins/cache/official/guard/1.0.0/check.sh
+</span>
+<span class="text-om-muted truncate text-[11px]" title="plugin guard">
+plugin guard
+</span>
+</span>
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+plugin
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M6 2.25v3M10 2.25v3">
+</path>
+<path d="M4.25 5.25h7.5v2.5a3.75 3.75 0 01-7.5 0z">
+</path>
+<path d="M8 11.5v2.25">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Plugins
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+2 plugins · 1 off
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="enabled by enabledPlugins in /Users/dev/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 min-h-[42px] py-1.5 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+<span class="flex w-[170px] shrink-0 flex-col">
+<span class="truncate font-mono text-xs " title="guard@official">
+guard
+</span>
+<span class="text-om-muted truncate font-mono text-[11px]" title="guard@official">
+official · 1.0.0
+</span>
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="text-om-muted truncate text-[11px]" title="Guard rails">
+Guard rails
+</span>
+<span class="text-om-muted truncate font-mono text-[11px]">
+1 skill · 1 hook · 1 MCP
+</span>
+</span>
+</button>
+<button type="button" title="disabled by enabledPlugins in /Users/dev/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 min-h-[42px] py-1.5 px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+<span class="flex w-[170px] shrink-0 flex-col">
+<span class="truncate font-mono text-xs text-om-muted line-through" title="old@official">
+old
+</span>
+<span class="text-om-muted truncate font-mono text-[11px]" title="old@official">
+official · 1.0.0
+</span>
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="text-om-muted truncate text-[11px]" title="Retired">
+Retired
+</span>
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="disabled by enabledPlugins in /Users/dev/.claude/settings.json">
+disabled by enabledPlugins in /Users/dev/.claude/settings.json
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M4.75 3.25l7 4.75-7 4.75z">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Skills
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+5 skills · 1 shadowed
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="/Users/dev/.claude/skills/deploy/SKILL.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+personal
+</span>
+<span class="w-[170px] shrink-0 truncate font-mono text-xs " title="deploy">
+deploy
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+Personal deploy skill
+</span>
+</button>
+<button type="button" title="shadowed by user skill at /Users/dev/.claude/skills/deploy/SKILL.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="w-[170px] shrink-0 truncate font-mono text-xs text-om-muted line-through" title="deploy">
+deploy
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+Project deploy skill
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="shadowed by user skill at /Users/dev/.claude/skills/deploy/SKILL.md">
+shadowed by user
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/skills/release/SKILL.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="w-[170px] shrink-0 truncate font-mono text-xs " title="release">
+release
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+Cut a release
+</span>
+</button>
+<button type="button" title="/Users/dev/.claude/plugins/cache/official/guard/1.0.0/skills/scan/SKILL.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+plugin
+</span>
+<span class="w-[170px] shrink-0 truncate font-mono text-xs " title="guard:scan">
+guard:scan
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+Scan for secrets
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/commands/lint.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+command
+</span>
+<span class="w-[170px] shrink-0 truncate font-mono text-xs " title="lint">
+lint
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+Run the linter
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M8 1.75l5.5 3.1v6.3L8 14.25 2.5 11.15V4.85z">
+</path>
+<path d="M8 8.05l5.5-3.2M8 8.05v6.2M8 8.05L2.5 4.85">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Subagents
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+3 subagents · 1 shadowed
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="shadowed by project subagent at /Users/dev/projects/acme/.claude/agents/reviewer.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs text-om-muted line-through" title="reviewer">
+reviewer
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="text-om-muted truncate text-[11px]">
+User reviewer
+</span>
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="shadowed by project subagent at /Users/dev/projects/acme/.claude/agents/reviewer.md">
+shadowed by project
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/agents/reviewer.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 min-h-[42px] py-1.5 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs " title="reviewer">
+reviewer
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="text-om-muted truncate text-[11px]">
+Project reviewer
+</span>
+<span class="text-om-muted truncate font-mono text-[11px]">
+sonnet · 2 tools
+</span>
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/agents/tester.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs " title="tester">
+tester
+</span>
+<span class="flex min-w-0 flex-1 flex-col">
+<span class="text-om-muted truncate text-[11px]">
+Runs tests
+</span>
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M9.5 2.5h4v4">
+</path>
+<path d="M13.5 2.5L7.5 8.5">
+</path>
+<path d="M12 9.5v3.5a.5.5 0 01-.5.5h-8a.5.5 0 01-.5-.5v-8a.5.5 0 01.5-.5H6.5">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+MCP servers
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+7 servers · 1 disabled · 2 unapproved
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="declared in /Users/dev/.claude.json; user-scoped servers need no approval" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+User
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs">
+memory
+</span>
+<span class="text-om-muted w-[34px] shrink-0 text-[11px]">
+stdio
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate font-mono text-[11px]" title="mcp-memory --fast">
+mcp-memory --fast
+</span>
+</button>
+<button type="button" title="not approved in any settings file (no enableAllProjectMcpServers, not in enabledMcpjsonServers); Claude Code would prompt on first use" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs">
+db
+</span>
+<span class="text-om-muted w-[34px] shrink-0 text-[11px]">
+stdio
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate font-mono text-[11px]" title="db-mcp">
+db-mcp
+</span>
+<span data-slot="badge" class="inline-flex items-center justify-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted shrink-0">
+needs approval
+</span>
+</button>
+<button type="button" title="approved by enabledMcpjsonServers in /Users/dev/projects/acme/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs">
+github
+</span>
+<span class="text-om-muted w-[34px] shrink-0 text-[11px]">
+http
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate font-mono text-[11px]" title="https://api.githubcopilot.com/mcp/">
+https://api.githubcopilot.com/mcp/
+</span>
+</button>
+<button type="button" title="disabled by disabledMcpjsonServers in /Users/dev/projects/acme/.claude/settings.local.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs">
+legacy
+</span>
+<span class="text-om-muted w-[34px] shrink-0 text-[11px]">
+stdio
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate font-mono text-[11px]" title="legacy-mcp">
+legacy-mcp
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="disabled by disabledMcpjsonServers in /Users/dev/projects/acme/.claude/settings.local.json">
+disabled by disabledMcpjsonServers in /Users/dev/projects/acme/.claude/settings.local.json
+</span>
+<span data-slot="badge" class="inline-flex items-center justify-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny shrink-0" title="disabled by disabledMcpjsonServers in /Users/dev/projects/acme/.claude/settings.local.json">
+disabled
+</span>
+</button>
+<button type="button" title="not approved in any settings file (no enableAllProjectMcpServers, not in enabledMcpjsonServers); Claude Code would prompt on first use" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs">
+pending
+</span>
+<span class="text-om-muted w-[34px] shrink-0 text-[11px]">
+stdio
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate font-mono text-[11px]" title="pending-mcp">
+pending-mcp
+</span>
+<span data-slot="badge" class="inline-flex items-center justify-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted shrink-0">
+needs approval
+</span>
+</button>
+<button type="button" title="declared in /Users/dev/.claude.json; user-scoped servers need no approval" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Local
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs">
+scratch
+</span>
+<span class="text-om-muted w-[34px] shrink-0 text-[11px]">
+http
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate font-mono text-[11px]" title="https://scratch.example.com/mcp">
+https://scratch.example.com/mcp
+</span>
+</button>
+<button type="button" title="from the enabled plugin guard@official; plugin servers need no approval" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+plugin
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs">
+plugin:guard:scanner
+</span>
+<span class="text-om-muted w-[34px] shrink-0 text-[11px]">
+stdio
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate font-mono text-[11px]" title="scan-mcp">
+scan-mcp
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M2.75 4.25a1.5 1.5 0 011.5-1.5h7.5a1.5 1.5 0 011.5 1.5v5a1.5 1.5 0 01-1.5 1.5H7l-3 2.5v-2.5h0a1.25 1.25 0 01-1.25-1.25z">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Output styles
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+active: terse
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="outputStyle" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="text-om-muted shrink-0 font-mono text-[11px]">
+outputStyle
+</span>
+<span class="text-om-text min-w-0 flex-1 truncate text-xs">
+terse
+</span>
+<span class="text-om-muted max-w-[45%] shrink-0 truncate font-mono text-[11px]" title="outputStyle in acme/.claude/settings.json">
+acme/.claude/settings.json
+</span>
+</button>
+<button type="button" title="/Users/dev/projects/acme/.claude/output-styles/terse.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="the session&#x27;s output style" aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+<span class="w-[150px] shrink-0 truncate font-mono text-xs " title="terse">
+terse
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+Short answers
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<rect x="2.25" y="2.25" width="4.5" height="4.5" rx="1">
+</rect>
+<rect x="9.25" y="9.25" width="4.5" height="4.5" rx="1">
+</rect>
+<path d="M4.5 6.75v2.5a2.25 2.25 0 002.25 2.25h2.5">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Workflows
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+1 workflow
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="/Users/dev/projects/acme/.claude/workflows/release.js" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+Project
+</span>
+<span class="w-[170px] shrink-0 truncate font-mono text-xs " title="release">
+release
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-[11px]">
+Release workflow
+</span>
+</button>
+</div>
+</section>
+<div class="flex shrink-0 flex-col gap-1 pb-2">
+<div class="text-om-amber flex items-start gap-1.5 text-[11px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-px size-3.5 shrink-0">
+<path d="M8 2.25l6 10.5H2z">
+</path>
+<path d="M8 6.5v3M8 11.2v.1">
+</path>
+</svg>
+<span class="min-w-0 flex-1">
+/Library/Application Support/ClaudeCode/managed-settings.d/20-broken.json: invalid JSON
+</span>
+</div>
+</div>
+<div class="text-om-muted flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-[11px]">
+<span class="flex items-center gap-1.5">
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+always loaded
+</span>
+<span class="flex items-center gap-1.5">
+<span class="flex w-4 shrink-0 items-center justify-center text-om-violet">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25">
+</circle>
+<path d="M6 1.75a4.25 4.25 0 000 8.5z" fill="currentColor" stroke="none">
+</path>
+</svg>
+</span>
+loaded when a file under it is read
+</span>
+<span class="flex items-center gap-1.5">
+<span class="flex w-4 shrink-0 items-center justify-center text-om-violet">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" stroke-dasharray="2 1.8">
+</circle>
+</svg>
+</span>
+recalled on demand
+</span>
+</div>
+</div>
+</div>

@@ -1,0 +1,1032 @@
+<div data-slot="scroll-area" class="min-h-0 overflow-y-auto overflow-x-hidden [scrollbar-width:thin] [scrollbar-color:var(--om-border)_transparent] [&amp;::-webkit-scrollbar]:w-2 [&amp;::-webkit-scrollbar-track]:bg-transparent [&amp;::-webkit-scrollbar-thumb]:rounded-full [&amp;::-webkit-scrollbar-thumb]:bg-[var(--om-border)] flex flex-1 flex-col gap-3.5 px-5 py-4" aria-busy="false">
+<div class="flex shrink-0 flex-col gap-2.5">
+<div class="flex flex-wrap items-baseline gap-2">
+<button type="button" title="View file source" class="group flex cursor-pointer flex-wrap items-baseline gap-2 text-left">
+<span class="text-om-muted font-mono text-xs">
+src/api/
+</span>
+<span class="font-mono text-[17px] font-medium underline-offset-4 group-hover:underline">
+handler.ts
+</span>
+</button>
+<span class="text-om-muted text-[11px]">
+TypeScript · 1 lines
+</span>
+</div>
+<p class="text-om-muted text-xs">
+Codex reads project instructions from the startup directory and its parents.
+</p>
+<div class="flex flex-wrap items-center gap-1.5">
+<button type="button" title="/Users/dev/.codex/review.config.toml" class="flex h-6 shrink-0 items-center gap-1.5 rounded-[4px] border px-2 text-[11px] cursor-pointer transition-colors border-om-border hover:bg-om-raised">
+<span class="text-om-muted">
+model
+</span>
+<span class="text-om-text font-mono">
+gpt-5-review
+</span>
+</button>
+<button type="button" class="border-om-border bg-om-bg text-om-text h-6 rounded-[4px] border px-2 text-[11px] disabled:opacity-50">
+Refresh
+</button>
+<button class="border-om-border bg-om-bg text-om-text h-6 rounded-[4px] border px-2 text-[11px] disabled:opacity-50" type="button">
+Copy summary
+</button>
+</div>
+<div class="flex flex-wrap items-center gap-2 text-[11px]">
+<span class="text-om-muted">
+Startup directory
+</span>
+<span class="min-w-0 truncate font-mono" title="/Users/dev/projects/acme">
+acme
+</span>
+<button class="border-om-border bg-om-bg text-om-text h-6 rounded-[4px] border px-2 text-[11px] disabled:opacity-50" type="button">
+Use selected folder
+</button>
+</div>
+<fieldset class="border-om-border flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 rounded-md border px-3 pb-2 pt-1 text-xs">
+<legend class="text-om-text px-1 font-medium">
+Session preview
+</legend>
+<label class="flex items-center gap-1.5">
+Profile
+<select class="border-om-border bg-om-bg text-om-text h-6 rounded-[4px] border px-2 text-[11px] disabled:opacity-50">
+<option value="">
+Base configuration
+</option>
+<option value="review" selected="">
+review
+</option>
+</select>
+</label>
+<label class="flex items-center gap-1.5">
+Project trust
+<select class="border-om-border bg-om-bg text-om-text h-6 rounded-[4px] border px-2 text-[11px] disabled:opacity-50">
+<option value="recorded" selected="">
+Recorded · trusted
+</option>
+<option value="trusted">
+Preview trusted
+</option>
+<option value="untrusted">
+Preview untrusted
+</option>
+</select>
+</label>
+</fieldset>
+</div>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M3.5 1.75h5l3.5 3.5v9h-8.5z">
+</path>
+<path d="M8.5 1.75v3.5h3.5">
+</path>
+<path d="M5.75 8.5h4.5M5.75 11h3">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Instructions
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+2 · startup chain
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="Included in the startup instruction chain.
+/Users/dev/.codex/AGENTS.override.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="Included in the startup instruction chain." aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs">
+~/.codex/AGENTS.override.md
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+25 B
+</span>
+</button>
+<button type="button" title="AGENTS.override.md takes precedence in this directory.
+/Users/dev/.codex/AGENTS.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-4 shrink-0">
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs">
+~/.codex/AGENTS.md
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="AGENTS.override.md takes precedence in this directory.">
+shadowed
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+42 B
+</span>
+</button>
+<button type="button" title="Included in the startup instruction chain.
+/Users/dev/projects/acme/AGENTS.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="Included in the startup instruction chain." aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs">
+AGENTS.md
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+25 B
+</span>
+</button>
+<div class="text-om-muted flex items-center gap-1.5 px-3 py-1.5 text-[11px]">
+<span class="flex w-4 shrink-0 items-center justify-center text-om-teal" title="Included at startup" aria-label="always" role="img">
+<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true">
+<circle cx="6" cy="6" r="4.25" fill="currentColor" stroke="none">
+</circle>
+</svg>
+</span>
+ Included at startup
+</div>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M8 1.75l5 2v4.1c0 3-2 5.3-5 6.4-3-1.1-5-3.4-5-6.4V3.75z">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Permissions
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+configured approval policy
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="approval_policy: on-request
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+approval_policy
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+on-request
+</span>
+</button>
+<button type="button" title="/etc/codex/requirements.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+requirements
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs">
+/etc/codex/requirements.toml
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="managed constraints">
+managed constraints
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<rect x="2.25" y="2.75" width="11.5" height="10.5" rx="1.5">
+</rect>
+<path d="M5 6.5l2 1.5-2 1.5M8.5 10h2.5">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Sandbox
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+requested configuration · runtime may constrain
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="sandbox_mode: danger-full-access
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+sandbox_mode
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+danger-full-access
+</span>
+</button>
+<button type="button" title="sandbox_workspace_write.network_access: false
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+sandbox_workspace_write.network_access
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+false
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M11 2.75v5.5a3 3 0 01-6 0V6.5">
+</path>
+<path d="M3 4.75l2-2 2 2">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Hooks
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+<span title="2 · 2 needs review · plugin contributions excluded · non-managed hooks require review">
+2 · 2 needs review · plugin contributions excluded · non-managed hooks require review
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="SessionStart
+command · matcher all
+Hook definition found; runtime trust and matching are not evaluated.
+/Users/dev/.codex/hooks.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+SessionStart
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+command · matcher all
+</span>
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="Hook definition found; runtime trust and matching are not evaluated.">
+needs review
+</span>
+</button>
+<button type="button" title="PreToolUse
+command · matcher Bash
+Hook definition found; runtime trust and matching are not evaluated.
+/Users/dev/projects/acme/.codex/hooks.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+PreToolUse
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+command · matcher Bash
+</span>
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="Hook definition found; runtime trust and matching are not evaluated.">
+needs review
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M6 2.25v3M10 2.25v3">
+</path>
+<path d="M4.25 5.25h7.5v2.5a3.75 3.75 0 01-7.5 0z">
+</path>
+<path d="M8 11.5v2.25">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Plugins
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+<span title="2 · 1 disabled · local configuration · bundled capabilities excluded">
+2 · 1 disabled · local configuration · bundled capabilities excluded
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="linear
+openai
+Plugin configuration only; installation and bundled capabilities are not verified.
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+linear
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+openai
+</span>
+</span>
+</button>
+<button type="button" title="old
+openai
+Plugin configuration only; installation and bundled capabilities are not verified.
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs line-through">
+old
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+openai
+</span>
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="Plugin configuration only; installation and bundled capabilities are not verified.">
+disabled
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M4.75 3.25l7 4.75-7 4.75z">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Skills
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+<span title="3 · 1 disabled · invocation-based · plugin contributions excluded">
+3 · 1 disabled · invocation-based · plugin contributions excluded
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="legacy
+Old skill
+Disabled by skills.config.
+/Users/dev/.agents/skills/legacy/SKILL.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs line-through">
+legacy
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+Old skill
+</span>
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="Disabled by skills.config.">
+disabled
+</span>
+</button>
+<button type="button" title="lint
+Lint the code
+Metadata is discoverable; full instructions load when the skill is invoked.
+/Users/dev/.agents/skills/lint/SKILL.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+lint
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+Lint the code
+</span>
+</span>
+</button>
+<button type="button" title="deploy
+Deploy the project
+Metadata is discoverable; full instructions load when the skill is invoked.
+/Users/dev/projects/acme/.agents/skills/deploy/SKILL.md" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+deploy
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+Deploy the project
+</span>
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M8 1.75l5.5 3.1v6.3L8 14.25 2.5 11.15V4.85z">
+</path>
+<path d="M8 8.05l5.5-3.2M8 8.05v6.2M8 8.05L2.5 4.85">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Subagents
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+<span title="3 · 1 shadowed · 1 invalid · local definitions · built-ins and plugin contributions excluded">
+3 · 1 shadowed · 1 invalid · local definitions · built-ins and plugin contributions excluded
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="broken.toml
+Invalid TOML in /Users/dev/.codex/agents/broken.toml at line 1, column 15.
+/Users/dev/.codex/agents/broken.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+broken.toml
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+broken.toml
+</span>
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="Invalid TOML in /Users/dev/.codex/agents/broken.toml at line 1, column 15.">
+invalid
+</span>
+</button>
+<button type="button" title="reviewer
+User reviewer
+Replaced by /Users/dev/projects/acme/.codex/agents/reviewer.toml
+/Users/dev/.codex/agents/reviewer.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 min-h-[42px] py-1.5 px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs line-through">
+reviewer
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+User reviewer
+</span>
+<span class="truncate font-mono text-[10px]">
+~/.codex/agents/reviewer.toml
+</span>
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="Replaced by /Users/dev/projects/acme/.codex/agents/reviewer.toml">
+shadowed
+</span>
+</button>
+<button type="button" title="reviewer
+Project reviewer
+Custom agent; permissions and MCP servers inherit from the parent chat.
+/Users/dev/projects/acme/.codex/agents/reviewer.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 min-h-[42px] py-1.5 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+reviewer
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+Project reviewer
+</span>
+<span class="truncate font-mono text-[10px]">
+.codex/agents/reviewer.toml
+</span>
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M9.5 2.5h4v4">
+</path>
+<path d="M13.5 2.5L7.5 8.5">
+</path>
+<path d="M12 9.5v3.5a.5.5 0 01-.5.5h-8a.5.5 0 01-.5-.5v-8a.5.5 0 01.5-.5H6.5">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+MCP servers
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+<span title="4 · 1 disabled · configured servers · plugin contributions excluded">
+4 · 1 disabled · configured servers · plugin contributions excluded
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="demo
+stdio
+Configured on disk; connection, credentials and managed policy have not been verified.
+/Users/dev/.codex/review.config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+profile
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+demo
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+stdio
+</span>
+</span>
+</button>
+<details class="border-om-border/60 ml-4 border-l">
+<summary class="text-om-muted cursor-pointer px-3 py-1 text-[11px]">
+Sources for demo · 2 fields
+</summary>
+<button type="button" title="/etc/codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+system
+</span>
+<span class="min-w-0 truncate font-mono text-[11px]">
+command
+</span>
+<span class="text-om-muted ml-auto truncate text-[11px]">
+/etc/codex/config.toml
+</span>
+</button>
+<button type="button" title="/Users/dev/.codex/review.config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+profile
+</span>
+<span class="min-w-0 truncate font-mono text-[11px]">
+args
+</span>
+<span class="text-om-muted ml-auto truncate text-[11px]">
+~/.codex/review.config.toml
+</span>
+</button>
+</details>
+<button type="button" title="docs
+Streamable HTTP
+Configured on disk; connection, credentials and managed policy have not been verified.
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+docs
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+Streamable HTTP
+</span>
+</span>
+</button>
+<details class="border-om-border/60 ml-4 border-l">
+<summary class="text-om-muted cursor-pointer px-3 py-1 text-[11px]">
+Sources for docs · 1 fields
+</summary>
+<button type="button" title="/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 truncate font-mono text-[11px]">
+url
+</span>
+<span class="text-om-muted ml-auto truncate text-[11px]">
+~/.codex/config.toml
+</span>
+</button>
+</details>
+<button type="button" title="off
+stdio
+Disabled in configuration.
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3 opacity-50  hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs line-through">
+off
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+stdio
+</span>
+</span>
+<span class="text-om-muted max-w-[40%] shrink-0 truncate text-[11px]" title="Disabled in configuration.">
+disabled
+</span>
+</button>
+<details class="border-om-border/60 ml-4 border-l">
+<summary class="text-om-muted cursor-pointer px-3 py-1 text-[11px]">
+Sources for off · 2 fields
+</summary>
+<button type="button" title="/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 truncate font-mono text-[11px]">
+command
+</span>
+<span class="text-om-muted ml-auto truncate text-[11px]">
+~/.codex/config.toml
+</span>
+</button>
+<button type="button" title="/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 truncate font-mono text-[11px]">
+enabled
+</span>
+<span class="text-om-muted ml-auto truncate text-[11px]">
+~/.codex/config.toml
+</span>
+</button>
+</details>
+<button type="button" title="projectdb
+stdio
+Configured on disk; connection, credentials and managed policy have not been verified.
+/Users/dev/projects/acme/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+projectdb
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+stdio
+</span>
+</span>
+</button>
+<details class="border-om-border/60 ml-4 border-l">
+<summary class="text-om-muted cursor-pointer px-3 py-1 text-[11px]">
+Sources for projectdb · 1 fields
+</summary>
+<button type="button" title="/Users/dev/projects/acme/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="min-w-0 truncate font-mono text-[11px]">
+command
+</span>
+<span class="text-om-muted ml-auto truncate text-[11px]">
+.codex/config.toml
+</span>
+</button>
+</details>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M8 1.75l5 2v4.1c0 3-2 5.3-5 6.4-3-1.1-5-3.4-5-6.4V3.75z">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Command rule files
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+<span title="1 · source inspection; rules are not evaluated">
+1 · source inspection; rules are not evaluated
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="default.rules
+Starlark command rules; open source to inspect. No command verdict is inferred.
+/Users/dev/.codex/rules/default.rules" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="w-[38%] max-w-[320px] shrink-0 truncate font-mono text-xs ">
+default.rules
+</span>
+<span class="text-om-muted flex min-w-0 flex-1 flex-col text-[11px]">
+<span class="truncate">
+default.rules
+</span>
+</span>
+</button>
+</div>
+</section>
+<section class="border-om-border bg-om-panel shrink-0 overflow-hidden rounded-md border">
+<div class="border-om-border flex h-8 items-center gap-2 border-b px-3">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted">
+<path d="M2.75 4.25a1.5 1.5 0 011.5-1.5h7.5a1.5 1.5 0 011.5 1.5v5a1.5 1.5 0 01-1.5 1.5H7l-3 2.5v-2.5h0a1.25 1.25 0 01-1.25-1.25z">
+</path>
+</svg>
+<span class="shrink-0 text-xs font-semibold">
+Settings
+</span>
+<span class="text-om-muted min-w-0 flex-1 truncate text-right text-[11px]">
+layers from lower to higher precedence
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" title="Active configuration layer
+/etc/codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+system
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs">
+/etc/codex/config.toml
+</span>
+</button>
+<button type="button" title="Active configuration layer
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs">
+~/.codex/config.toml
+</span>
+</button>
+<button type="button" title="Active configuration layer
+/Users/dev/.codex/review.config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+profile
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs">
+~/.codex/review.config.toml
+</span>
+</button>
+<button type="button" title="Active configuration layer
+/Users/dev/projects/acme/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-xs">
+.codex/config.toml
+</span>
+</button>
+<details class="border-om-border/60 border-t">
+<summary class="text-om-muted cursor-pointer px-3 py-2 text-[11px]">
+Merged settings · 18
+</summary>
+<button type="button" title="model: gpt-5-review
+/Users/dev/.codex/review.config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+profile
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+model
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+gpt-5-review
+</span>
+</button>
+<button type="button" title="mcp_servers.demo.command: ••••••
+/etc/codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+system
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+mcp_servers.demo.command
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+••••••
+</span>
+</button>
+<button type="button" title="mcp_servers.demo.args: ••••••
+/Users/dev/.codex/review.config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+profile
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+mcp_servers.demo.args
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+••••••
+</span>
+</button>
+<button type="button" title="mcp_servers.docs.url: ••••••
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+mcp_servers.docs.url
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+••••••
+</span>
+</button>
+<button type="button" title="mcp_servers.off.command: ••••••
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+mcp_servers.off.command
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+••••••
+</span>
+</button>
+<button type="button" title="mcp_servers.off.enabled: false
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+mcp_servers.off.enabled
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+false
+</span>
+</button>
+<button type="button" title="mcp_servers.projectdb.command: ••••••
+/Users/dev/projects/acme/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+mcp_servers.projectdb.command
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+••••••
+</span>
+</button>
+<button type="button" title="approval_policy: on-request
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+approval_policy
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+on-request
+</span>
+</button>
+<button type="button" title="sandbox_mode: danger-full-access
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+sandbox_mode
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+danger-full-access
+</span>
+</button>
+<button type="button" title="sandbox_workspace_write.network_access: false
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+sandbox_workspace_write.network_access
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+false
+</span>
+</button>
+<button type="button" title="projects.&quot;/Users/dev/projects/acme&quot;.trust_level: trusted
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+projects.&quot;/Users/dev/projects/acme&quot;.trust_level
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+trusted
+</span>
+</button>
+<button type="button" title="shell_environment_policy.inherit: core
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+shell_environment_policy.inherit
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+core
+</span>
+</button>
+<button type="button" title="shell_environment_policy.set.DB_PASS: hunter2
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+shell_environment_policy.set.DB_PASS
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+hunter2
+</span>
+</button>
+<button type="button" title="shell_environment_policy.set.NODE_ENV: development
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+shell_environment_policy.set.NODE_ENV
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+development
+</span>
+</button>
+<button type="button" title="plugins.&quot;linear@openai&quot;.enabled: true
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+plugins.&quot;linear@openai&quot;.enabled
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+true
+</span>
+</button>
+<button type="button" title="plugins.&quot;old@openai&quot;.enabled: false
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+plugins.&quot;old@openai&quot;.enabled
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+false
+</span>
+</button>
+<button type="button" title="skills.config: [{&quot;name&quot;: legacy, &quot;enabled&quot;: false}]
+/Users/dev/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+user
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+skills.config
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+[{&quot;name&quot;: legacy, &quot;enabled&quot;: false}]
+</span>
+</button>
+<button type="button" title="model_reasoning_effort: high
+/Users/dev/projects/acme/.codex/config.toml" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-8 px-3   hover:bg-om-raised">
+<span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
+project
+</span>
+<span class="min-w-0 flex-1 truncate font-mono text-[11px]">
+model_reasoning_effort
+</span>
+<span class="text-om-muted max-w-[50%] truncate font-mono text-[11px]">
+high
+</span>
+</button>
+</details>
+</div>
+</section>
+<div class="flex shrink-0 flex-col gap-1 pb-2">
+<div class="text-om-amber flex items-start gap-1.5 text-[11px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-px size-3.5 shrink-0">
+<path d="M8 2.25l6 10.5H2z">
+</path>
+<path d="M8 6.5v3M8 11.2v.1">
+</path>
+</svg>
+<span class="min-w-0 flex-1">
+Invalid TOML in /Users/dev/.codex/agents/broken.toml at line 1, column 15.
+</span>
+</div>
+<div class="text-om-amber flex items-start gap-1.5 text-[11px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="mt-px size-3.5 shrink-0">
+<path d="M8 2.25l6 10.5H2z">
+</path>
+<path d="M8 6.5v3M8 11.2v.1">
+</path>
+</svg>
+<span class="min-w-0 flex-1">
+sandbox_mode = danger-full-access conflicts with /etc/codex/requirements.toml (allowed_sandbox_modes); the requested setting is not an effective permission grant.
+</span>
+</div>
+</div>
+<details class="text-om-muted shrink-0 text-[11px]">
+<summary class="cursor-pointer">
+Inspection coverage
+</summary>
+<ul class="mt-2 list-disc space-y-1 pl-4">
+<li>
+Disk configuration preview. Running chats may have CLI overrides, cloud/MDM policies, built-in defaults and session permissions that are not available here.
+</li>
+<li>
+Startup checks cover known configuration errors. The installed runtime can reject additional settings.
+</li>
+<li>
+Command rules and managed requirements are shown for inspection, not executed. This view does not predict whether a particular tool call will be approved.
+</li>
+<li>
+Plugin entries reflect local configuration; plugin-bundled capabilities, account connectors and runtime memory are not expanded. MCP connectivity and hook trust are not checked.
+</li>
+</ul>
+<p class="mt-2 break-all font-mono">
+Codex home: /Users/dev/.codex
+<br/>
+Project root: /Users/dev/projects/acme
+</p>
+</details>
+</div>
