@@ -1,5 +1,5 @@
 import { codexKeyParts } from "./codex";
-import { parseCodexToml } from "@agentpov/core/toml";
+import { parseCodexToml } from "@agentpov/core/codex-config";
 
 /** Boundaries at which a valid document can be parsed as a complete prefix. */
 function statementEnds(text: string): { end: number; line: number }[] {

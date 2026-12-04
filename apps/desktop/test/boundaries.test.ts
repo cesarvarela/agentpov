@@ -590,7 +590,7 @@ const NAMED_IDENTIFIERS: Record<string, number> = {
   "renderer/src/lib/codex.ts": 12,
   "renderer/src/lib/toml-source.ts": 4,
   "renderer/src/viewers/SettingsViewer.tsx": 8,
-  "renderer/src/viewers/TomlViewer.tsx": 13,
+  "renderer/src/viewers/TomlViewer.tsx": 12,
   "renderer/src/viewers/index.ts": 2,
   "renderer/src/viewers/types.ts": 1,
 };

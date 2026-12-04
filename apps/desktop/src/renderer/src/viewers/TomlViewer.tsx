@@ -1,5 +1,6 @@
 import { useEffect, useRef, useMemo } from "react";
-import { parseCodexToml } from "@agentpov/core/toml";
+import { parseToml } from "@agentpov/core/toml";
+import { parseCodexToml } from "@agentpov/core/codex-config";
 import { codexKey, codexDisplayValue, isHiddenCodexValue } from "../lib/codex";
 import { JsonTree } from "./JsonViewer";
 import type { ViewerProps } from "./types";
@@ -49,7 +50,7 @@ function ConfigViewer({ content, tomlKey, format }: ViewerProps & { format: "TOM
 export function TomlViewer(props: ViewerProps) {
   if (props.codex) return <ConfigViewer {...props} format="TOML" />;
   try {
-    return <div className="px-3 py-2"><JsonTree value={parseCodexToml(props.content)} /></div>;
+    return <div className="px-3 py-2"><JsonTree value={parseToml(props.content)} /></div>;
   } catch (error) {
     return <div className="px-3 py-2">
       <p className="text-om-deny text-xs">Invalid TOML: {error instanceof Error ? error.message : String(error)}</p>

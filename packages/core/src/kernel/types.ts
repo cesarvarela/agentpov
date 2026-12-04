@@ -131,10 +131,12 @@ export interface BaseResolveOptions {
 // them lives in the provider's folder.
 
 /**
- * Which rendered view a file gets in the source pane. `text` means the plain
- * numbered-line view only; every other kind also offers a rendered view.
+ * Which rendered view a file gets in the source pane, among the views every
+ * provider shares. `text` means the plain numbered-line view only; every
+ * other kind also offers a rendered view. A provider may declare views of
+ * its own on top of these (`ProviderFiles`).
  */
-export type ViewerKind = "markdown" | "settings" | "mcp" | "json" | "toml" | "codex-hooks" | "text";
+export type ViewerKind = "markdown" | "settings" | "mcp" | "json" | "toml" | "text";
 
 /** A mark a file-tree node carries from its name alone. */
 export type TreeMark = "instructions" | "mcp";

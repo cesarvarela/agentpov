@@ -5,7 +5,7 @@ import type { FileRoute } from "@agentpov/core/files";
  * Which rendered view a file gets in the source pane, as the file's owner
  * decides it (`routeFile` in `@agentpov/core/files`).
  */
-export type { ViewerKind } from "@agentpov/core/files";
+export type { RouteKind as ViewerKind } from "@agentpov/core/files";
 
 /** Props every rendered viewer receives from the source pane. */
 export interface ViewerProps {
