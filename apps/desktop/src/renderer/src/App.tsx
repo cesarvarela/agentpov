@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Allotment, LayoutPriority } from "allotment";
 import { providerIds } from "@agentpov/core/files";
 import { AGENTS } from "@agentpov/ui";
@@ -21,6 +21,10 @@ import { ProviderScreen } from "./screens/registry";
 import { compactPath } from "./lib/paths";
 
 const isMac = window.agentpov?.platform === "darwin";
+
+/** Dev-only: every provider's screen side by side (see dev/Gallery.tsx). */
+const Gallery = import.meta.env.DEV ? lazy(() => import("./dev/Gallery")) : null;
+const GALLERY_HASH = "#gallery";
 
 const SOURCE_DEFAULT_WIDTH = 480;
 const SOURCE_MIN_WIDTH = 320;
@@ -166,6 +170,40 @@ export default function App() {
     if (folder) setCollapsed(false);
   }, [folder, setCollapsed]);
 
+  /** Dev-only: `#gallery` or Cmd/Ctrl+Shift+G opens the gallery; Escape closes it. */
+  const [galleryOpen, setGalleryOpen] = useState(
+    () => import.meta.env.DEV && window.location.hash === GALLERY_HASH,
+  );
+  const closeGallery = useCallback(() => {
+    setGalleryOpen(false);
+    if (window.location.hash === GALLERY_HASH) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+  }, []);
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const onHash = () => setGalleryOpen(window.location.hash === GALLERY_HASH);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || typingInField()) return;
+      if (event.key === "Escape" && galleryOpen) {
+        event.preventDefault();
+        closeGallery();
+        return;
+      }
+      if (!(isMac ? event.metaKey : event.ctrlKey) || !event.shiftKey) return;
+      if (event.key.toLowerCase() !== "g") return;
+      event.preventDefault();
+      if (galleryOpen) closeGallery();
+      else setGalleryOpen(true);
+    };
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("hashchange", onHash);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [closeGallery, galleryOpen]);
+
   const activeAgentMeta = AGENTS.find((entry) => entry.id === project.agent);
   const agentDotClass = activeAgentMeta?.dotClass ?? "bg-om-orange";
 
@@ -308,6 +346,16 @@ export default function App() {
         />
       ) : null}
       <SshPromptDialog />
+      {Gallery && galleryOpen && folder && project.target ? (
+        <Suspense fallback={null}>
+          <Gallery
+            folder={folder}
+            target={project.target}
+            homeDir={homeDir}
+            onClose={closeGallery}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

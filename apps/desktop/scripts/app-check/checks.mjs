@@ -239,6 +239,51 @@ async function grokUserDenyBeatsProjectAllow(ctx) {
   return fail(`Read verdict ${verdict.decision ?? "not found"}: ${verdict.text}`);
 }
 
+/**
+ * The dev-only gallery (`#gallery`) shows every provider's screen side by
+ * side for the folder and for a file, then closes again.
+ */
+async function galleryShowsEveryScreen(ctx) {
+  const results = [];
+  const problems = [];
+  for (const target of ["folder", ctx.fixture.file]) {
+    const seen = await ctx.page.run(
+      async (ac, project, file) => {
+        if (file === "folder") await ac.openFolder(project);
+        else await ac.openFile(project, file);
+        window.location.hash = "#gallery";
+        const gallery = await ac.waitFor(() => document.querySelector("[data-gallery]"), "the gallery");
+        const columns = () => [...gallery.querySelectorAll("[data-gallery-column]")];
+        await ac.waitFor(
+          () => columns().length > 0 && columns().every((column) => column.dataset.galleryState !== "loading"),
+          "every gallery column to resolve",
+        );
+        const found = columns().map((column) => ({
+          id: column.dataset.galleryColumn,
+          state: column.dataset.galleryState,
+          sections: [...column.querySelectorAll("section")].filter((section) => ac.norm(section.innerText).length > 0).length,
+          chars: column.innerText.length,
+        }));
+        gallery.querySelector("[data-gallery-close]").click();
+        await ac.waitFor(() => !document.querySelector("[data-gallery]"), "the gallery to close");
+        return { found, hash: window.location.hash };
+      },
+      ctx.project,
+      target,
+    );
+    const label = target === "folder" ? "folder" : "file";
+    results.push(`${label}: ${seen.found.map((c) => `${c.id} ${c.sections} panels`).join(", ")}`);
+    if (seen.found.length !== AGENTS.length) problems.push(`${label}: ${seen.found.length} columns, expected ${AGENTS.length}`);
+    for (const column of seen.found) {
+      if (column.state !== "ready" || column.sections < 3 || column.chars < 300) {
+        problems.push(`${label} ${column.id}: ${column.state}, ${column.sections} panels, ${column.chars} chars`);
+      }
+    }
+    if (seen.hash !== "") problems.push(`${label}: hash ${JSON.stringify(seen.hash)} after closing`);
+  }
+  return problems.length === 0 ? pass(short(results, 2)) : fail(short(problems));
+}
+
 async function noErrorsDuringChecks(ctx) {
   const found = errorsSince(ctx, ctx.launchMark ?? { renderer: 0, main: 0 });
   return found.length === 0 ? pass("none after launch") : fail(short(found));
@@ -254,5 +299,6 @@ export const CHECKS = [
   ["malformed Claude hook group shows nowhere", malformedClaudeHookHidden],
   ["MCP disabled: struck for Antigravity, not for Claude", disabledMcpServer],
   ["Grok: user deny beats project allow for Read", grokUserDenyBeatsProjectAllow],
+  ["dev gallery shows every screen side by side", galleryShowsEveryScreen],
   ["no errors during the checks", noErrorsDuringChecks],
 ];
