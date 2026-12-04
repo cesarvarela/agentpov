@@ -7,8 +7,30 @@ export { providers, providerFor, type Providers } from "./providers/registry.js"
 export * from "./providers/claude-code/index.js";
 export * from "./providers/codex/index.js";
 export type {
+  AntigravityAgentEntry,
   AntigravityContext,
+  AntigravityEffectiveSettings,
+  AntigravityEffectiveValue,
+  AntigravityHookEntry,
+  AntigravityHookSource,
+  AntigravityInstructionFilesMode,
+  AntigravityMcpServerEntry,
+  AntigravityMcpServerState,
+  AntigravityMemoryEntry,
+  AntigravityMemoryKind,
+  AntigravityMemoryLoading,
+  AntigravityPermissionDecision,
+  AntigravityPermissionRule,
+  AntigravityPluginEntry,
+  AntigravityPluginOrigin,
   AntigravityResolveOptions,
+  AntigravitySandboxListItem,
+  AntigravitySandboxPathKind,
+  AntigravitySandboxPathRule,
+  AntigravitySandboxSummary,
+  AntigravitySettingsEntry,
+  AntigravitySkillEntry,
+  AntigravitySkillSource,
 } from "./providers/antigravity/index.js";
 export type { GrokBuildContext } from "./providers/grok-build/index.js";
 

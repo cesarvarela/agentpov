@@ -2,26 +2,30 @@ import { listDir, readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
-import type { EffectiveSettings, EffectiveValue, SettingsEntry } from "../claude-code/types.js";
+import type {
+  AntigravityEffectiveSettings,
+  AntigravityEffectiveValue,
+  AntigravitySettingsEntry,
+} from "./types.js";
 import { compareCodepoint, uriToPath, type AgyRun } from "./paths.js";
 
 export interface AgySettingsBundle {
   /** All settings files read, ordered lowest-to-highest precedence. */
-  entries: SettingsEntry[];
+  entries: AntigravitySettingsEntry[];
   /** Parsed `~/.gemini/config/config.json`, when present. */
   globalConfig: { path: string; values: Record<string, unknown> } | null;
   /** Parsed `~/.gemini/antigravity-cli/settings.json`, when present. */
   cliSettings: { path: string; values: Record<string, unknown> } | null;
   /** Matched Antigravity App project config `~/.gemini/config/projects/<id>.json`. */
   projectConfig: { path: string; values: Record<string, unknown> } | null;
-  effective: EffectiveSettings;
+  effective: AntigravityEffectiveSettings;
 }
 
 async function readJsonSettings(
   run: AgyRun,
   path: string,
   layer: ConfigLayer,
-): Promise<SettingsEntry | null> {
+): Promise<AntigravitySettingsEntry | null> {
   const clean = tidy(run.p, path);
   const raw = await readText(run, clean);
   if (raw === null) return null;
@@ -120,7 +124,7 @@ function resolvePermissionMode(
   globalConfig: { path: string; values: Record<string, unknown> } | null,
   cliSettings: { path: string; values: Record<string, unknown> } | null,
   projectConfig: { path: string; values: Record<string, unknown> } | null,
-): EffectiveValue<string> {
+): AntigravityEffectiveValue<string> {
   // 1. Project-level Antigravity App preset override.
   if (projectConfig && isRecord(projectConfig.values["settings"])) {
     const preset = projectConfig.values["settings"]["permissionPreset"];
@@ -185,7 +189,7 @@ function resolvePermissionMode(
 }
 
 export async function collectAgySettings(run: AgyRun): Promise<AgySettingsBundle> {
-  const entries: SettingsEntry[] = [];
+  const entries: AntigravitySettingsEntry[] = [];
 
   const globalConfigEntry = await readJsonSettings(
     run,
@@ -225,7 +229,7 @@ export async function collectAgySettings(run: AgyRun): Promise<AgySettingsBundle
     ? { path: cliSettingsEntry.path, values: cliSettingsEntry.values }
     : null;
 
-  const effective: EffectiveSettings = {
+  const effective: AntigravityEffectiveSettings = {
     permissionMode: resolvePermissionMode(globalConfig, cliSettings, projectConfig),
     outputStyle: { value: "Default", key: "outputStyle" },
     instructionFiles: { value: "gemini-md-and-agents-md", key: "instructionFiles" },

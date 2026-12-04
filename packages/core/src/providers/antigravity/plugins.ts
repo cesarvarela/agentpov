@@ -2,7 +2,7 @@ import { listDir, readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
-import type { PluginEntry, PluginOrigin } from "../claude-code/types.js";
+import type { AntigravityPluginEntry, AntigravityPluginOrigin } from "./types.js";
 import {
   compareCodepoint,
   dotDirsIn,
@@ -13,7 +13,7 @@ import {
 import { type AgySettingsBundle } from "./settings.js";
 
 export interface LoadedAgyPlugin {
-  entry: PluginEntry;
+  entry: AntigravityPluginEntry;
   /** Plugin directory on disk. */
   root: string;
   /** Parsed `plugin.json` manifest. */
@@ -186,7 +186,7 @@ export async function collectAgyPlugins(
 
     const matchedKey = configMap.has(dirName) ? dirName : configMap.has(name) ? name : dirName;
     const cfg = configMap.get(dirName) ?? configMap.get(name);
-    const origin: PluginOrigin = cfg?.marketplace ? "marketplace" : "directory";
+    const origin: AntigravityPluginOrigin = cfg?.marketplace ? "marketplace" : "directory";
     const id = cfg?.marketplace ? `${name}@${cfg.marketplace}` : `${name}@${candidate.layer}`;
     const version =
       typeof manifest["version"] === "string"

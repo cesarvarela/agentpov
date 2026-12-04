@@ -3,7 +3,11 @@ import { parseFrontmatterFields, summarize } from "../../kernel/frontmatter.js";
 import { expandBraces, globCoversDirectory, matchGlob } from "../../kernel/glob.js";
 import { tidy, toAbsolute, toPosix } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
-import type { MemoryEntry, MemoryKind, MemoryLoading } from "../claude-code/types.js";
+import type {
+  AntigravityMemoryEntry,
+  AntigravityMemoryKind,
+  AntigravityMemoryLoading,
+} from "./types.js";
 import {
   compareCodepoint,
   dotDirsIn,
@@ -164,10 +168,10 @@ async function expandIncludes(
   parentPath: string,
   parentContent: string,
   parentLayer: ConfigLayer,
-  parentLoading: MemoryLoading,
+  parentLoading: AntigravityMemoryLoading,
   parentScoped: boolean,
   seen: Set<string>,
-  out: MemoryEntry[],
+  out: AntigravityMemoryEntry[],
   depth: number,
   plugin?: string,
 ): Promise<number> {
@@ -233,11 +237,11 @@ async function expandIncludes(
 async function addStandaloneRule(
   run: AgyRun,
   filePath: string,
-  kind: Extract<MemoryKind, "agents-md" | "gemini-md">,
+  kind: Extract<AntigravityMemoryKind, "agents-md" | "gemini-md">,
   layer: ConfigLayer,
   reason: string,
   seen: Set<string>,
-  out: MemoryEntry[],
+  out: AntigravityMemoryEntry[],
   plugin?: string,
 ): Promise<void> {
   const clean = tidy(run.p, filePath);
@@ -286,7 +290,7 @@ async function addModularRule(
   filePath: string,
   layer: ConfigLayer,
   seen: Set<string>,
-  out: MemoryEntry[],
+  out: AntigravityMemoryEntry[],
   plugin?: string,
 ): Promise<void> {
   const clean = tidy(run.p, filePath);
@@ -303,7 +307,7 @@ async function addModularRule(
     return;
   }
 
-  let loading: MemoryLoading = "always";
+  let loading: AntigravityMemoryLoading = "always";
   let reason = "always_on rule";
   let scopedToFile = false;
   let appliesToGlobs: string[] | undefined;
@@ -373,7 +377,7 @@ async function addRuleOrStandalone(
   layer: ConfigLayer,
   reasonPrefix: string,
   seen: Set<string>,
-  out: MemoryEntry[],
+  out: AntigravityMemoryEntry[],
   plugin?: string,
 ): Promise<void> {
   const base = run.p.basename(filePath);
@@ -419,8 +423,8 @@ async function addRuleOrStandalone(
 export async function collectAgyRules(
   run: AgyRun,
   plugins: LoadedAgyPlugin[],
-): Promise<MemoryEntry[]> {
-  const out: MemoryEntry[] = [];
+): Promise<AntigravityMemoryEntry[]> {
+  const out: AntigravityMemoryEntry[] = [];
   const seen = new Set<string>();
   const fallbackBase = run.gitRoot ?? run.folder;
 

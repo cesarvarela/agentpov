@@ -2,7 +2,7 @@ import { readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
-import type { McpServerEntry } from "../claude-code/types.js";
+import type { AntigravityMcpServerEntry } from "./types.js";
 import { dotDirsIn, type AgyRun } from "./paths.js";
 import { expandAgyPluginRoot, type LoadedAgyPlugin } from "./plugins.js";
 
@@ -24,7 +24,7 @@ async function readMcpConfigFile(
   filePath: string,
   layer: ConfigLayer,
   plugin?: { name: string; root: string },
-): Promise<McpServerEntry[]> {
+): Promise<AntigravityMcpServerEntry[]> {
   const clean = tidy(run.p, filePath);
   const raw = await readText(run, clean);
   if (raw === null) return [];
@@ -44,7 +44,7 @@ async function readMcpConfigFile(
     ? (text: string) => expandAgyPluginRoot(text, plugin.root)
     : (text: string) => text;
 
-  const out: McpServerEntry[] = [];
+  const out: AntigravityMcpServerEntry[] = [];
   for (const [rawName, rawServer] of Object.entries(servers)) {
     if (!isRecord(rawServer)) {
       run.diagnostics.push(`${clean}: mcpServers.${rawName} is not an object`);
@@ -65,7 +65,7 @@ async function readMcpConfigFile(
           ? expand(rawServer["url"])
           : undefined;
 
-    let transport: McpServerEntry["transport"] = "unknown";
+    let transport: AntigravityMcpServerEntry["transport"] = "unknown";
     let target: string | undefined;
     if (remoteUrl) {
       transport = "http";
@@ -111,8 +111,8 @@ async function readMcpConfigFile(
 export async function collectAgyMcpServers(
   run: AgyRun,
   plugins: LoadedAgyPlugin[],
-): Promise<McpServerEntry[]> {
-  const out: McpServerEntry[] = [];
+): Promise<AntigravityMcpServerEntry[]> {
+  const out: AntigravityMcpServerEntry[] = [];
   const seenFiles = new Set<string>();
 
   const load = async (

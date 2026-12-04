@@ -2,7 +2,7 @@ import { readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
-import type { HookEntry, HookSource } from "../claude-code/types.js";
+import type { AntigravityHookEntry, AntigravityHookSource } from "./types.js";
 import { dotDirsIn, type AgyRun } from "./paths.js";
 import { type LoadedAgyPlugin } from "./plugins.js";
 
@@ -54,7 +54,7 @@ export function agyFiresOnEdit(
 interface AgyHookOrigin {
   path: string;
   layer: ConfigLayer;
-  source?: HookSource;
+  source?: AntigravityHookSource;
   plugin?: string;
   requiresTrust?: boolean;
 }
@@ -101,7 +101,7 @@ function readHandler(
 async function readAgyHooksFile(
   run: AgyRun,
   origin: AgyHookOrigin,
-): Promise<HookEntry[]> {
+): Promise<AntigravityHookEntry[]> {
   const clean = tidy(run.p, origin.path);
   const raw = await readText(run, clean);
   if (raw === null) return [];
@@ -112,7 +112,7 @@ async function readAgyHooksFile(
     return [];
   }
 
-  const out: HookEntry[] = [];
+  const out: AntigravityHookEntry[] = [];
   for (const [groupName, rawGroup] of Object.entries(parsed)) {
     if (!isRecord(rawGroup)) {
       run.diagnostics.push(`${clean}: hook entry "${groupName}" is not an object`);
@@ -212,8 +212,8 @@ async function readAgyHooksFile(
 export async function collectAgyHooks(
   run: AgyRun,
   plugins: LoadedAgyPlugin[],
-): Promise<HookEntry[]> {
-  const out: HookEntry[] = [];
+): Promise<AntigravityHookEntry[]> {
+  const out: AntigravityHookEntry[] = [];
   const seenFiles = new Set<string>();
 
   const load = async (origin: AgyHookOrigin): Promise<void> => {

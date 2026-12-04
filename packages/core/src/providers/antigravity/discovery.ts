@@ -5,8 +5,12 @@ import {
   type FrontmatterValue,
 } from "../../kernel/frontmatter.js";
 import { tidy, toAbsolute } from "../../kernel/paths.js";
-import { type ConfigLayer } from "../../kernel/types.js";
-import type { AgentEntry, ShadowedBy, SkillEntry, SkillSource } from "../claude-code/types.js";
+import { type ConfigLayer, type ConfigSource } from "../../kernel/types.js";
+import type {
+  AntigravityAgentEntry,
+  AntigravitySkillEntry,
+  AntigravitySkillSource,
+} from "./types.js";
 import {
   compareCodepoint,
   dotDirsIn,
@@ -55,7 +59,7 @@ interface SkillCandidate {
   name: string;
   relName: string;
   layer: ConfigLayer;
-  source: SkillSource;
+  source: AntigravitySkillSource;
   /** CLI-only skill folders ignore manifest `exclude` lists per docs. */
   exemptFromExclude?: boolean;
   plugin?: string;
@@ -64,7 +68,7 @@ interface SkillCandidate {
 async function readSkillDir(
   run: AgyRun,
   candidate: SkillCandidate,
-): Promise<SkillEntry | null> {
+): Promise<AntigravitySkillEntry | null> {
   const skillMd = run.p.join(candidate.dirPath, "SKILL.md");
   const content = await readText(run, skillMd);
   if (content === null) return null;
@@ -102,7 +106,7 @@ async function readSkillDir(
 export async function collectAgySkills(
   run: AgyRun,
   plugins: LoadedAgyPlugin[],
-): Promise<SkillEntry[]> {
+): Promise<AntigravitySkillEntry[]> {
   const candidates: SkillCandidate[] = [];
   const globalExcludes: string[] = [];
   const projectExcludes: string[] = [];
@@ -112,7 +116,7 @@ export async function collectAgySkills(
   const pushDir = async (
     parentDir: string,
     layer: ConfigLayer,
-    source: SkillSource,
+    source: AntigravitySkillSource,
     opts?: { exemptFromExclude?: boolean; plugin?: string },
   ): Promise<void> => {
     const entries = [...(await listDir(run, parentDir))].sort((a, b) =>
@@ -138,7 +142,7 @@ export async function collectAgySkills(
   const pushManifest = async (
     manifestPath: string,
     layer: ConfigLayer,
-    source: SkillSource,
+    source: AntigravitySkillSource,
     primaryBaseOverride?: string,
   ): Promise<void> => {
     const expanded = await expandManifest(run, manifestPath, {
@@ -218,8 +222,8 @@ export async function collectAgySkills(
   }
 
   // Resolve entries and apply scoped manifest excludes + shadowing.
-  const entries: SkillEntry[] = [];
-  const winners = new Map<string, ShadowedBy>();
+  const entries: AntigravitySkillEntry[] = [];
+  const winners = new Map<string, ConfigSource>();
 
   for (const candidate of candidates) {
     const excludedByProject =
@@ -270,7 +274,7 @@ interface AgentCandidate {
 async function readAgentFile(
   run: AgyRun,
   candidate: AgentCandidate,
-): Promise<AgentEntry | null> {
+): Promise<AntigravityAgentEntry | null> {
   const content = await readText(run, candidate.filePath);
   if (content === null) return null;
 
@@ -361,7 +365,7 @@ async function scanAgentsDir(
 export async function collectAgyAgents(
   run: AgyRun,
   plugins: LoadedAgyPlugin[],
-): Promise<AgentEntry[]> {
+): Promise<AntigravityAgentEntry[]> {
   const candidates: AgentCandidate[] = [];
   const globalExcludes: string[] = [];
   const projectExcludes: string[] = [];
@@ -428,8 +432,8 @@ export async function collectAgyAgents(
     );
   }
 
-  const entries: AgentEntry[] = [];
-  const winners = new Map<string, ShadowedBy>();
+  const entries: AntigravityAgentEntry[] = [];
+  const winners = new Map<string, ConfigSource>();
 
   for (const candidate of candidates) {
     const excludedByProject =

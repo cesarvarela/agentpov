@@ -2,17 +2,17 @@ import { asStringArray, isRecord } from "../../kernel/json.js";
 import { tidy, toAbsolute } from "../../kernel/paths.js";
 import { type ConfigLayer } from "../../kernel/types.js";
 import type {
-  EffectiveValue,
-  PermissionDecision,
-  PermissionRule,
-  SandboxListItem,
-  SandboxPathRule,
-  SandboxSummary,
-} from "../claude-code/types.js";
+  AntigravityEffectiveValue,
+  AntigravityPermissionDecision,
+  AntigravityPermissionRule,
+  AntigravitySandboxListItem,
+  AntigravitySandboxPathRule,
+  AntigravitySandboxSummary,
+} from "./types.js";
 import { expandHome, type AgyRun } from "./paths.js";
 import { type AgySettingsBundle } from "./settings.js";
 
-const DECISION_STRENGTH: readonly PermissionDecision[] = ["deny", "ask", "allow"];
+const DECISION_STRENGTH: readonly AntigravityPermissionDecision[] = ["deny", "ask", "allow"];
 const FILE_ACTIONS = new Set(["read_file", "write_file"]);
 
 /** Parses Antigravity's `action(target)` rule syntax (no space before `(`). */
@@ -68,7 +68,11 @@ function agyPathMatchesTarget(run: AgyRun, specifier: string): boolean {
 }
 
 /** True when file rule `other` covers `rule`'s path scope. */
-function fileRuleCovers(run: AgyRun, rule: PermissionRule, other: PermissionRule): boolean {
+function fileRuleCovers(
+  run: AgyRun,
+  rule: AntigravityPermissionRule,
+  other: AntigravityPermissionRule,
+): boolean {
   if (!rule.specifier || !other.specifier) return false;
   if (other.specifier === "*") return true;
   if (rule.specifier === "*") return false;
@@ -82,7 +86,7 @@ function readGrantsFromObject(
   obj: unknown,
   path: string,
   layer: ConfigLayer,
-  out: PermissionRule[],
+  out: AntigravityPermissionRule[],
 ): void {
   if (!isRecord(obj)) return;
   for (const decision of DECISION_STRENGTH) {
@@ -121,7 +125,11 @@ function readGrantsFromObject(
  * - Implicit rule: `deny read_file(path)` blocks `write_file(path)`.
  * - Non-file rules: identical rule string.
  */
-function agyCompetes(run: AgyRun, rule: PermissionRule, other: PermissionRule): boolean {
+function agyCompetes(
+  run: AgyRun,
+  rule: AntigravityPermissionRule,
+  other: AntigravityPermissionRule,
+): boolean {
   if (rule.ignored || other.ignored) return false;
   if (rule.tool !== other.tool) {
     if (
@@ -152,8 +160,8 @@ function agyCompetes(run: AgyRun, rule: PermissionRule, other: PermissionRule): 
 export function collectAgyPermissions(
   run: AgyRun,
   settings: AgySettingsBundle,
-): PermissionRule[] {
-  const rules: PermissionRule[] = [];
+): AntigravityPermissionRule[] {
+  const rules: AntigravityPermissionRule[] = [];
 
   if (settings.globalConfig && isRecord(settings.globalConfig.values["userSettings"])) {
     readGrantsFromObject(
@@ -214,7 +222,7 @@ export function collectAgyPermissions(
 
 function resolveSandboxEnabled(
   settings: AgySettingsBundle,
-): EffectiveValue<boolean> {
+): AntigravityEffectiveValue<boolean> {
   // 1. Project-level Antigravity App settings override (explicit boolean beats preset).
   if (settings.projectConfig && isRecord(settings.projectConfig.values["settings"])) {
     const ps = settings.projectConfig.values["settings"];
@@ -325,16 +333,16 @@ function isDefaultBlockedSensitivePath(run: AgyRun, target: string): boolean {
 export function collectAgySandbox(
   run: AgyRun,
   settings: AgySettingsBundle,
-  permissions: PermissionRule[],
-): SandboxSummary {
+  permissions: AntigravityPermissionRule[],
+): AntigravitySandboxSummary {
   const enabled = resolveSandboxEnabled(settings);
   const mode = settings.effective.permissionMode.value;
   const autoAllow = mode === "auto" || mode === "default" || mode === "proceed-in-sandbox";
 
-  const filesystem: SandboxPathRule[] = [];
-  const allowedDomains: SandboxListItem[] = [];
-  const deniedDomains: SandboxListItem[] = [];
-  const excludedCommands: SandboxListItem[] = [];
+  const filesystem: AntigravitySandboxPathRule[] = [];
+  const allowedDomains: AntigravitySandboxListItem[] = [];
+  const deniedDomains: AntigravitySandboxListItem[] = [];
+  const excludedCommands: AntigravitySandboxListItem[] = [];
 
   for (const rule of permissions) {
     if (!rule.specifier) continue;
@@ -384,12 +392,12 @@ export function collectAgySandbox(
     }
   }
 
-  let target: SandboxSummary["target"] = null;
+  let target: AntigravitySandboxSummary["target"] = null;
   if (enabled.value) {
     // A rule decides the target's sandbox verdict only when it actually covers
     // `run.file` (for directories, a nested `deny read_file(.env)` applies to
     // `.env` underneath, not to the entire parent directory).
-    const coversTarget = (rule: SandboxPathRule): boolean =>
+    const coversTarget = (rule: AntigravitySandboxPathRule): boolean =>
       rule.pattern === "*" || isUnderOrEqual(run, run.file, rule.resolved);
 
     const insideWorkspace = isUnderOrEqual(run, run.file, run.folder);

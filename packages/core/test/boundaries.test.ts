@@ -30,21 +30,13 @@ import { describe, expect, it } from "vitest";
 const SRC = resolve(dirname(fileURLToPath(import.meta.url)), "../src");
 
 /**
- * Grok Build and Antigravity still return Claude Code's result shape
+ * Grok Build still returns Claude Code's result shape
  * (`ResolvedContext` and its entry types). Each count is the number of
  * `import type` declarations from `providers/claude-code/types.ts` in that
  * file; nothing else may cross. Lower a count (or drop the line) when a
  * provider gets its own types.
  */
 const KNOWN_DEBT: Record<string, number> = {
-  "providers/antigravity/discovery.ts": 1,
-  "providers/antigravity/hooks.ts": 1,
-  "providers/antigravity/mcp.ts": 1,
-  "providers/antigravity/permissions.ts": 1,
-  "providers/antigravity/plugins.ts": 1,
-  "providers/antigravity/rules.ts": 1,
-  "providers/antigravity/settings.ts": 1,
-  "providers/antigravity/types.ts": 1,
   "providers/grok-build/discovery.ts": 1,
   "providers/grok-build/hooks.ts": 1,
   "providers/grok-build/mcp.ts": 1,

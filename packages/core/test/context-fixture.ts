@@ -3,11 +3,16 @@
  * provider's resolver returns, before its conclusions are drawn.
  */
 import type {
+  AntigravityContext,
+  AntigravityEffectiveSettings,
   EffectiveSettings,
   MemoryEntry,
   PermissionRule,
   ResolvedContext,
 } from "../src/index.js";
+
+/** Antigravity's resolved context, before its conclusions are drawn. */
+type AntigravityResolved = Omit<AntigravityContext, "conclusions">;
 
 export const HOME = "/Users/me";
 export const FOLDER = "/Users/me/app";
@@ -29,15 +34,35 @@ export function effective(overrides: Partial<EffectiveSettings> = {}): Effective
   };
 }
 
-export function context<Agent extends NonNullable<ResolvedContext["agent"]>>(
-  agent: Agent,
-  overrides: Partial<ResolvedContext> = {},
-): ResolvedContext & { agent: Agent } {
-  const off = { value: false, key: "sandbox.enabled" };
+/** `effective()`, with the instruction files Antigravity always loads. */
+export function antigravityEffective(
+  overrides: Partial<AntigravityEffectiveSettings> = {},
+): AntigravityEffectiveSettings {
+  const { instructionFiles: _claudeOnly, ...shared } = effective();
   return {
+    ...shared,
+    instructionFiles: { value: "gemini-md-and-agents-md", key: "instructionFiles" },
+    ...overrides,
+  };
+}
+
+export function context(
+  agent: "antigravity",
+  overrides?: Partial<AntigravityResolved>,
+): AntigravityResolved;
+export function context<Agent extends "claude-code" | "grok-build">(
+  agent: Agent,
+  overrides?: Partial<ResolvedContext>,
+): ResolvedContext & { agent: Agent };
+export function context(
+  agent: NonNullable<ResolvedContext["agent"]>,
+  overrides: Partial<ResolvedContext> | Partial<AntigravityResolved> = {},
+): ResolvedContext | AntigravityResolved {
+  const off = { value: false, key: "sandbox.enabled" };
+  const base = {
     folder: FOLDER,
     file: `${FOLDER}/src/a.ts`,
-    targetKind: "file",
+    targetKind: "file" as const,
     memory: [],
     settings: [],
     permissions: [],
@@ -59,11 +84,12 @@ export function context<Agent extends NonNullable<ResolvedContext["agent"]>>(
       deniedDomains: [],
       target: null,
     },
-    effective: effective(),
     diagnostics: [],
-    ...overrides,
-    agent,
   };
+  if (agent === "antigravity") {
+    return { ...base, effective: antigravityEffective(), ...overrides, agent };
+  }
+  return { ...base, effective: effective(), ...overrides, agent };
 }
 
 export function rule(

@@ -5,7 +5,7 @@ import {
   sessionChips,
   verdictFor,
 } from "../src/providers/antigravity/conclusions.js";
-import { context, effective, rule } from "./context-fixture.js";
+import { antigravityEffective, context, rule } from "./context-fixture.js";
 
 // Moved from apps/desktop/test/renderer/derive.test.ts with the code.
 describe("Antigravity conclusions", () => {
@@ -32,7 +32,7 @@ describe("Antigravity conclusions", () => {
     // Workspace file with no matching rule defaults to allow in Antigravity,
     // except under strict mode where it asks.
     const defaultAgy = context("antigravity", {
-      effective: effective({
+      effective: antigravityEffective({
         permissionMode: { value: "auto", key: "agentMode" },
         instructionFiles: { value: "gemini-md-and-agents-md", key: "instructionFiles" },
         autoMemory: { value: false, key: "autoMemory" },
@@ -49,7 +49,7 @@ describe("Antigravity conclusions", () => {
     expect(sessionChips(defaultAgy).map((item) => item.label)).toEqual(["mode"]);
 
     const strictAgy = context("antigravity", {
-      effective: effective({ permissionMode: { value: "strict", key: "toolPermission" } }),
+      effective: antigravityEffective({ permissionMode: { value: "strict", key: "toolPermission" } }),
     });
     expect(verdictFor(strictAgy, "read_file")).toBe("ask");
     expect(verdictFor(strictAgy, "write_file")).toBe("ask");
