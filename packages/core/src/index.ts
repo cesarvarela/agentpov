@@ -8,6 +8,7 @@ export * from "./providers/claude-code/index.js";
 export * from "./providers/codex/index.js";
 export type {
   AntigravityAgentEntry,
+  AntigravityConclusions,
   AntigravityContext,
   AntigravityEffectiveSettings,
   AntigravityEffectiveValue,
@@ -34,6 +35,7 @@ export type {
 } from "./providers/antigravity/index.js";
 export type {
   GrokBuildAgentEntry,
+  GrokBuildConclusions,
   GrokBuildContext,
   GrokBuildEffectiveSettings,
   GrokBuildEffectiveValue,

@@ -625,4 +625,15 @@ describe("provider-named identifiers in shared code", () => {
   it("the counts are exact (a ratchet: lower them as names go)", () => {
     expect(namedActual).toEqual(NAMED_IDENTIFIERS);
   });
+
+  it("names no type a provider declares (its types.ts), Claude Code's unprefixed ones included", () => {
+    const declared = new Set(declaredProviderTypes());
+    expect(declared.has("ResolvedContext")).toBe(true);
+    const found = allFiles
+      .filter((file) => !screenProvider(file) && file !== `${REGISTRY}.tsx`)
+      .flatMap((file) =>
+        [...factsOf(file).identifiers].filter((name) => declared.has(name)).map((name) => `${file}: ${name}`),
+      );
+    expect(found).toEqual([]);
+  });
 });

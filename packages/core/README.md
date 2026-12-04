@@ -26,7 +26,8 @@ Coverage per agent: [Codex](CODEX.md), [Antigravity](ANTIGRAVITY.md),
 ## Layout
 
 - `src/kernel/` — provider-neutral helpers (paths, globs, JSON, the base run)
-  and the shared types. It knows no provider.
+  and the shared types. It holds no provider rule; it names providers only in
+  the `AgentId` union and the `codex-hooks` viewer kind.
 - `src/providers/<id>/` — one folder per agent (`claude-code`, `codex`,
   `antigravity`, `grok-build`). It may import `kernel/` and
   `providers/provider.ts`, never another provider. Its `index.ts` exports a
@@ -41,8 +42,9 @@ Coverage per agent: [Codex](CODEX.md), [Antigravity](ANTIGRAVITY.md),
   conclusions type (`ClaudeCodeConclusions`, …).
 - `src/providers/registry.ts` — every provider by id; `src/files.ts`
   (`@agentpov/core/files`) — every provider's renderer-safe `files.ts`, in the
-  same order, with `providerIds`. These two and `src/index.ts` are the only
-  places that list the providers.
+  same order, with `providerIds`. These two, `src/index.ts` (the public
+  exports and the legacy `resolveContext` overloads) and `AgentId` are the
+  only places in core that list the providers.
 
 `test/boundaries.test.ts` enforces the import rules.
 
