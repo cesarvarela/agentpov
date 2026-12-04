@@ -7,8 +7,8 @@ import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText, codex
 import { basename, dirname, displayPath, formatBytes, languageOf } from "../lib/paths";
 import { Diagnostics, EmptyRow, LoadingGlyph, OffNote, Panel, RowButton, SectionDivider, SettingChip, SKILL_GROUP_THRESHOLD } from "./ContextPanels";
 import { CubeIcon, DocIcon, ExternalLinkIcon, HookIcon, PlayIcon, PluginIcon, SandboxIcon, ShieldIcon, StyleIcon } from "./Icons";
-import { RefreshButton } from "./RefreshButton";
-import { FilterableList } from "./FilterableList";
+import { RefreshButton } from "../kit/RefreshButton";
+import { FilterableList } from "../kit/FilterableList";
 
 interface Props {
   context: CodexContext;
