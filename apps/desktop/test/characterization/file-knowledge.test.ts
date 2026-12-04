@@ -82,8 +82,17 @@ describe("file knowledge characterization", () => {
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("__snapshots__/viewer-kind.txt");
   });
 
+  /** Paths only the route matrix lists: the hooks and MCP cases, and files no provider owns. */
+  const ROUTE_ONLY_PATHS = [
+    "/Users/dev/projects/acme/.agents/settings.json",
+    "/Users/dev/projects/acme/.vscode/mcp.json",
+    "/Users/dev/projects/acme/.vscode/settings.json",
+    "/Users/dev/projects/acme/hooks.json",
+    "/Users/dev/projects/acme/tools/hooks/hooks.json",
+  ];
+
   it("routeFile routes every path under every provider's view, to its owner", async () => {
-    const paths = [...new Set(allPaths().map(({ path }) => path))];
+    const paths = [...new Set([...allPaths().map(({ path }) => path), ...ROUTE_ONLY_PATHS])];
     const lines = [
       `# kind@owner under each view: ${AGENTS.join(" | ")}`,
       ...paths.map((path) => {
