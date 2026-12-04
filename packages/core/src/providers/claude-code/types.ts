@@ -518,4 +518,8 @@ export interface ResolveOptions {
 }
 
 /** What `resolveAgentContext` returns for Claude Code. */
-export type ClaudeCodeContext = ResolvedContext & { agent: "claude-code" };
+export type ClaudeCodeContext = ResolvedContext & {
+  agent: "claude-code";
+  /** What the context screen shows, decided by `conclusions.ts`. */
+  conclusions: ContextConclusions;
+};

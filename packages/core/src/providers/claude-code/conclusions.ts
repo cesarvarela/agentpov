@@ -1,0 +1,327 @@
+/**
+ * What the context screen shows for Claude Code, decided here from the
+ * resolved context: file verdicts, the deny rows, the note beside each rule,
+ * the session chips, the instruction-files row, the Bash sandbox panel's
+ * words and the empty-state sentences.
+ *
+ * Claude Code's merge rule: every layer goes into one rule set, read
+ * deny → ask → allow. File paths are checked against `Edit(path)` and
+ * `Read(path)` rules only, Edit rules cover Write, and a `Read(path)` deny
+ * blocks Edit and Write on the same path. With no matching rule, the
+ * resolver's `defaultVerdicts` (mode, working directories, protected paths)
+ * decide.
+ */
+import type {
+  ConfigLayer,
+  ContextConclusions,
+  RuleNote,
+  RuleRef,
+  SessionChip,
+  SettingOrigin,
+  SettingRowConclusion,
+  VerdictRow,
+} from "../../kernel/types.js";
+import type {
+  ClaudeCodeContext,
+  DefaultVerdict,
+  InstructionFilesMode,
+  PermissionDecision,
+  PermissionRule,
+} from "./types.js";
+
+/** The resolved context the conclusions are drawn from. */
+export type ClaudeResolved = Omit<ClaudeCodeContext, "conclusions">;
+
+/** File tools, in verdict-row order. */
+export const VERDICT_TOOLS = ["Edit", "Read", "Write"] as const;
+
+/** Claude Code's default for `instructionFiles`. */
+export const DEFAULT_INSTRUCTION_FILES: InstructionFilesMode = "claude-md-or-agents-md";
+
+/** What each `instructionFiles` mode means, in a few words. */
+export const INSTRUCTION_FILES_LABEL: Record<InstructionFilesMode, string> = {
+  "claude-md-or-agents-md": "CLAUDE.md, else AGENTS.md",
+  "claude-md-and-agents-md": "CLAUDE.md and AGENTS.md",
+  "gemini-md-and-agents-md": "GEMINI.md and AGENTS.md",
+  "claude-md": "CLAUDE.md only, AGENTS.md ignored",
+  "managed-only": "managed instructions only",
+};
+
+/** Strongest first: the merged rule set is evaluated in this order. */
+const DECISION_STRENGTH: PermissionDecision[] = ["deny", "ask", "allow"];
+
+/** Tools a matching `Read(path)` deny also blocks (docs: /permissions, "Read and Edit"). */
+const BLOCKED_BY_READ_DENY = new Set(["Edit", "Write"]);
+
+const layerLabel = (layer: ConfigLayer) => layer.charAt(0).toUpperCase() + layer.slice(1);
+
+const origin = (setting: SettingOrigin): SettingOrigin => ({
+  key: setting.key,
+  ...(setting.source ? { source: setting.source } : {}),
+  ...(setting.note !== undefined ? { note: setting.note } : {}),
+});
+
+const ruleRef = (rule: PermissionRule): RuleRef => ({
+  path: rule.path,
+  layer: rule.layer,
+  rule: rule.rule,
+});
+
+/** A `Read(path)` deny that hits the target, so it blocks edits there too. */
+function isPathReadDeny(rule: PermissionRule): boolean {
+  return (
+    rule.tool === "Read" &&
+    rule.decision === "deny" &&
+    rule.specifier !== undefined &&
+    rule.matchesFile
+  );
+}
+
+/**
+ * Do two rules compete for the target? Mirrors the resolver's `competes`: the
+ * same tool, and either both hit the target or the rule text is identical
+ * (for tools whose specifier is not a path); across tools, a `Read(path)`
+ * deny that hits the target competes with an Edit or Write rule that hits it
+ * too.
+ */
+function competes(a: PermissionRule, b: PermissionRule): boolean {
+  if (a.ignored || b.ignored) return false;
+  if (a.tool !== b.tool) {
+    return isPathReadDeny(b) && BLOCKED_BY_READ_DENY.has(a.tool) && a.matchesFile;
+  }
+  if (a.matchesFile && b.matchesFile) return true;
+  return a.rule === b.rule && !a.carvedOutBy && !b.carvedOutBy;
+}
+
+/**
+ * The decision that overrode `rule`, for its note. The resolver records only
+ * the winner's layer in `overriddenBy`, so the decision is recovered the way
+ * it was picked: the strongest decision among the competing rules. Undefined
+ * when the rule was not overridden.
+ */
+export function overridingDecisionFor(
+  rules: PermissionRule[],
+  rule: PermissionRule,
+): PermissionDecision | undefined {
+  if (!rule.overridden) return undefined;
+  const mine = DECISION_STRENGTH.indexOf(rule.decision);
+  return DECISION_STRENGTH.find(
+    (decision) =>
+      DECISION_STRENGTH.indexOf(decision) < mine &&
+      rules.some((other) => other !== rule && other.decision === decision && competes(rule, other)),
+  );
+}
+
+/**
+ * Does `rule` take part in deciding a `tool` call on the target?
+ *
+ * - its own tool, always;
+ * - for Write, `Edit(path)` rules too: Claude Code checks file paths against
+ *   Edit and Read rules only (a `Write(path)` rule is `ignored`), and Edit
+ *   rules cover every built-in tool that edits files;
+ * - for Edit and Write, a `Read(path)` deny that hits the target, which blocks
+ *   edits on the same path.
+ */
+function decides(rule: PermissionRule, tool: string): boolean {
+  if (rule.tool === tool) return true;
+  if (tool === "Write" && rule.tool === "Edit") return true;
+  return BLOCKED_BY_READ_DENY.has(tool) && isPathReadDeny(rule);
+}
+
+/**
+ * Rules Claude Code evaluates for a `tool` call on the target: live (not
+ * `ignored`), hitting the target, and relevant to the tool. Overridden rules
+ * can stay in: the strongest decision wins either way.
+ */
+function liveRulesFor(ctx: ClaudeResolved, tool: string): PermissionRule[] {
+  return ctx.permissions.filter((rule) => !rule.ignored && rule.matchesFile && decides(rule, tool));
+}
+
+/** The resolver's no-rule outcome for `tool`. */
+function defaultVerdictFor(ctx: ClaudeResolved, tool: string): DefaultVerdict | undefined {
+  return ctx.defaultVerdicts?.find((verdict) => verdict.tool === tool);
+}
+
+/**
+ * Deny beats ask beats allow. Nothing matching means the resolver's
+ * `defaultVerdicts` decide, else Claude Code asks.
+ */
+export function verdictFor(ctx: ClaudeResolved, tool: string): PermissionDecision {
+  const rules = liveRulesFor(ctx, tool);
+  for (const decision of DECISION_STRENGTH) {
+    if (rules.some((rule) => rule.decision === decision)) return decision;
+  }
+  return defaultVerdictFor(ctx, tool)?.decision ?? "ask";
+}
+
+/**
+ * The rule that decides the verdict for `tool`: the first live rule in
+ * deny → ask → allow order, preferring one written for the tool itself over
+ * one that reaches it from another tool. Undefined when nothing matches.
+ */
+export function winningRuleFor(ctx: ClaudeResolved, tool: string): PermissionRule | undefined {
+  const rules = liveRulesFor(ctx, tool);
+  for (const decision of DECISION_STRENGTH) {
+    const candidates = rules.filter((candidate) => candidate.decision === decision);
+    const rule = candidates.find((candidate) => candidate.tool === tool) ?? candidates[0];
+    if (rule) return rule;
+  }
+  return undefined;
+}
+
+/** Every deny rule that still applies to the target: live, matching, not overridden. */
+export function denyRules(ctx: ClaudeResolved): PermissionRule[] {
+  return ctx.permissions.filter(
+    (rule) => !rule.ignored && rule.decision === "deny" && rule.matchesFile && !rule.overridden,
+  );
+}
+
+/**
+ * The note beside a rule in a rule list. What overrides a rule is a stronger
+ * decision, not a higher layer; the layer only says which file to look in.
+ */
+export function ruleNote(rules: PermissionRule[], rule: PermissionRule): RuleNote {
+  // Dropped before evaluation, so it neither wins nor loses anything.
+  if (rule.ignored) return { tone: "muted", text: `ignored: ${rule.ignored}` };
+  if (rule.carvedOutBy) return { tone: "muted", text: `carved out by ${rule.carvedOutBy}` };
+  if (rule.overridden) {
+    const where = rule.overriddenBy ? `${rule.overriddenBy} settings` : "another settings file";
+    const stronger = overridingDecisionFor(rules, rule) ?? "a stronger rule";
+    return { tone: "overridden", text: `overridden by ${stronger} in ${where}` };
+  }
+  // Only a managed deny is truly untouchable: deny is the strongest decision
+  // and no layer can edit managed settings.
+  if (rule.layer === "managed" && rule.decision === "deny") {
+    return { tone: "muted", text: "cannot be overridden" };
+  }
+  if (rule.matchesFile) return { tone: rule.decision === "deny" ? "deny" : "allow" };
+  return { tone: "muted", text: `${layerLabel(rule.layer)} rule` };
+}
+
+/**
+ * The session-wide switches that change what the panels mean: the permission
+ * mode always, the rest only when they are not the default.
+ * `instructionFiles` is left to the Instructions panel (`instructionFilesRow`).
+ */
+export function sessionChips(ctx: ClaudeResolved): SessionChip[] {
+  const { effective } = ctx;
+  const chip = (id: string, label: string, value: string, setting: SettingOrigin): SessionChip => ({
+    id,
+    label,
+    value,
+    setting: origin(setting),
+  });
+  const out = [chip("permissionMode", "mode", effective.permissionMode.value, effective.permissionMode)];
+  if (effective.outputStyle.value.toLowerCase() !== "default") {
+    out.push(chip("outputStyle", "output style", effective.outputStyle.value, effective.outputStyle));
+  }
+  if (!effective.autoMemory.value) {
+    out.push(chip("autoMemory", "auto memory", "off", effective.autoMemory));
+  }
+  if (effective.disableAllHooks.value) {
+    out.push(chip("disableAllHooks", "hooks", "all disabled", effective.disableAllHooks));
+  } else if (effective.allowManagedHooksOnly.value) {
+    out.push(chip("allowManagedHooksOnly", "hooks", "managed only", effective.allowManagedHooksOnly));
+  }
+  if (!effective.workflows.value) {
+    out.push(chip("workflows", "workflows", "off", effective.workflows));
+  }
+  return out;
+}
+
+/** The `instructionFiles` row, only when it is not the default. */
+export function instructionFilesRow(ctx: ClaudeResolved): SettingRowConclusion | undefined {
+  const setting = ctx.effective.instructionFiles;
+  if (setting.value === DEFAULT_INSTRUCTION_FILES) return undefined;
+  return { value: INSTRUCTION_FILES_LABEL[setting.value], setting: origin(setting) };
+}
+
+/** The empty Instructions panel, worded for the `instructionFiles` mode. */
+export function noInstructionsText(ctx: ClaudeResolved, target: "file" | "folder"): string {
+  const mode = ctx.effective.instructionFiles.value;
+  const files =
+    mode === "claude-md"
+      ? "CLAUDE.md"
+      : mode === "managed-only"
+        ? "managed instruction"
+        : "CLAUDE.md or AGENTS.md";
+  return `No ${files} applies to this ${target}.`;
+}
+
+function verdictRows(ctx: ClaudeResolved): VerdictRow[] {
+  // With no rule, the permission mode decides (acceptEdits, plan, ...).
+  const mode = ctx.effective.permissionMode.value;
+  return VERDICT_TOOLS.map((tool) => {
+    const decision = verdictFor(ctx, tool);
+    const rule = winningRuleFor(ctx, tool);
+    if (rule) return { tool, decision, rule: ruleRef(rule) };
+    const preset = defaultVerdictFor(ctx, tool);
+    return {
+      tool,
+      decision,
+      reason: preset
+        ? `no rule matches · ${preset.reason}`
+        : !mode || mode === "default"
+          ? "no rule matches · Claude Code will prompt"
+          : `no rule matches · left to ${mode} mode`,
+    };
+  });
+}
+
+function sandboxFlags(ctx: ClaudeResolved): SessionChip[] {
+  const { sandbox } = ctx;
+  const onOff = (value: boolean) => (value ? "on" : "off");
+  return [
+    {
+      id: "autoAllowBashIfSandboxed",
+      label: "auto-allow Bash",
+      value: onOff(sandbox.autoAllowBashIfSandboxed.value),
+      setting: origin(sandbox.autoAllowBashIfSandboxed),
+    },
+    {
+      id: "allowUnsandboxedCommands",
+      label: "unsandboxed retry",
+      value: onOff(sandbox.allowUnsandboxedCommands.value),
+      setting: origin(sandbox.allowUnsandboxedCommands),
+    },
+    ...(sandbox.filesystemDisabled?.value
+      ? [
+          {
+            id: "filesystemDisabled",
+            label: "filesystem isolation",
+            value: "off",
+            setting: origin(sandbox.filesystemDisabled),
+          },
+        ]
+      : []),
+  ];
+}
+
+export function claudeCodeConclusions(ctx: ClaudeResolved): ContextConclusions {
+  const instructionFiles = instructionFilesRow(ctx);
+  return {
+    verdicts: verdictRows(ctx),
+    denyRules: denyRules(ctx).map(ruleRef),
+    ruleNotes: ctx.permissions.map((rule) => ruleNote(ctx.permissions, rule)),
+    sessionChips: sessionChips(ctx),
+    ...(instructionFiles ? { instructionFiles } : {}),
+    sandbox: {
+      title: "Bash sandbox",
+      note: "Bash commands only · Read, Edit and Write follow permission rules",
+      off: "Off. Bash commands run unsandboxed, under permission rules only.",
+      command: "Bash",
+      flags: sandboxFlags(ctx),
+    },
+    showEmptyMemory: true,
+    text: {
+      noInstructions: {
+        file: noInstructionsText(ctx, "file"),
+        folder: noInstructionsText(ctx, "folder"),
+      },
+      trust: "The Claude Code lens assumes workspace trust when resolving project configuration.",
+      folderIntro: "What Claude Code sees before it touches any file here.",
+      editHooks: "on Edit of this path",
+      noEditHooks: "No hooks fire on an Edit of this file.",
+    },
+  };
+}

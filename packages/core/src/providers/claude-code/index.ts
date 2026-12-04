@@ -1,6 +1,7 @@
 import { toAbsolute } from "../../kernel/paths.js";
 import { createBaseRun } from "../../kernel/run.js";
 import { type Provider } from "../provider.js";
+import { claudeCodeConclusions, type ClaudeResolved } from "./conclusions.js";
 import { claudeDefaultVerdicts } from "./default-verdicts.js";
 import { collectAgents, collectSkills } from "./discovery.js";
 import { collectEffective } from "./effective.js";
@@ -70,7 +71,7 @@ export async function resolveClaudeCodeContext(
   const sandbox = collectSandbox(run, settings, permissions);
   const defaultVerdicts = claudeDefaultVerdicts(run, settings, effective);
 
-  return {
+  const resolved: ClaudeResolved = {
     agent: "claude-code",
     folder: absoluteFolder,
     file: absoluteTarget,
@@ -90,6 +91,7 @@ export async function resolveClaudeCodeContext(
     defaultVerdicts,
     diagnostics: run.diagnostics,
   };
+  return { ...resolved, conclusions: claudeCodeConclusions(resolved) };
 }
 
 export const claudeCodeProvider: Provider<"claude-code", ResolveOptions, ClaudeCodeContext> = {
