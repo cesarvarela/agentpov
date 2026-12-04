@@ -5,8 +5,8 @@ import { expandBraces, globCoversDirectory, globToRegExp, matchGlob } from "../.
 import { descendingChain, toAbsolute, toPosix } from "../../kernel/paths.js";
 import { blockReadsOutsideWorkingDirectories } from "./permissions.js";
 import { asString, effectiveSetting } from "./settings.js";
+import { type ConfigLayer } from "../../kernel/types.js";
 import {
-  type ConfigLayer,
   type EffectiveSettings,
   type InstructionFilesMode,
   type MemoryEntry,

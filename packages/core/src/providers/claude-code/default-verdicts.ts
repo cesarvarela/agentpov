@@ -5,11 +5,7 @@ import {
   blockReadsOutsideWorkingDirectories,
   blockWritesOutsideWorkingDirectories,
 } from "./permissions.js";
-import {
-  type DefaultVerdict,
-  type EffectiveSettings,
-  type SettingsEntry,
-} from "./types.js";
+import { type DefaultVerdict, type EffectiveSettings, type SettingsEntry } from "./types.js";
 
 /**
  * Directories whose contents stay protected from unprompted writes, matched

@@ -1,5 +1,5 @@
 import { type BaseRun } from "../../kernel/run.js";
-import { type ResolvedContext } from "../claude-code/types.js";
+import type { ResolvedContext } from "../claude-code/types.js";
 import { collectGrokDiscovery } from "./discovery.js";
 import { collectGrokHooks } from "./hooks.js";
 import { collectGrokMcp } from "./mcp.js";

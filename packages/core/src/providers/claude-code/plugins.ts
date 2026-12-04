@@ -2,11 +2,8 @@ import { listDir } from "../../kernel/run.js";
 import { userClaudeDir, type ResolveRun } from "./run.js";
 import { isRecord } from "../../kernel/json.js";
 import { readJsonFile, settingsByPriority } from "./settings.js";
-import {
-  type ConfigLayer,
-  type PluginEntry,
-  type SettingsEntry,
-} from "./types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import { type PluginEntry, type SettingsEntry } from "./types.js";
 
 /** An enabled-or-not plugin plus its parsed manifest, shared by every collector. */
 export interface LoadedPlugin {

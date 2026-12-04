@@ -1,13 +1,13 @@
 import { asStringArray, isRecord } from "../../kernel/json.js";
 import { tidy, toAbsolute } from "../../kernel/paths.js";
-import {
-  type ConfigLayer,
-  type EffectiveValue,
-  type PermissionDecision,
-  type PermissionRule,
-  type SandboxListItem,
-  type SandboxPathRule,
-  type SandboxSummary,
+import { type ConfigLayer } from "../../kernel/types.js";
+import type {
+  EffectiveValue,
+  PermissionDecision,
+  PermissionRule,
+  SandboxListItem,
+  SandboxPathRule,
+  SandboxSummary,
 } from "../claude-code/types.js";
 import { expandHome, type AgyRun } from "./paths.js";
 import { type AgySettingsBundle } from "./settings.js";

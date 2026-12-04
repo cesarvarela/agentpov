@@ -9,12 +9,8 @@ import {
   type LoadedPlugin,
 } from "./plugins.js";
 import { asBoolean, effectiveSetting, readJsonFile, settingsByPriority } from "./settings.js";
-import {
-  type ConfigLayer,
-  type McpServerEntry,
-  type McpServerState,
-  type SettingsEntry,
-} from "./types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import { type McpServerEntry, type McpServerState, type SettingsEntry } from "./types.js";
 
 
 /* -------------------------------------------------------------------------- */

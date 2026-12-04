@@ -14,10 +14,8 @@ import {
   CONFIG_LAYER_PRECEDENCE,
   type ConfigLayer,
   type ConfigSource,
-  type PermissionDecision,
-  type PermissionRule,
-  type SettingsEntry,
-} from "./types.js";
+} from "../../kernel/types.js";
+import { type PermissionDecision, type PermissionRule, type SettingsEntry } from "./types.js";
 
 const DECISIONS: { key: string; decision: PermissionDecision }[] = [
   { key: "allow", decision: "allow" },

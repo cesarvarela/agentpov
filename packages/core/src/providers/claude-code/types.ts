@@ -1,33 +1,4 @@
-/** Supported coding agents that `@agentpov/core` can resolve context for. */
-export type AgentId = "claude-code" | "codex" | "antigravity" | "grok-build";
-
-/**
- * Config layers, ordered from lowest to highest precedence.
- *
- * Managed → User → Project → Local → Directory
- */
-export type ConfigLayer =
-  | "managed"
-  | "user"
-  | "project"
-  | "local"
-  | "directory";
-
-export const CONFIG_LAYER_PRECEDENCE: readonly ConfigLayer[] = [
-  "managed",
-  "user",
-  "project",
-  "local",
-  "directory",
-] as const;
-
-/** A single file on disk that contributed something to the resolved context. */
-export interface ConfigSource {
-  /** Absolute path of the file this came from. */
-  path: string;
-  /** Which precedence layer the file belongs to. */
-  layer: ConfigLayer;
-}
+import type { ConfigLayer, ConfigSource, FileSystemReader, TargetKind } from "../../kernel/types.js";
 
 export type MemoryKind =
   | "claude-md"
@@ -54,9 +25,6 @@ export type MemoryKind =
  * - `on-demand`: only recalled when something asks for it.
  */
 export type MemoryLoading = "always" | "on-read" | "on-demand";
-
-/** Whether a resolution ran against a single file or a whole directory. */
-export type TargetKind = "file" | "directory";
 
 /** A CLAUDE.md / memory file that applies to the resolved target. */
 export interface MemoryEntry extends ConfigSource {
@@ -511,16 +479,6 @@ export interface ResolvedContext {
   defaultVerdicts?: DefaultVerdict[];
   /** Non-fatal problems hit while resolving (unreadable file, bad JSON, ...). */
   diagnostics: string[];
-}
-
-/** Minimal filesystem the resolver needs; injectable for tests and what-if runs. */
-export interface FileSystemReader {
-  /** Returns file contents as UTF-8, or null when the path does not exist or is not a file. */
-  readFile(path: string): Promise<string | null>;
-  /** Lists entry names of a directory, or null when it does not exist. */
-  readDir(path: string): Promise<{ name: string; isDirectory: boolean }[] | null>;
-  /** Byte size of a file, or null when it does not exist. */
-  fileSize(path: string): Promise<number | null>;
 }
 
 export interface ResolveOptions {

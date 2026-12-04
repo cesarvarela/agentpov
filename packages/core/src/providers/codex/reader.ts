@@ -1,6 +1,6 @@
 import { parseCodexToml, record } from "./config.js";
 import { toAbsolute, type PathApi } from "../../kernel/paths.js";
-import type { FileSystemReader } from "../claude-code/types.js";
+import type { FileSystemReader } from "../../kernel/types.js";
 import type { CodexLayer, CodexSettingsLayer } from "./types.js";
 
 export function createCodexReader(fs: FileSystemReader, p: PathApi, homeDir: string, diagnostics: string[]) {

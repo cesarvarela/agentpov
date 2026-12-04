@@ -1,11 +1,8 @@
 import { listDir, readText } from "../../kernel/run.js";
 import { managedDirFor, projectClaudeDir, userClaudeDir, type ResolveRun } from "./run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
-import {
-  type ConfigLayer,
-  type EffectiveValue,
-  type SettingsEntry,
-} from "./types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import { type EffectiveValue, type SettingsEntry } from "./types.js";
 
 export function managedSettingsPathFor(platform: NodeJS.Platform): string {
   const dir = managedDirFor(platform);

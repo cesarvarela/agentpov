@@ -1,5 +1,5 @@
 import { pathFor, tidy, toAbsolute, type PathApi } from "./paths.js";
-import { type FileSystemReader, type TargetKind } from "../providers/claude-code/types.js";
+import { type BaseResolveOptions, type FileSystemReader, type TargetKind } from "./types.js";
 
 /**
  * What every provider's collectors share while one resolution runs. Each
@@ -36,12 +36,7 @@ export interface BaseRun {
 export async function createBaseRun(
   folder: string,
   target: string,
-  options: {
-    fs: FileSystemReader;
-    homeDir: string;
-    platform?: NodeJS.Platform;
-    targetKind?: TargetKind;
-  },
+  options: BaseResolveOptions,
 ): Promise<BaseRun> {
   const platform = options.platform ?? process.platform;
   const p = pathFor(platform);

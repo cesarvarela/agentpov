@@ -1,12 +1,8 @@
 import { listDir, readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
-import {
-  type ConfigLayer,
-  type EffectiveSettings,
-  type EffectiveValue,
-  type SettingsEntry,
-} from "../claude-code/types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import type { EffectiveSettings, EffectiveValue, SettingsEntry } from "../claude-code/types.js";
 import { compareCodepoint, uriToPath, type AgyRun } from "./paths.js";
 
 export interface AgySettingsBundle {

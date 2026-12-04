@@ -2,12 +2,8 @@ import { listDir, readText, sizeOf } from "../../kernel/run.js";
 import { parseFrontmatterFields, summarize } from "../../kernel/frontmatter.js";
 import { expandBraces, globCoversDirectory, matchGlob } from "../../kernel/glob.js";
 import { tidy, toAbsolute, toPosix } from "../../kernel/paths.js";
-import {
-  type ConfigLayer,
-  type MemoryEntry,
-  type MemoryKind,
-  type MemoryLoading,
-} from "../claude-code/types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import type { MemoryEntry, MemoryKind, MemoryLoading } from "../claude-code/types.js";
 import {
   compareCodepoint,
   dotDirsIn,

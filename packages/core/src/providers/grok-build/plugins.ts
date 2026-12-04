@@ -1,7 +1,7 @@
 import { listDir, readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
-import { type PluginEntry } from "../claude-code/types.js";
+import type { PluginEntry } from "../claude-code/types.js";
 import { type GrokRun } from "./paths.js";
 
 const RULE_EXT = new Set([".md", ".mdc", ".markdown"]);

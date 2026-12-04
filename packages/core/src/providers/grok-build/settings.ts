@@ -1,13 +1,13 @@
 import { readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
-import {
-  type ConfigLayer,
-  type EffectiveSettings,
-  type EffectiveValue,
-  type PermissionRule,
-  type SandboxSummary,
-  type SettingsEntry,
+import { type ConfigLayer } from "../../kernel/types.js";
+import type {
+  EffectiveSettings,
+  EffectiveValue,
+  PermissionRule,
+  SandboxSummary,
+  SettingsEntry,
 } from "../claude-code/types.js";
 import { expandUser, globMatchesTarget, type GrokRun } from "./paths.js";
 

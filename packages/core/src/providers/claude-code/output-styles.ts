@@ -3,11 +3,8 @@ import { userClaudeDir, type ResolveRun } from "./run.js";
 import { boolField, markShadowed } from "./discovery.js";
 import { parseFrontmatter } from "../../kernel/frontmatter.js";
 import { enabledPlugins, pluginComponentPaths, type LoadedPlugin } from "./plugins.js";
-import {
-  type ConfigLayer,
-  type EffectiveSettings,
-  type OutputStyleEntry,
-} from "./types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import { type EffectiveSettings, type OutputStyleEntry } from "./types.js";
 
 /**
  * Rank when two output styles share a name. The docs (/output-styles) only say

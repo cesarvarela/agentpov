@@ -12,10 +12,9 @@ import {
   strictPluginOnlyLock,
   type LoadedPlugin,
 } from "./plugins.js";
+import { CONFIG_LAYER_PRECEDENCE, type ConfigLayer } from "../../kernel/types.js";
 import {
-  CONFIG_LAYER_PRECEDENCE,
   type AgentEntry,
-  type ConfigLayer,
   type EffectiveSettings,
   type HookEntry,
   type HookSource,

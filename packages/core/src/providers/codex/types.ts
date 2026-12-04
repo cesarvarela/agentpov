@@ -1,4 +1,4 @@
-import type { AgentId, FileSystemReader, TargetKind } from "../claude-code/types.js";
+import type { AgentId, FileSystemReader, TargetKind } from "../../kernel/types.js";
 
 export type { AgentId };
 export type CodexLayer = "system" | "user" | "profile" | "project" | "managed" | "requirements";

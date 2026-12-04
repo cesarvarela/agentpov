@@ -5,13 +5,8 @@ import {
   type FrontmatterValue,
 } from "../../kernel/frontmatter.js";
 import { tidy, toAbsolute } from "../../kernel/paths.js";
-import {
-  type AgentEntry,
-  type ConfigLayer,
-  type ShadowedBy,
-  type SkillEntry,
-  type SkillSource,
-} from "../claude-code/types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import type { AgentEntry, ShadowedBy, SkillEntry, SkillSource } from "../claude-code/types.js";
 import {
   compareCodepoint,
   dotDirsIn,

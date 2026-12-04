@@ -10,9 +10,9 @@ import {
   type LoadedPlugin,
 } from "./plugins.js";
 import { settingsByPriority } from "./settings.js";
+import { type ConfigLayer } from "../../kernel/types.js";
 import {
   type AgentEntry,
-  type ConfigLayer,
   type SettingsEntry,
   type ShadowedBy,
   type SkillEntry,

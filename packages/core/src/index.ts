@@ -1,3 +1,4 @@
+export * from "./kernel/types.js";
 export * from "./providers/claude-code/types.js";
 export { createNodeFileSystem } from "./kernel/node-fs.js";
 export { resolveCodexContext } from "./providers/codex/index.js";
@@ -40,7 +41,7 @@ import { collectPlugins } from "./providers/claude-code/plugins.js";
 import { collectSandbox } from "./providers/claude-code/sandbox.js";
 import { collectSettings, managedSettingsPathFor } from "./providers/claude-code/settings.js";
 import { collectWorkflows } from "./providers/claude-code/workflows.js";
-import { type ResolvedContext, type ResolveOptions } from "./providers/claude-code/types.js";
+import type { ResolvedContext, ResolveOptions } from "./providers/claude-code/types.js";
 
 /**
  * Resolve everything a coding agent would see for `target` inside `folder`,

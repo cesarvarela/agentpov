@@ -1,7 +1,8 @@
 import { readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
-import { type ConfigLayer, type HookEntry, type HookSource } from "../claude-code/types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import type { HookEntry, HookSource } from "../claude-code/types.js";
 import { type LoadedGrokPlugin } from "./plugins.js";
 import { managedHooksPath, type GrokRun } from "./paths.js";
 

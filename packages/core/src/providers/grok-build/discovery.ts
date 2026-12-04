@@ -1,12 +1,8 @@
 import { listDir, readText } from "../../kernel/run.js";
 import { parseFrontmatterFields, type FrontmatterValue } from "../../kernel/frontmatter.js";
 import { tidy } from "../../kernel/paths.js";
-import {
-  type AgentEntry,
-  type ConfigLayer,
-  type SkillEntry,
-  type SkillSource,
-} from "../claude-code/types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import type { AgentEntry, SkillEntry, SkillSource } from "../claude-code/types.js";
 import { type LoadedGrokPlugin } from "./plugins.js";
 import {
   globMatchesTarget,

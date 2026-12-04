@@ -1,7 +1,7 @@
 import { listDir, readText, sizeOf } from "../../kernel/run.js";
 import { parseFrontmatterFields, summarize, type FrontmatterValue } from "../../kernel/frontmatter.js";
 import { tidy } from "../../kernel/paths.js";
-import { type MemoryEntry, type MemoryLoading } from "../claude-code/types.js";
+import type { MemoryEntry, MemoryLoading } from "../claude-code/types.js";
 import { type LoadedGrokPlugin } from "./plugins.js";
 import {
   globMatchesTarget,

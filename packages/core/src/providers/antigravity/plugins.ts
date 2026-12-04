@@ -1,11 +1,8 @@
 import { listDir, readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
-import {
-  type ConfigLayer,
-  type PluginEntry,
-  type PluginOrigin,
-} from "../claude-code/types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import type { PluginEntry, PluginOrigin } from "../claude-code/types.js";
 import {
   compareCodepoint,
   dotDirsIn,

@@ -1,7 +1,8 @@
 import { readText } from "../../kernel/run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy } from "../../kernel/paths.js";
-import { type ConfigLayer, type McpServerEntry } from "../claude-code/types.js";
+import { type ConfigLayer } from "../../kernel/types.js";
+import type { McpServerEntry } from "../claude-code/types.js";
 import { dotDirsIn, type AgyRun } from "./paths.js";
 import { expandAgyPluginRoot, type LoadedAgyPlugin } from "./plugins.js";
 

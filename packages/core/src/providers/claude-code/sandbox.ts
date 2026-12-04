@@ -11,8 +11,8 @@ import {
 } from "./permissions.js";
 import { toPosix } from "../../kernel/paths.js";
 import { asBoolean, effectiveSetting, valueAt } from "./settings.js";
+import { type ConfigSource } from "../../kernel/types.js";
 import {
-  type ConfigSource,
   type EffectiveValue,
   type PermissionRule,
   type SandboxListItem,

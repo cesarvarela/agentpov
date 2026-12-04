@@ -1,4 +1,4 @@
-import { type ResolvedContext } from "../claude-code/types.js";
+import type { ResolvedContext } from "../claude-code/types.js";
 import { collectAgyAgents, collectAgySkills } from "./discovery.js";
 import { collectAgyHooks } from "./hooks.js";
 import { collectAgyMcpServers } from "./mcp.js";
