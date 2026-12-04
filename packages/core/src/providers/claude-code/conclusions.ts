@@ -79,38 +79,17 @@ function isPathReadDeny(rule: PermissionRule): boolean {
 }
 
 /**
- * Do two rules compete for the target? Mirrors the resolver's `competes`: the
- * same tool, and either both hit the target or the rule text is identical
- * (for tools whose specifier is not a path); across tools, a `Read(path)`
- * deny that hits the target competes with an Edit or Write rule that hits it
- * too.
- */
-function competes(a: PermissionRule, b: PermissionRule): boolean {
-  if (a.ignored || b.ignored) return false;
-  if (a.tool !== b.tool) {
-    return isPathReadDeny(b) && BLOCKED_BY_READ_DENY.has(a.tool) && a.matchesFile;
-  }
-  if (a.matchesFile && b.matchesFile) return true;
-  return a.rule === b.rule && !a.carvedOutBy && !b.carvedOutBy;
-}
-
-/**
- * The decision that overrode `rule`, for its note. The resolver records only
- * the winner's layer in `overriddenBy`, so the decision is recovered the way
- * it was picked: the strongest decision among the competing rules. Undefined
- * when the rule was not overridden.
+ * The decision that overrode `rule`, for its note: the strongest decision
+ * among the rules that override it, which the resolver records in
+ * `overriddenByDecision` (only it can tell, for a folder, whether one rule's
+ * paths contain another's). Undefined when the rule was not overridden.
  */
 export function overridingDecisionFor(
-  rules: PermissionRule[],
+  _rules: PermissionRule[],
   rule: PermissionRule,
 ): PermissionDecision | undefined {
   if (!rule.overridden) return undefined;
-  const mine = DECISION_STRENGTH.indexOf(rule.decision);
-  return DECISION_STRENGTH.find(
-    (decision) =>
-      DECISION_STRENGTH.indexOf(decision) < mine &&
-      rules.some((other) => other !== rule && other.decision === decision && competes(rule, other)),
-  );
+  return rule.overriddenByDecision;
 }
 
 /**

@@ -16,14 +16,14 @@ User ⟨always loaded⟩ MEMORY.md - [Ports](ports.md) — dev ports
 User ⟨recalled on demand⟩ ports.md Dev ports for acme
 Permissions 6 of 9 rules could apply here · 1 ignored
 local
-allow ~~Edit(./src/**)~~ Local acme/.claude/settings.local.json overridden by deny in project settings
+allow Edit(./src/**) Local acme/.claude/settings.local.json matches this folder
 project
 allow ~~Write(./docs/**)~~ Project acme/.claude/settings.json ignored: Claude Code never consults Write(path) rules; use Edit(...) or Read(...)
-ask ~~Edit(./src/api/**)~~ Project acme/.claude/settings.json overridden by deny in project settings
+ask Edit(./src/api/**) Project acme/.claude/settings.json matches this folder
 deny Read(./secrets/**) Project acme/.claude/settings.json matches this folder
 deny Edit(./.env) Project acme/.claude/settings.json matches this folder
 user
-allow ~~Read(./src/**)~~ User ~/.claude/settings.json overridden by deny in project settings
+allow Read(./src/**) User ~/.claude/settings.json matches this folder
 Bash sandbox Bash commands only · Read, Edit and Write follow permission rules
 allow Bash read in this folder allowed by default (sandboxed commands can read the whole filesystem); denyRead "./secrets" (project settings) blocks paths inside ⟨Read: allowed by default (sandboxed commands can read the whole filesystem); denyRead "./secrets" (project settings) blocks paths inside. Write: allowed inside the working directory; Edit(./.env) (project settings) blocks paths inside.⟩
 allow Bash write in this folder allowed inside the working directory; Edit(./.env) (project settings) blocks paths inside ⟨Read: allowed by default (sandboxed commands can read the whole filesystem); denyRead "./secrets" (project settings) blocks paths inside. Write: allowed inside the working directory; Edit(./.env) (project settings) blocks paths inside.⟩

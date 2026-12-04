@@ -5,6 +5,7 @@ import {
   denyRules,
   noInstructionsText,
   overridingDecisionFor,
+  ruleNote,
   sessionChips,
   verdictFor,
   winningRuleFor,
@@ -47,6 +48,7 @@ describe("Claude Code verdicts", () => {
     const allow = rule("Edit(src/**)", "allow", {
       overridden: true,
       overriddenBy: "user",
+      overriddenByDecision: "deny",
     });
     const deny = rule("Read(src/a.ts)", "deny", { layer: "user" });
     const ctx = claude({ permissions: [allow, deny] });
@@ -54,6 +56,27 @@ describe("Claude Code verdicts", () => {
     expect(verdictFor(ctx, "Write")).toBe("deny");
     expect(winningRuleFor(ctx, "Edit")).toBe(deny);
     expect(overridingDecisionFor(ctx.permissions, allow)).toBe("deny");
+  });
+
+  it("names the decision the resolver recorded, not one re-derived from the other rules", () => {
+    // A folder view: the deny hits the folder too, but on another path, so the
+    // resolver recorded the ask (which covers the allow) as the overrider.
+    const allow = rule("Edit(./src/api/**)", "allow", {
+      layer: "local",
+      overridden: true,
+      overriddenBy: "project",
+      overriddenByDecision: "ask",
+    });
+    const ask = rule("Edit(./src/**)", "ask");
+    const deny = rule("Edit(./.env)", "deny");
+    const ctx = claude({ permissions: [allow, ask, deny] });
+    expect(overridingDecisionFor(ctx.permissions, allow)).toBe("ask");
+    expect(ruleNote(ctx.permissions, allow)).toEqual({
+      tone: "overridden",
+      text: "overridden by ask in project settings",
+    });
+    expect(overridingDecisionFor(ctx.permissions, ask)).toBeUndefined();
+    expect(ruleNote(ctx.permissions, ask)).toEqual({ tone: "allow" });
   });
 
   it("decides Write from Edit(path) rules, since Write(path) rules are ignored", () => {

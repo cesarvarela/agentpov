@@ -272,6 +272,9 @@ export function collectPermissions(
   const managedOnly = managedPermissionRulesOnly(settings);
 
   const rules: PermissionRule[] = [];
+  // Each rule's absolute patterns, for the directory-target overlap check in
+  // `markOverrides`; kept beside the rules, not on them.
+  const patterns: RulePatterns = new Map();
   for (const entry of ordered) {
     const permissions = entry.values["permissions"];
     if (!isRecord(permissions)) continue;
@@ -292,6 +295,7 @@ export function collectPermissions(
           overridden: false,
         };
         if (specifier !== undefined) rule.specifier = specifier;
+        patterns.set(rule, resolvePermissionPatterns(run, specifier, { anchorDir, decision }));
         if (managedOnly.value && entry.layer !== "managed") {
           rule.ignored = `allowManagedPermissionRulesOnly in ${managedOnly.source?.path ?? "managed settings"}: only managed rules apply`;
         } else if (specifier !== undefined && UNCONSULTED_PATH_TOOLS.has(tool)) {
@@ -304,9 +308,12 @@ export function collectPermissions(
     }
   }
 
-  markOverrides(rules);
+  markOverrides(run, rules, patterns);
   return rules;
 }
+
+/** Each rule's absolute path patterns (`resolvePermissionPatterns`). */
+type RulePatterns = Map<PermissionRule, string[]>;
 
 /**
  * gitignore negation in one settings file's `deny` or `ask` list. Docs
@@ -423,33 +430,127 @@ export function additionalDirectories(
 }
 
 /**
- * Do two rules compete for the same invocation of the selected target?
+ * Can `other` decide a call `rule` would match on the selected target, so
+ * that, when `other` is the stronger decision, `rule` never gets a say?
  *
- * Claude Code merges every layer's rules into one set, so competition is about
- * what the rules cover, not where they were written. Two rules for the same
- * tool compete when both hit the resolved target — a bare `Read` (which covers
- * every invocation of the tool) competes with `Read(./src/secret.ts)` when the
- * target is that file. For tools whose specifier is not a path we cannot tell
- * from a file/folder selection which invocations overlap, so we fall back to
- * identical rule text (`Bash(npm run build)` allow vs deny).
+ * Claude Code merges every layer's rules into one set and evaluates it
+ * deny → ask → allow; the first match wins (docs: /permissions, "Manage
+ * permissions"). A stronger rule only beats a weaker one on a call both
+ * match, so competition is about what the rules cover, not where they were
+ * written.
+ *
+ * - File target: two rules for the same tool compete when both hit the file,
+ *   since one call on it matches both. A bare `Read` (every invocation of the
+ *   tool) competes with `Read(./src/secret.ts)` when the target is that file.
+ * - Directory target: hitting the folder only means a rule *could* cover
+ *   something at or below it, so two rules that both hit it may cover
+ *   different paths inside. `other` competes only when it covers everything
+ *   `rule` covers inside the folder (`coversInsideFolder`).
+ * - For tools whose specifier is not a path we cannot tell from a file/folder
+ *   selection which invocations overlap, so two rules that don't both hit the
+ *   target fall back to identical rule text (`Bash(npm run build)` allow vs
+ *   deny).
  *
  * Across tools: a `Read(path)` deny that hits the target also blocks `Edit`
  * and `Write` there (docs: /permissions, "Read and Edit"), so it competes with
- * an `Edit`/`Write` rule that hits the target.
+ * an `Edit`/`Write` rule that hits the target, under the same directory rule.
  */
-function competes(rule: PermissionRule, other: PermissionRule): boolean {
+function competes(
+  run: ResolveRun,
+  patterns: RulePatterns,
+  rule: PermissionRule,
+  other: PermissionRule,
+): boolean {
+  const bothHit = rule.matchesFile && other.matchesFile;
+  const inFolder = () =>
+    run.targetKind !== "directory" || coversInsideFolder(run, patterns, other, rule);
   if (rule.tool !== other.tool) {
     return (
       other.tool === "Read" &&
       other.decision === "deny" &&
       other.specifier !== undefined &&
       BLOCKED_BY_READ_DENY.has(rule.tool) &&
-      rule.matchesFile &&
-      other.matchesFile
+      bothHit &&
+      inFolder()
     );
   }
-  if (rule.matchesFile && other.matchesFile) return true;
+  if (bothHit) return inFolder();
   return rule.rule === other.rule && !rule.carvedOutBy && !other.carvedOutBy;
+}
+
+/** Unlikely path segments and text, to probe what a set of globs covers. */
+const PROBE_DIR = "zz-agentpov-probe-a";
+const PROBE_SUBDIR = "zz-agentpov-probe-b";
+const PROBE_TEXT = "zzagentpovprobe";
+/** `?` stands for exactly one character. */
+const PROBE_CHAR = "Z";
+
+/**
+ * Directory target: does `stronger` cover every path `weaker` covers inside
+ * the folder? Both already hit the folder. It does when
+ *
+ * 1. `stronger` has no specifier: a bare tool rule covers every call;
+ * 2. `stronger` covers the whole folder: two sentinel paths under it (one and
+ *    two levels down) both match one of its patterns;
+ * 3. `stronger`'s scope contains `weaker`'s: every probe path instantiated
+ *    from `weaker`'s patterns (`probePaths`) matches one of `stronger`'s. A
+ *    bare `weaker` has no patterns and covers every call, so only 1 or 2 can
+ *    cover it.
+ */
+function coversInsideFolder(
+  run: ResolveRun,
+  patterns: RulePatterns,
+  stronger: PermissionRule,
+  weaker: PermissionRule,
+): boolean {
+  if (stronger.specifier === undefined || stronger.specifier.trim().length === 0) return true;
+  const strongPatterns = patterns.get(stronger) ?? [];
+  if (strongPatterns.length === 0) return false;
+  const coveredByStronger = (path: string) =>
+    strongPatterns.some((pattern) => matchGlob(pattern, path));
+
+  const folder = toPosix(run.file).replace(/\/+$/, "");
+  const wholeFolder = [`${folder}/${PROBE_DIR}`, `${folder}/${PROBE_DIR}/${PROBE_SUBDIR}`];
+  if (wholeFolder.every(coveredByStronger)) return true;
+
+  if (weaker.specifier === undefined || weaker.specifier.trim().length === 0) return false;
+  const weakPatterns = patterns.get(weaker) ?? [];
+  if (weakPatterns.length === 0) return false;
+  return weakPatterns.every((pattern) => probePaths(pattern).every(coveredByStronger));
+}
+
+/**
+ * Concrete paths a glob matches, standing in for its whole scope: every
+ * combination of `**\/` → nothing or two sentinel directories, `**` → one or
+ * two sentinel segments, `*` → sentinel text, `?` → one sentinel character.
+ * A wildcard-free pattern also covers its contents (`matchGlob`'s
+ * directory-prefix rule), so a path underneath it is probed too.
+ */
+function probePaths(pattern: string): string[] {
+  const clean = pattern.replace(/\/+$/, "");
+  let paths = [""];
+  for (let i = 0; i < clean.length; i += 1) {
+    const char = clean[i]!;
+    let options: string[];
+    if (char === "*" && clean[i + 1] === "*") {
+      i += 1;
+      if (clean[i + 1] === "/") {
+        i += 1;
+        options = ["", `${PROBE_DIR}/${PROBE_SUBDIR}/`];
+      } else {
+        options = [PROBE_DIR, `${PROBE_DIR}/${PROBE_SUBDIR}`];
+      }
+    } else if (char === "*") {
+      options = [PROBE_TEXT];
+    } else if (char === "?") {
+      options = [PROBE_CHAR];
+    } else {
+      options = [char];
+    }
+    paths = paths.flatMap((path) => options.map((option) => path + option));
+  }
+  if (!/[*?]/.test(clean)) paths.push(`${clean}/${PROBE_DIR}`);
+  return paths;
 }
 
 const decisionRank = (decision: PermissionDecision): number =>
@@ -461,17 +562,20 @@ const decisionRank = (decision: PermissionDecision): number =>
  * Docs (/permissions, "Manage permissions" and "Settings precedence"): the
  * merged set is evaluated `deny` → `ask` → `allow` and the first match wins,
  * regardless of layer or specificity; a deny at any level can't be lifted by
- * any other level. So among the rules that compete for the selected target,
- * the strongest decision wins and every competitor with a weaker decision is
- * overridden. Two competing rules with the *same* decision never override
- * each other, and when several rules share the winning decision the one from
- * the highest layer is reported as `overriddenBy`.
+ * any other level. A rule is overridden when a rule with a stronger decision
+ * competes with it (`competes`): for a file target, both hit the file; for a
+ * directory target, the stronger rule covers everything the weaker one
+ * covers inside the folder, so a deny on one path leaves an allow on another
+ * path live. Two competing rules with the *same* decision never override each
+ * other. Among the overriding rules, the one from the highest layer is
+ * reported as `overriddenBy` and the strongest decision as
+ * `overriddenByDecision` (they can come from different rules).
  *
  * Ignored rules (see `collectPermissions`) sit outside the set: they neither
  * override nor get overridden. A rule that does not match the target (and has
  * no same-text competitor) is neither winning nor overridden.
  */
-function markOverrides(rules: PermissionRule[]): void {
+function markOverrides(run: ResolveRun, rules: PermissionRule[], patterns: RulePatterns): void {
   // Settings precedence (managed highest), not the load-order ladder, which
   // lists managed first.
   const rank = (layer: ConfigLayer): number => layerPriority(layer);
@@ -479,15 +583,21 @@ function markOverrides(rules: PermissionRule[]): void {
 
   for (const rule of live) {
     let winner: PermissionRule | undefined;
+    let strongest: PermissionDecision | undefined;
     for (const other of live) {
       if (other === rule) continue;
-      if (!competes(rule, other)) continue;
+      if (!competes(run, patterns, rule, other)) continue;
       if (decisionRank(other.decision) >= decisionRank(rule.decision)) continue;
       if (!winner || rank(other.layer) >= rank(winner.layer)) winner = other;
+      if (!strongest || decisionRank(other.decision) < decisionRank(strongest)) {
+        strongest = other.decision;
+      }
     }
-    if (winner) {
+    // Set together: every overriding rule updates both.
+    if (winner && strongest) {
       rule.overridden = true;
       rule.overriddenBy = winner.layer;
+      rule.overriddenByDecision = strongest;
     }
   }
 }

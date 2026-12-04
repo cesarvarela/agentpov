@@ -95,13 +95,23 @@ export interface PermissionRule extends ConfigSource {
   /**
    * True when this rule hits the resolved target: for a file, its specifier
    * matches the file's path; for a directory, the specifier could cover
-   * something at or below that directory.
+   * something at or below that directory (not necessarily all of it, so two
+   * rules that both hit a directory may cover different paths inside it).
    */
   matchesFile: boolean;
-  /** True when a higher-precedence rule overrode this one. */
+  /**
+   * True when a rule with a stronger decision (deny > ask > allow) decides
+   * every call this one would match on the target. For a file, both hit the
+   * file; for a directory, the stronger rule covers everything this one
+   * covers inside it (a bare tool rule, a rule covering the whole folder, or
+   * one whose scope contains this rule's). Rules that don't both hit the
+   * target fall back to identical rule text.
+   */
   overridden: boolean;
-  /** Layer of the rule that overrode this one, when overridden. */
+  /** Layer of the overriding rule from the highest layer, when overridden. */
   overriddenBy?: ConfigLayer;
+  /** Strongest decision among the rules that override this one, when overridden. */
+  overriddenByDecision?: PermissionDecision;
   /**
    * Set when Claude Code drops the rule entirely, e.g. a non-managed rule
    * under managed `allowManagedPermissionRulesOnly`, or a `Write(path)` rule

@@ -337,7 +337,8 @@
       "matchesFile": true,
       "overridden": true,
       "specifier": "./src/**",
-      "overriddenBy": "project"
+      "overriddenBy": "project",
+      "overriddenByDecision": "ask"
     }
   ],
   "hooks": [

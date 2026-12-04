@@ -267,9 +267,8 @@
       "tool": "Read",
       "decision": "allow",
       "matchesFile": true,
-      "overridden": true,
-      "specifier": "./src/**",
-      "overriddenBy": "project"
+      "overridden": false,
+      "specifier": "./src/**"
     },
     {
       "path": "/Users/dev/.claude/settings.json",
@@ -309,9 +308,8 @@
       "tool": "Edit",
       "decision": "ask",
       "matchesFile": true,
-      "overridden": true,
-      "specifier": "./src/api/**",
-      "overriddenBy": "project"
+      "overridden": false,
+      "specifier": "./src/api/**"
     },
     {
       "path": "/Users/dev/projects/acme/.claude/settings.json",
@@ -340,9 +338,8 @@
       "tool": "Edit",
       "decision": "allow",
       "matchesFile": true,
-      "overridden": true,
-      "specifier": "./src/**",
-      "overriddenBy": "project"
+      "overridden": false,
+      "specifier": "./src/**"
     }
   ],
   "hooks": [
@@ -787,8 +784,7 @@
         "text": "cannot be overridden"
       },
       {
-        "tone": "overridden",
-        "text": "overridden by deny in project settings"
+        "tone": "allow"
       },
       {
         "tone": "muted",
@@ -803,8 +799,7 @@
         "text": "ignored: Claude Code never consults Write(path) rules; use Edit(...) or Read(...)"
       },
       {
-        "tone": "overridden",
-        "text": "overridden by deny in project settings"
+        "tone": "allow"
       },
       {
         "tone": "deny"
@@ -813,8 +808,7 @@
         "tone": "deny"
       },
       {
-        "tone": "overridden",
-        "text": "overridden by deny in project settings"
+        "tone": "allow"
       }
     ],
     "ruleAimsAtFolder": [
