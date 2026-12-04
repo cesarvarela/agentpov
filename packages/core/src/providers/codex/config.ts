@@ -16,7 +16,7 @@ export function string(value: unknown): string | undefined {
   return typeof value === "string" ? value : undefined;
 }
 
-/** Browser-safe TOML entry point, also used by the source viewer. */
+/** Browser-safe TOML entry point, also used by Codex's source viewers (`@agentpov/core/codex-config`). */
 export function parseCodexToml(content: string): Record<string, unknown> {
   // Electron's structured clone preserves bigint, NaN and infinities. Normalize
   // TOML dates to their original textual precision before losing the subclass.

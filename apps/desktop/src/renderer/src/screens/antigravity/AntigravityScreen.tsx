@@ -23,9 +23,9 @@ import {
 import { FileScreen, FolderScreen, ScreenFooter, TargetViews } from "../../frame";
 import {
   fileHeader,
-  folderInstructionSplit,
   folderTitle,
   screenEnv,
+  splitByFlags,
 } from "../../lib/derive";
 import type { ScreenProps } from "../types";
 import {
@@ -73,7 +73,7 @@ function FileView({
         loading={loading}
         empty={conclusions.text.noInstructions.file}
         env={env}
-        render={(entry, link) => instructionRow(entry, link, env)}
+        render={(entry, link) => instructionRow(entry, link, env, conclusions.text.agentsMdNote)}
       />
 
       {/* No memory files: the panel shows empty, and only when the conclusions ask. */}
@@ -125,7 +125,8 @@ function FolderView({
   const title = folderTitle(folder, target, homeDir);
   const { isRoot } = title;
   const { conclusions } = context;
-  const split = folderInstructionSplit(context.memory, target, isRoot);
+  // The folder's own instructions are Antigravity's decision (`addedByFolder`).
+  const split = splitByFlags(context.memory, conclusions.addedByFolder);
 
   return (
     <FolderScreen
@@ -147,7 +148,7 @@ function FolderView({
         loading={loading}
         empty={conclusions.text.noInstructions.folder}
         env={env}
-        render={(entry, link) => instructionRow(entry, link, env)}
+        render={(entry, link) => instructionRow(entry, link, env, conclusions.text.agentsMdNote)}
       />
 
       <MemoryPanel dir={null} entries={[]} showEmpty={conclusions.showEmptyMemory} env={env} />

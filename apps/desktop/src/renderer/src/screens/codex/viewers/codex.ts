@@ -1,4 +1,4 @@
-import { codexKeyPath } from "@agentpov/core/toml";
+import { codexKeyPath } from "@agentpov/core/codex-config";
 
 /** The same canonical quoted path syntax produced by the resolver. */
 export function codexKey(parent: string, part: string): string {

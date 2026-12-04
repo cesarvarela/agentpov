@@ -15,32 +15,25 @@ import type { ScreenEnv } from "../../lib/derive";
 
 /**
  * One GEMINI.md, AGENTS.md, rule or `@[label](path)` include row. Every kind
- * of Antigravity memory entry is an instruction: it has no memory files.
+ * of Antigravity memory entry is an instruction: it has no memory files. An
+ * AGENTS.md row carries the conclusions' note (`agentsMdNote`), with the
+ * reason as its tooltip.
  */
-export function instructionRow(entry: AntigravityMemoryEntry, link: RowLink, env: ScreenEnv) {
+export function instructionRow(
+  entry: AntigravityMemoryEntry,
+  link: RowLink,
+  env: ScreenEnv,
+  agentsMdNote: string,
+) {
   return (
     <InstructionItemRow
       entry={entry}
       shape={entry.kind === "import" ? "import" : entry.kind === "rule" ? "rule" : "file"}
-      note={
-        entry.kind === "agents-md"
-          ? { text: agentsMdNote(entry.reason), title: entry.reason }
-          : undefined
-      }
+      note={entry.kind === "agents-md" ? { text: agentsMdNote, title: entry.reason } : undefined}
       env={env}
       link={link}
     />
   );
-}
-
-/**
- * The AGENTS.md note, worded as the shared screen worded it (from the
- * reason's phrasing), so the screen reads as it did.
- */
-function agentsMdNote(reason: string): string {
-  if (/instead of CLAUDE\.md/i.test(reason)) return "AGENTS.md, no CLAUDE.md here";
-  if (/after|alongside/i.test(reason)) return "AGENTS.md, after CLAUDE.md";
-  return "AGENTS.md";
 }
 
 /** Instruction files counted as files in panel notes; includes count inside their parent. */

@@ -23,9 +23,9 @@ import {
 import { FileScreen, FolderScreen, ScreenFooter, TargetViews } from "../../frame";
 import {
   fileHeader,
-  folderInstructionSplit,
   folderTitle,
   screenEnv,
+  splitByFlags,
 } from "../../lib/derive";
 import type { ScreenProps } from "../types";
 import { instructionRow, MCP_OFF_STATES, SKILL_SOURCE_ORDER } from "./entries";
@@ -123,7 +123,8 @@ function FolderView({
   const title = folderTitle(folder, target, homeDir);
   const { isRoot } = title;
   const { conclusions } = context;
-  const split = folderInstructionSplit(context.memory, target, isRoot);
+  // The folder's own instructions are Grok Build's decision (`addedByFolder`).
+  const split = splitByFlags(context.memory, conclusions.addedByFolder);
 
   return (
     <FolderScreen

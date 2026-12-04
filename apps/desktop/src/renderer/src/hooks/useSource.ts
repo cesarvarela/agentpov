@@ -1,6 +1,8 @@
 import { useCallback, useState } from "react";
 import type { ConfigLayer } from "@agentpov/core";
 
+import type { SourceViewer } from "../viewers/types";
+
 /** A file the right-hand source pane is showing, plus what to highlight in it. */
 export interface SourceTarget {
   /** Identity of the row that opened this source, for the selected style. */
@@ -19,8 +21,12 @@ export interface SourceTarget {
   matches?: string[];
   /** Full canonical setting key for exact TOML navigation. */
   tomlKey?: string;
-  /** Use the masked configuration view for Codex hook files. */
-  codex?: boolean;
+  /**
+   * The opener's own way to show this file, used instead of the one its path
+   * gets. Compared by identity, so an opener passes the same object for the
+   * same view. Held in memory only: a target is never serialized.
+   */
+  viewer?: SourceViewer;
   /** For imports: where the `@path` reference sits in the importing file. */
   importedAt?: { line: number; parent: string };
 }
@@ -49,7 +55,7 @@ const HISTORY_LIMIT = 50;
 /** True when two targets show the same file scrolled to the same place. */
 function sameSpot(a: SourceTarget, b: SourceTarget): boolean {
   if (a.path !== b.path) return false;
-  if (a.line !== b.line || a.tomlKey !== b.tomlKey || a.codex !== b.codex) return false;
+  if (a.line !== b.line || a.tomlKey !== b.tomlKey || a.viewer !== b.viewer) return false;
   const left = a.matches ?? [];
   const right = b.matches ?? [];
   return (

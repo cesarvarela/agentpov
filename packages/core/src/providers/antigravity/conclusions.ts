@@ -19,8 +19,8 @@ import type {
   VerdictDecision,
   VerdictRow,
 } from "../../kernel/types.js";
-import { patternAimsAtFolder } from "../../kernel/glob.js";
 import { relativeInside } from "../../kernel/paths.js";
+import { FILE_ACTIONS, isUnderOrEqual, resolveFileRulePath, type AgyPathRules } from "./permissions.js";
 import type { AntigravityConclusions, AntigravityContext } from "./types.js";
 
 /** The resolved context the conclusions are drawn from. */
@@ -211,41 +211,71 @@ function sandboxFlags(ctx: AgyResolved): SessionChip[] {
 
 /**
  * One per rule: does it aim at the target folder itself rather than the whole
- * project (`patternAimsAtFolder`)? Only a folder below the project root can
- * be aimed at. Specifiers are read with the path
- * conventions the context screen has always applied to every provider's rules
- * (`//abs`, `~/x`, `/x`, `./x`), so the folder view lists the same rules
- * under "this folder" as before; Antigravity's own reading may differ.
+ * project? Only a folder below the opened folder can be aimed at, and only by
+ * a file rule (`read_file` / `write_file`): `command(...)`, `read_url(...)`,
+ * `unsandboxed(...)` and the rest name no path.
+ *
+ * Antigravity's docs (https://antigravity.google/docs/permissions.md): file
+ * rules match absolute paths or paths relative to the workspace roots, a
+ * directory covers everything in it, and `*` alone matches every target (so
+ * it aims at no folder in particular). No glob syntax inside a path is
+ * documented. The specifier is resolved by the permission matcher's own
+ * `resolveFileRulePath`, so the two cannot drift; what the docs leave open
+ * follows the matcher: `~` and `~/x` are the home directory, `./x` is
+ * relative to the opened folder, and `//abs` (like `/abs`) is an absolute
+ * filesystem path, never project-relative. The rule aims at the folder when
+ * the resolved path is the folder or inside it, compared by path.
  */
-function ruleAimsAtFolder(ctx: AgyResolved, homeDir: string): boolean[] {
-  const folderPath = ctx.targetKind === "directory" ? relativeInside(ctx.file, ctx.folder) : null;
+function ruleAimsAtFolder(ctx: AgyResolved, paths: AgyPathRules): boolean[] {
+  const below =
+    ctx.targetKind === "directory" && ctx.file !== ctx.folder && relativeInside(ctx.file, ctx.folder) !== null;
   return ctx.permissions.map((rule) => {
-    if (!rule.specifier || !folderPath) return false;
-    const pattern = specifierPattern(rule.specifier, ctx.folder, homeDir);
-    return pattern !== null && patternAimsAtFolder(pattern, folderPath);
+    if (!below || !FILE_ACTIONS.has(rule.tool) || !rule.specifier || rule.specifier === "*") return false;
+    return isUnderOrEqual(paths, resolveFileRulePath(paths, rule.specifier), ctx.file);
   });
 }
 
 /**
- * A rule specifier as a project-relative pattern: `//abs` is absolute, `~/x`
- * is under the home directory, a leading `/` and `./` (or nothing) are
- * relative to the project root. Null when it points outside the project.
+ * One per memory entry: does the selected folder itself add it on top of
+ * what the project root loads? Never, for Antigravity: its instructions come
+ * from the global config, the workspace folder and its parents up to the git
+ * root, the personal repo folder and plugins (`collectAgyRules` in
+ * `rules.ts`); it does not walk the directories below the workspace, so no
+ * instruction is loaded because of where the target sits. A rule whose globs
+ * hit the folder is still the workspace's, so it stays inherited.
  */
-function specifierPattern(specifier: string, root: string, homeDir: string): string | null {
-  const raw = specifier.trim();
-  if (raw.length === 0) return null;
-  if (raw.startsWith("//")) return relativeInside(raw.slice(1), root);
-  if (raw.startsWith("~/")) return relativeInside(`${homeDir}/${raw.slice(2)}`, root);
-  if (raw.startsWith("/")) return raw.replace(/^\/+/, "");
-  return raw.replace(/^\.\//, "");
+function addedByFolder(ctx: AgyResolved): boolean[] {
+  return ctx.memory.map(() => false);
 }
 
-export function antigravityConclusions(ctx: AgyResolved, homeDir: string): AntigravityConclusions {
+/**
+ * Whether `rule` is the rule behind one of the verdict rows: the same rule
+ * (file, layer and text), not merely text that reads like the verdict's call.
+ */
+function behindVerdict(rule: RuleRef, verdicts: readonly VerdictRow[]): boolean {
+  return verdicts.some(
+    ({ rule: decided }) =>
+      decided !== undefined &&
+      decided.path === rule.path &&
+      decided.layer === rule.layer &&
+      decided.rule === rule.rule,
+  );
+}
+
+/**
+ * `paths`: the parts of the run that say how a rule's path is read (the
+ * resolver passes its run).
+ */
+export function antigravityConclusions(ctx: AgyResolved, paths: AgyPathRules): AntigravityConclusions {
+  const verdicts = verdictRows(ctx);
   return {
-    verdicts: verdictRows(ctx),
-    denyRules: denyRules(ctx).map(ruleRef),
+    verdicts,
+    denyRules: denyRules(ctx)
+      .map(ruleRef)
+      .filter((rule) => !behindVerdict(rule, verdicts)),
     ruleNotes: ctx.permissions.map((rule) => ruleNote(ctx.permissions, rule)),
-    ruleAimsAtFolder: ruleAimsAtFolder(ctx, homeDir),
+    ruleAimsAtFolder: ruleAimsAtFolder(ctx, paths),
+    addedByFolder: addedByFolder(ctx),
     sessionChips: sessionChips(ctx),
     sandbox: {
       title: "Terminal sandbox",
@@ -263,6 +293,9 @@ export function antigravityConclusions(ctx: AgyResolved, homeDir: string): Antig
       folderIntro: "What Antigravity sees before it touches any file here.",
       editHooks: "on file edit of this path",
       noEditHooks: "No hooks fire when editing this file.",
+      // Antigravity always loads an AGENTS.md it finds, beside GEMINI.md, so
+      // the note has one wording whatever the reason says.
+      agentsMdNote: "AGENTS.md",
     },
   };
 }

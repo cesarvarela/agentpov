@@ -56,7 +56,7 @@ export interface Provider<
  * pure, and imports nothing that reads a disk: the renderer bundles it through
  * `@agentpov/core/files`.
  */
-export interface ProviderFiles<Id extends AgentId = AgentId> {
+export interface ProviderFiles<Id extends AgentId = AgentId, OwnKind extends string = never> {
   readonly id: Id;
   /** The files it reads, in a few words, for the agent picker (`CLAUDE.md · .claude/`). */
   readonly hint: string;
@@ -66,15 +66,16 @@ export interface ProviderFiles<Id extends AgentId = AgentId> {
    * The viewer for a path this provider owns wherever it is opened: a name only
    * it uses, or a name under a directory only it uses. `null` when it does not
    * own the path. Only claim kinds a name alone would not get (`settings`,
-   * `mcp`, `codex-hooks`); everything else falls back to its extension.
+   * `mcp`, or a view of the provider's own, `OwnKind`, which its screen
+   * draws); everything else falls back to its extension.
    */
-  claim(path: string): ViewerKind | null;
+  claim(path: string): ViewerKind | OwnKind | null;
   /**
    * The viewer for a path this provider reads only from places the user can
    * move (a config-directory override, a plugin root anywhere). Asked only
    * while its own view is open, and only after every provider's `claim`.
    */
-  claimWhenActive?(path: string): ViewerKind | null;
+  claimWhenActive?(path: string): ViewerKind | OwnKind | null;
   /** Reads a parsed file it claims as `settings` into hook events. */
   readHooks?(root: Record<string, unknown>): HooksReading;
   /** Reads a parsed file it claims as `mcp` into server cards. */

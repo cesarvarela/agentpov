@@ -1,18 +1,21 @@
 import { JsonViewer } from "./JsonViewer";
 import { MarkdownViewer } from "./MarkdownViewer";
 import { McpViewer } from "./McpViewer";
-import { SettingsViewer } from "./SettingsViewer";
-import { CodexHooksViewer, TomlViewer } from "./TomlViewer";
-import type { Viewer, ViewerKind } from "./types";
+import { TomlViewer } from "./TomlViewer";
+import type { RouteKind, SourceViewer } from "./types";
 
-export type { Viewer, ViewerKind, ViewerProps } from "./types";
+export type { RouteKind, SourceViewer, Viewer, ViewerKind, ViewerProps } from "./types";
 
-/** Rendered viewers by kind; `text` has none, the pane shows lines instead. */
-export const VIEWERS: Record<Exclude<ViewerKind, "text">, Viewer> = {
-  markdown: MarkdownViewer,
-  settings: SettingsViewer,
-  mcp: McpViewer,
-  json: JsonViewer,
-  toml: TomlViewer,
-  "codex-hooks": CodexHooksViewer,
+/**
+ * The views every provider shares, by kind; a file's owner may show a kind
+ * its own way instead (`viewerFor` in `screens/registry`). `text` has none:
+ * the pane shows numbered lines. `settings` has none either: each owner shows
+ * its settings files with the keys it reads (`SettingsViewer` and its
+ * `SettingsKeys`).
+ */
+export const sharedViewers: Readonly<Partial<Record<RouteKind, SourceViewer>>> = {
+  markdown: { Viewer: MarkdownViewer },
+  mcp: { Viewer: McpViewer },
+  json: { Viewer: JsonViewer },
+  toml: { Viewer: TomlViewer },
 };

@@ -19,10 +19,10 @@ import {
 } from "../../kit";
 import { FolderScreen, ScreenFooter } from "../../frame";
 import {
-  folderInstructionSplit,
   folderTitle,
   memoryDir,
   screenEnv,
+  splitByFlags,
 } from "../../lib/derive";
 import type { ScreenProps } from "../types";
 import {
@@ -66,7 +66,14 @@ export function FolderView({
   // Same split as the file view: CLAUDE.md and its imports here, memory files
   // in their own panel.
   const instructions = context ? instructionEntries(context) : [];
-  const split = folderInstructionSplit(instructions, target, isRoot);
+  // Which of them the folder itself adds is Claude Code's decision
+  // (`addedByFolder`, one per `memory` entry).
+  const split = splitByFlags(
+    instructions,
+    context
+      ? instructions.map((entry) => context.conclusions.addedByFolder[context.memory.indexOf(entry)] === true)
+      : [],
+  );
   const memory = context ? memoryEntries(context) : [];
 
   return (

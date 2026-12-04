@@ -30,11 +30,13 @@ defaults: permission mode, no-rule verdicts, sandbox off.
 
 A later fix should be a conscious snapshot change.
 
-- **(c) Grok Build duplicate verdict row / losing allow "matches this file".**
-  Renderer-only. The inputs are here (`grok-build.file-src-api-handler.json`:
-  `Read(src/**)` deny and `Read(src/api/**)` allow both live, neither
-  overridden); the wrong display is pinned in
-  `apps/desktop/test/characterization`.
+- **(c) Grok Build losing allow "matches this file".**
+  `grok-build.file-src-api-handler.json`: `Read(src/**)` deny (user, line 151)
+  and `Read(src/api/**)` allow (project, line 181) both live, neither
+  overridden; the Read verdict is the deny, yet the allow's
+  `conclusions.ruleNotes` entry is `{ "tone": "allow" }` (line 502), which the
+  screen draws as "matches this file" (pinned in
+  `apps/desktop/test/characterization`).
 - **(d) Codex `[shell_environment_policy.set]` values unmasked.** Renderer-only.
   The resolver carries raw config values by design (`codex.*.json`,
   `DB_PASS: "hunter2"`); the unmasked display is pinned in

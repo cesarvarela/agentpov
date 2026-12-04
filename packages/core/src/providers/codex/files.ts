@@ -31,11 +31,14 @@ function nameAndParents(path: string): { name: string; parent: string; grandpare
   };
 }
 
+/** Codex's own view: a hooks file keyed by event, drawn by Codex's screen. */
+export type CodexFileKind = "codex-hooks";
+
 /**
  * `hooks.json` in a config directory: a project's `.codex/`, `~/.codex/` and
  * the system `/etc/codex/`. It gets the Codex hooks view, keyed by event.
  */
-function claim(path: string): ViewerKind | null {
+function claim(path: string): ViewerKind | CodexFileKind | null {
   const { name, parent, grandparent } = nameAndParents(path);
   if (name !== "hooks.json") return null;
   if (parent === ".codex" || (parent === "codex" && grandparent === "etc")) return "codex-hooks";
@@ -43,11 +46,11 @@ function claim(path: string): ViewerKind | null {
 }
 
 /** `CODEX_HOME` (and a configured system directory) can be any folder. */
-function claimWhenActive(path: string): ViewerKind | null {
+function claimWhenActive(path: string): ViewerKind | CodexFileKind | null {
   return nameAndParents(path).name === "hooks.json" ? "codex-hooks" : null;
 }
 
-export const codexFiles: ProviderFiles<"codex"> = {
+export const codexFiles: ProviderFiles<"codex", CodexFileKind> = {
   id: "codex",
   hint: "AGENTS.md · .codex/",
   marks,

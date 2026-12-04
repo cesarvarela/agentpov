@@ -50,7 +50,7 @@ export async function resolveGrokContext(base: BaseRun): Promise<GrokBuildContex
     effective: settings.effective,
     diagnostics: run.diagnostics,
   };
-  return { ...resolved, conclusions: grokBuildConclusions(resolved, run.homeDir) };
+  return { ...resolved, conclusions: grokBuildConclusions(resolved, run) };
 }
 
 export const grokBuildProvider: Provider<"grok-build", BaseResolveOptions, GrokBuildContext> = {

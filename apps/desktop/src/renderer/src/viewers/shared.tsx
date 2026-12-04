@@ -237,16 +237,25 @@ const INTERPRETERS = new Set([
 
 const SCRIPT_EXT = /\.(sh|bash|zsh|js|mjs|cjs|ts|mts|cts|py|rb|pl|command)$/i;
 
+/** `$NAME` or `${NAME}` at the start of a path, for any of `names`; `null` for none. */
+function variablePrefix(names: readonly string[], rest: string): RegExp | null {
+  if (names.length === 0) return null;
+  const alternatives = names.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return new RegExp(`^\\$\\{?(?:${alternatives})\\}?${rest}`, "s");
+}
+
 /**
  * The script a hook command runs, as an absolute path, or `null` when the
  * command is an inline shell one-liner. Only the leading token is considered
- * (after an optional plain interpreter), so `jq … | .claude/x.sh` is not
- * mistaken for a file the pane could open.
+ * (after an optional plain interpreter), so `jq … | ./x.sh` is not mistaken
+ * for a file the pane could open. A leading `$NAME/` or `${NAME}/` for one of
+ * `projectDirVariables` stands for the project folder.
  */
 export function hookScriptPath(
   command: string,
   folder: string,
   homeDir: string,
+  projectDirVariables: readonly string[],
 ): string | null {
   const tokens = command.trim().split(/\s+/);
   let token = tokens[0];
@@ -264,11 +273,13 @@ export function hookScriptPath(
   // Either it names a script by extension, or it is a bare path with a slash.
   if (!SCRIPT_EXT.test(raw) && !raw.includes("/")) return null;
   // A shell operator or a substitution is not a path.
-  if (/[|&;<>()$`*?]/.test(raw.replace(/^\$\{?CLAUDE_PROJECT_DIR\}?/, ""))) {
+  const variable = variablePrefix(projectDirVariables, "");
+  if (/[|&;<>()$`*?]/.test(variable ? raw.replace(variable, "") : raw)) {
     return null;
   }
 
-  const projectDir = raw.match(/^\$\{?CLAUDE_PROJECT_DIR\}?\/?(.*)$/s);
+  const inProjectDir = variablePrefix(projectDirVariables, "\\/?(.*)$");
+  const projectDir = inProjectDir ? raw.match(inProjectDir) : null;
   if (projectDir) return join(folder, projectDir[1] ?? "");
   if (raw === "~") return homeDir;
   if (raw.startsWith("~/")) return join(homeDir, raw.slice(2));

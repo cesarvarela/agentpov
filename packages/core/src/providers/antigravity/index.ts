@@ -52,7 +52,7 @@ export async function resolveAntigravityContext(
     effective: settingsBundle.effective,
     diagnostics: run.diagnostics,
   };
-  return { ...resolved, conclusions: antigravityConclusions(resolved, run.homeDir) };
+  return { ...resolved, conclusions: antigravityConclusions(resolved, run) };
 }
 
 export const antigravityProvider: Provider<

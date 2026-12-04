@@ -49,6 +49,9 @@ async function readSettings(
   out.push({ path: tidy(run.p, path), layer, values: parsed });
 }
 
+/** The CLI's file tools: only their specifiers are paths. */
+export const FILE_TOOLS: ReadonlySet<string> = new Set(["Read", "Write"]);
+
 export function collectGrokPermissions(
   run: GrokRun,
   bundle: GrokSettingsBundle,
@@ -81,7 +84,7 @@ function pushList(
     }
     const tool = parsed[1]!;
     const specifier = parsed[2]!.trim();
-    const fileTool = tool === "Read" || tool === "Write";
+    const fileTool = FILE_TOOLS.has(tool);
     out.push({
       rule: item.trim(),
       tool,

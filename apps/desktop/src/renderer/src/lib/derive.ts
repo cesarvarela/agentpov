@@ -3,7 +3,7 @@
  * live in the kit: how a screen shortens paths and words provenance, its
  * title, and the folder view's own-versus-inherited splits. Provider-neutral.
  */
-import type { ConfigSource, SettingOrigin } from "@agentpov/core";
+import type { SettingOrigin } from "@agentpov/core";
 
 import type { SourceTarget } from "../hooks/useSource";
 import type { RowEnv } from "../kit";
@@ -102,44 +102,18 @@ export function memoryDir(entries: readonly { path: string }[], homeDir: string)
 }
 
 /**
- * Splits instruction entries for a folder view into "this folder owns them"
- * and "inherited". An entry is folder-owned when it is a `directory`-layer
- * file (picked up because of where the target sits) that lives at or under
- * `folder`. A directory file between the project root and `folder` is an
- * ancestor's, so it counts as inherited.
- *
- * The test is the layer, so it holds for rule files too: a project-layer rule
- * loads for the whole project and is inherited here, however narrowly its
- * globs happen to point at this folder.
- *
- * @param entries instruction entries, in precedence order.
- * @param folder absolute path of the selected folder.
+ * Splits `entries` by a parallel array of flags (`flags[i]` for
+ * `entries[i]`): the flagged ones first, the rest second, each in order.
+ * Which entries are flagged is the caller's (its provider's) decision.
  */
-export function splitFolderEntries<T extends ConfigSource>(
+export function splitByFlags<T>(
   entries: readonly T[],
-  folder: string,
+  flags: readonly boolean[],
 ): { own: T[]; inherited: T[] } {
   const own: T[] = [];
   const inherited: T[] = [];
-  for (const entry of entries) {
-    const isOwn =
-      entry.layer === "directory" && relativeTo(entry.path, folder) !== null;
-    (isOwn ? own : inherited).push(entry);
-  }
+  entries.forEach((entry, index) => (flags[index] ? own : inherited).push(entry));
   return { own, inherited };
-}
-
-/**
- * The folder view's instruction split: the root sees one undivided list; a
- * subfolder leads with what it adds on top of the root (`splitFolderEntries`)
- * and shows the rest as inherited.
- */
-export function folderInstructionSplit<T extends ConfigSource>(
-  entries: readonly T[],
-  target: string,
-  isRoot: boolean,
-): { own: T[]; inherited: T[] } {
-  return isRoot ? { own: [], inherited: [...entries] } : splitFolderEntries(entries, target);
 }
 
 /** `<key> in <project>/settings.json · note`, for tooltips. */

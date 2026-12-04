@@ -362,7 +362,11 @@ export interface AntigravityResolveOptions extends BaseResolveOptions {
 export interface AntigravityConclusions {
   /** File verdict rows, in display order. */
   verdicts: VerdictRow[];
-  /** Deny rules that still apply to the target, shown as their own rows. */
+  /**
+   * Deny rows shown after the verdicts: deny rules that still hit the target
+   * (live, not overridden) and are not already the rule behind one of
+   * `verdicts` (the same file, layer and rule text).
+   */
   denyRules: RuleRef[];
   /** The note beside each permission rule: one per `permissions` entry, same order. */
   ruleNotes: RuleNote[];
@@ -373,6 +377,13 @@ export interface AntigravityConclusions {
    * project root.
    */
   ruleAimsAtFolder: boolean[];
+  /**
+   * One per `memory` entry, same order: the selected folder itself adds this
+   * entry on top of what the project root loads (never: Antigravity loads nothing because of where the target sits below the workspace), so the folder view
+   * lists it under "added by this folder". Always false for a file target
+   * and for the project root.
+   */
+  addedByFolder: boolean[];
   /** Session-wide switches shown under the target's name. */
   sessionChips: SessionChip[];
   sandbox: SandboxText;
@@ -389,5 +400,7 @@ export interface AntigravityConclusions {
     editHooks: string;
     /** Empty file-view Hooks panel. */
     noEditHooks: string;
+    /** The note beside an AGENTS.md instruction row (its reason is the tooltip). */
+    agentsMdNote: string;
   };
 }

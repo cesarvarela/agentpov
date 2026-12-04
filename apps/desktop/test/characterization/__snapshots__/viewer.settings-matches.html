@@ -1,0 +1,874 @@
+## claude-code /Library/Application Support/ClaudeCode/managed-settings.json (matches ["Bash(rm -rf:*)","outputStyle","agentMode","claudeMd","defaultMode","network.deniedDomains"]) → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 bg-om-amber/12 border-om-amber">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Bash(rm -rf:*)
+</code>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Bash sandbox
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+network.deniedDomains
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+evil.example.com
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Users/dev/.claude/settings.json (matches ["Read(./src/**)","prettier --write","outputStyle","agentMode","claudeMd","defaultMode","guard@official"]) → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PostToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Edit|Write
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+prettier --write
+</code>
+</div>
+<span class="text-om-muted text-[11px]">
+timeout 30s
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+Stop
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+notify.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 bg-om-amber/12 border-om-amber">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Read(./src/**)
+</code>
+</div>
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Bash(npm run test:*)
+</code>
+</div>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+defaultMode
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+acceptEdits
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+blockReadsOutsideWorkingDirectories
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Plugins
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+guard@official
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+enabled
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+old@official
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+disabled
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Users/dev/.claude/plugins/cache/official/guard/1.0.0/hooks/hooks.json (matches ["${CLAUDE_PLUGIN_ROOT}/check.sh","outputStyle","agentMode","claudeMd","defaultMode"]) → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PreToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Edit
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+${CLAUDE_PLUGIN_ROOT}/check.sh
+</code>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/settings.json (matches ["Bash(npm run test:*)","./scripts/guard-bash.sh","outputStyle","agentMode","claudeMd","defaultMode","enabled"]) → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PreToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Bash
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./scripts/guard-bash.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PostToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Edit
+</span>
+</div>
+<span class="text-om-muted text-[11px]">
+no hooks
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 bg-om-amber/12 border-om-amber">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Bash(npm run test:*)
+</code>
+</div>
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Write(./docs/**)
+</code>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-border bg-om-bg text-om-muted w-[46px] shrink-0 justify-center">
+ask
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Edit(./src/api/**)
+</code>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Read(./secrets/**)
+</code>
+</div>
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Edit(./.env)
+</code>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Session
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+outputStyle
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+terse
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Bash sandbox
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+enabled
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+true
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+excludedCommands
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+docker
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+filesystem.allowWrite
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+./dist
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+filesystem.denyRead
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+./secrets
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+network.allowedDomains
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+github.com
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+enabledMcpjsonServers
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+github
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/settings.local.json (matches ["Edit(./src/**)","outputStyle","agentMode","claudeMd","defaultMode"]) → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 bg-om-amber/12 border-om-amber">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Edit(./src/**)
+</code>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+disabledMcpjsonServers
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+legacy
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/.gemini/antigravity-cli/settings.json (matches ["command(git)","outputStyle","agentMode","claudeMd","defaultMode"]) → settings@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 bg-om-amber/12 border-om-amber">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+command(git)
+</code>
+</div>
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+read_file(src)
+</code>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+read_file(.env)
+</code>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Session
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+agentMode
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+auto
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/.gemini/config/hooks.json (matches ["./lint.sh","outputStyle","agentMode","claudeMd","defaultMode"]) → settings@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PostToolUse · global-edit-lint
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+edit_file|write_file
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./lint.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+<span class="text-om-muted text-[11px]">
+timeout 10s
+</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/hooks.json (matches ["./check.sh","outputStyle","agentMode","claudeMd","defaultMode"]) → settings@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PreToolUse · safety-gate (disabled)
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+run_command
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./check.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+SessionStart · session-init
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./init.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+Stop · session-init
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./verify.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+<span class="text-om-muted text-[11px]">
+timeout 15s
+</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/.gemini/config/plugins/guard/hooks.json (matches ["node ./policy.mjs","outputStyle","agentMode","claudeMd","defaultMode"]) → settings@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PreToolUse · plugin-guard
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+node ./policy.mjs
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Users/dev/.cursor/hooks.json (matches ["Was this finished?","outputStyle","agentMode","claudeMd","defaultMode"]) → settings@grok-build
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+stop
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
+<span class="text-om-muted text-[11px]">
+prompt
+</span>
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+Was this finished?
+</code>
+</div>
+<span class="text-om-muted text-[11px]">
+timeout 10s
+</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Other
+</h3>
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+version
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+1
+</span>
+</span>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Users/dev/.cursor/plugins/local/review/hooks/hooks.json (matches ["./scripts/format.py","outputStyle","agentMode","claudeMd","defaultMode"]) → settings@grok-build
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+afterFileEdit
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./scripts/format.py
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/hooks.json (matches [".cursor/hooks/format.sh","outputStyle","agentMode","claudeMd","defaultMode"]) → settings@grok-build
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+afterFileEdit
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+.cursor/hooks/format.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+preToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Write|Edit
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./hooks/check.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+matcher
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+Write|Edit
+</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+beforeShellExecution
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+rm
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./hooks/shell.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+matcher
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+rm
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Other
+</h3>
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+version
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+1
+</span>
+</span>
+</div>
+</div>
+</section>
+</div>

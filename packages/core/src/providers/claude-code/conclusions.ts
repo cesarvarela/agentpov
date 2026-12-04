@@ -347,13 +347,46 @@ function specifierPattern(specifier: string, root: string, homeDir: string): str
   return raw.replace(/^\.\//, "");
 }
 
+/**
+ * One per memory entry: does the selected folder itself add it on top of
+ * what the project root loads? A `directory`-layer file (picked up because of
+ * where the target sits) at or under the folder. A directory file between the
+ * project root and the folder is an ancestor's, so it is inherited; so is a
+ * project-layer rule, which loads for the whole project however narrowly its
+ * globs point at this folder. All false for a file and for the project root.
+ */
+function addedByFolder(ctx: ClaudeResolved): boolean[] {
+  const below = ctx.targetKind === "directory" && ctx.file !== ctx.folder;
+  return ctx.memory.map(
+    (entry) => below && entry.layer === "directory" && relativeInside(entry.path, ctx.file) !== null,
+  );
+}
+
+/**
+ * Whether `rule` is the rule behind one of the verdict rows: the same rule
+ * (file, layer and text), not merely text that reads like the verdict's call.
+ */
+function behindVerdict(rule: RuleRef, verdicts: readonly VerdictRow[]): boolean {
+  return verdicts.some(
+    ({ rule: decided }) =>
+      decided !== undefined &&
+      decided.path === rule.path &&
+      decided.layer === rule.layer &&
+      decided.rule === rule.rule,
+  );
+}
+
 export function claudeCodeConclusions(ctx: ClaudeResolved, homeDir: string): ClaudeCodeConclusions {
   const instructionFiles = instructionFilesRow(ctx);
+  const verdicts = verdictRows(ctx);
   return {
-    verdicts: verdictRows(ctx),
-    denyRules: denyRules(ctx).map(ruleRef),
+    verdicts,
+    denyRules: denyRules(ctx)
+      .map(ruleRef)
+      .filter((rule) => !behindVerdict(rule, verdicts)),
     ruleNotes: ctx.permissions.map((rule) => ruleNote(ctx.permissions, rule)),
     ruleAimsAtFolder: ruleAimsAtFolder(ctx, homeDir),
+    addedByFolder: addedByFolder(ctx),
     sessionChips: sessionChips(ctx),
     ...(instructionFiles ? { instructionFiles } : {}),
     sandbox: {

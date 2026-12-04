@@ -23,49 +23,45 @@ import {
 import type { ViewerProps } from "./types";
 
 /**
- * Rendered view of a `settings.json` / `settings.local.json` /
- * `managed-settings.json`. The point of it is the hooks section: the raw JSON
- * buries what actually runs under two levels of array, so here each event gets
- * its matcher groups and one card per command.
+ * Rendered view of one settings file: the provider-blind drawing, given which
+ * keys the file's owner reads (`SettingsKeys`). The point of it is the hooks
+ * section: the raw JSON buries what actually runs under two levels of array,
+ * so here each event gets its matcher groups and one card per command.
  *
  * Read-only throughout, and nothing is inferred about precedence — this is one
  * file, not the merged picture the context panels show.
+ *
+ * `hooks`, `permissions` (`allow`, `ask` and `deny` rule lists) and `env` are
+ * drawn for every owner; the rest of a section's keys come from `keys`, and
+ * a key no section takes falls through to `Other`.
  */
 
-/** Session-wide switches that change what the context panels mean. */
-const SESSION_KEYS = [
-  "outputStyle",
-  "autoMemoryEnabled",
-  "disableAllHooks",
-  "allowManagedHooksOnly",
-  "disableWorkflows",
-  "strictPluginOnlyCustomization",
-  "agentMode",
-  "toolPermission",
-  "enableTerminalSandbox",
-  "personal_customization_dir",
-] as const;
-
-const MCP_KEYS = [
-  "enableAllProjectMcpServers",
-  "enabledMcpjsonServers",
-  "disabledMcpjsonServers",
-  "allowedMcpServers",
-  "deniedMcpServers",
-] as const;
-
-/** Keys this viewer renders itself; the rest fall through to `Other`. */
-const HANDLED = new Set<string>([
-  "hooks",
-  "permissions",
-  "env",
-  "claudeMd",
-  "sandbox",
-  "enabledPlugins",
-  "pluginConfigs",
-  ...MCP_KEYS,
-  ...SESSION_KEYS,
-]);
+/** Which keys of a settings file get a place of their own, as the file's owner reads them. */
+export interface SettingsKeys {
+  /** Top-level session-wide switches, listed under Session in this order. */
+  session: readonly string[];
+  /** Top-level MCP approval keys, listed under MCP in this order. */
+  mcp: readonly string[];
+  /** Keys under `permissions` shown as key/value lines below the rule lists, in this order. */
+  permissionFacts: readonly string[];
+  /** A top-level string the agent loads as instructions, shown as one card in its own section. */
+  instructions?: {
+    key: string;
+    /** The section heading. */
+    label: string;
+    /** What the card says about it, after the key. */
+    caption: string;
+  };
+  /** A top-level object flattened into dotted key/value lines in its own section. */
+  sandbox?: { key: string; label: string };
+  /** Top-level plugin keys: an object of plugin ids to on/off, and per-plugin configuration. */
+  plugins?: { enabled: string; configs: string };
+  /**
+   * Environment variables that hold the project folder in a hook command
+   * (`$NAME/x.sh`, `${NAME}/x.sh`), so the command's script can be opened.
+   */
+  projectDirVariables: readonly string[];
+}
 
 /** One line per list item; `{serverName: "x"}` reads as `serverName x`. */
 function itemText(value: unknown): string {
@@ -125,7 +121,8 @@ export function SettingsViewer({
   matches,
   readHooks,
   onOpenPath,
-}: ViewerProps) {
+  keys,
+}: ViewerProps & { keys: SettingsKeys }) {
   const highlightRef = useRef<HTMLDivElement | null>(null);
   const matchKey = matches?.join("\n") ?? "";
 
@@ -175,35 +172,20 @@ export function SettingsViewer({
     decision,
     rules: stringList(permissions[decision]),
   })).filter((list) => list.rules.length > 0);
-  const permissionFacts = (
-    [
-      ["defaultMode", permissions["defaultMode"]],
-      ["additionalDirectories", permissions["additionalDirectories"]],
-      [
-        "disableBypassPermissionsMode",
-        permissions["disableBypassPermissionsMode"],
-      ],
-    ] as [string, unknown][]
-  ).filter(([, value]) => value !== undefined);
+  const permissionFacts = keys.permissionFacts
+    .map((key): [string, unknown] => [key, permissions[key]])
+    .filter(([, value]) => value !== undefined);
   const permissionRest = Object.fromEntries(
     Object.entries(permissions).filter(
       ([key]) =>
         !DECISIONS.includes(key as Decision) &&
-        key !== "defaultMode" &&
-        key !== "additionalDirectories" &&
-        key !== "disableBypassPermissionsMode",
+        !keys.permissionFacts.includes(key),
     ),
   );
 
-  const mcpFacts = (
-    [
-      ["enableAllProjectMcpServers", root["enableAllProjectMcpServers"]],
-      ["enabledMcpjsonServers", root["enabledMcpjsonServers"]],
-      ["disabledMcpjsonServers", root["disabledMcpjsonServers"]],
-      ["allowedMcpServers", root["allowedMcpServers"]],
-      ["deniedMcpServers", root["deniedMcpServers"]],
-    ] as [string, unknown][]
-  ).filter(([, value]) => value !== undefined);
+  const mcpFacts = keys.mcp
+    .map((key): [string, unknown] => [key, root[key]])
+    .filter(([, value]) => value !== undefined);
 
   const env = isRecord(root["env"]) ? root["env"] : undefined;
 
@@ -230,29 +212,47 @@ export function SettingsViewer({
     );
   };
 
-  const sessionFacts = SESSION_KEYS.filter((key) => root[key] !== undefined);
-  const claudeMd = typeof root["claudeMd"] === "string" ? root["claudeMd"] : undefined;
-  const claudeMdHit = claudeMd !== undefined && hitsExactly("claudeMd", matches);
-  const enabledPlugins = isRecord(root["enabledPlugins"])
-    ? root["enabledPlugins"]
-    : undefined;
-  const pluginConfigs = root["pluginConfigs"];
-  const sandbox = isRecord(root["sandbox"]) ? flatten(root["sandbox"]) : [];
+  const sessionFacts = keys.session.filter((key) => root[key] !== undefined);
+  const instructionsValue = keys.instructions ? root[keys.instructions.key] : undefined;
+  const instructions = typeof instructionsValue === "string" ? instructionsValue : undefined;
+  const instructionsHit =
+    instructions !== undefined && keys.instructions !== undefined && hitsExactly(keys.instructions.key, matches);
+  const enabledPluginsValue = keys.plugins ? root[keys.plugins.enabled] : undefined;
+  const enabledPlugins = isRecord(enabledPluginsValue) ? enabledPluginsValue : undefined;
+  const pluginConfigs = keys.plugins ? root[keys.plugins.configs] : undefined;
+  const sandboxValue = keys.sandbox ? root[keys.sandbox.key] : undefined;
+  const sandbox = isRecord(sandboxValue) ? flatten(sandboxValue) : [];
+
+  /** Keys this viewer renders itself; the rest fall through to `Other`. */
+  const handled = new Set<string>([
+    "hooks",
+    "permissions",
+    "env",
+    ...(keys.instructions ? [keys.instructions.key] : []),
+    ...(keys.sandbox ? [keys.sandbox.key] : []),
+    ...(keys.plugins ? [keys.plugins.enabled, keys.plugins.configs] : []),
+    ...keys.mcp,
+    ...keys.session,
+  ]);
 
   // A handled key whose value is not the shape it should be still has to be
   // visible somewhere, so it falls through to the generic tree.
   const unusable = new Set<string>(
-    ["hooks", "permissions", "env", "sandbox", "enabledPlugins"].filter(
-      (key) => root[key] !== undefined && !isRecord(root[key]),
-    ),
+    [
+      "hooks",
+      "permissions",
+      "env",
+      ...(keys.sandbox ? [keys.sandbox.key] : []),
+      ...(keys.plugins ? [keys.plugins.enabled] : []),
+    ].filter((key) => root[key] !== undefined && !isRecord(root[key])),
   );
-  if (root["claudeMd"] !== undefined && claudeMd === undefined) {
-    unusable.add("claudeMd");
+  if (instructionsValue !== undefined && instructions === undefined && keys.instructions) {
+    unusable.add(keys.instructions.key);
   }
   const rest = Object.fromEntries(
     Object.entries(root).filter(
       ([key]) =>
-        (!HANDLED.has(key) && !consumed.has(key)) || unusable.has(key),
+        (!handled.has(key) && !consumed.has(key)) || unusable.has(key),
     ),
   );
 
@@ -300,7 +300,7 @@ export function SettingsViewer({
                       const timeout = entry["timeout"];
                       const script =
                         type === "command" && body.length > 0
-                          ? hookScriptPath(body, folder, homeDir)
+                          ? hookScriptPath(body, folder, homeDir, keys.projectDirVariables)
                           : null;
                       const extras = Object.entries(entry).filter(
                         ([key]) => !HOOK_FIELDS.has(key),
@@ -395,14 +395,14 @@ export function SettingsViewer({
         </Section>
       ) : null}
 
-      {claudeMd !== undefined ? (
-        <Section label="Managed instructions">
-          <Card highlighted={claudeMdHit} innerRef={claim(claudeMdHit)}>
+      {instructions !== undefined && keys.instructions ? (
+        <Section label={keys.instructions.label}>
+          <Card highlighted={instructionsHit} innerRef={claim(instructionsHit)}>
             <span className="text-om-muted text-[11px]">
-              claudeMd · loaded ahead of user and project CLAUDE.md
+              {`${keys.instructions.key} · ${keys.instructions.caption}`}
             </span>
             <pre className="text-om-text font-mono text-[11px] leading-[16px] break-words whitespace-pre-wrap">
-              {claudeMd}
+              {instructions}
             </pre>
           </Card>
         </Section>
@@ -416,15 +416,15 @@ export function SettingsViewer({
         </Section>
       ) : null}
 
-      {sandbox.length > 0 ? (
-        <Section label="Bash sandbox">
+      {sandbox.length > 0 && keys.sandbox ? (
+        <Section label={keys.sandbox.label}>
           <div className="flex flex-col gap-0.5">
             {sandbox.map(([key, value]) => fact(key, value, key))}
           </div>
         </Section>
       ) : null}
 
-      {enabledPlugins || pluginConfigs !== undefined ? (
+      {keys.plugins && (enabledPlugins || pluginConfigs !== undefined) ? (
         <Section label="Plugins">
           <div className="flex flex-col gap-0.5">
             {Object.entries(enabledPlugins ?? {}).map(([id, value]) =>
@@ -434,7 +434,7 @@ export function SettingsViewer({
               ),
             )}
             {pluginConfigs !== undefined ? (
-              <JsonTree value={{ pluginConfigs }} depth={1} />
+              <JsonTree value={{ [keys.plugins.configs]: pluginConfigs }} depth={1} />
             ) : null}
           </div>
         </Section>

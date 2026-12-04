@@ -150,7 +150,7 @@ export function uriToPath(run: AgyRun, uri: string): string {
 }
 
 /** Expands a leading `~`, `~/`, or `~\` against `run.homeDir`. */
-export function expandHome(run: AgyRun, raw: string): string {
+export function expandHome(run: Pick<AgyRun, "p" | "homeDir">, raw: string): string {
   if (raw === "~") return run.homeDir;
   if (raw.startsWith("~/") || raw.startsWith("~\\")) {
     return run.p.join(run.homeDir, raw.slice(2));

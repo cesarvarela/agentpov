@@ -662,13 +662,7 @@
         }
       }
     ],
-    "denyRules": [
-      {
-        "path": "/Users/dev/.gemini/config/projects/proj-1.json",
-        "layer": "local",
-        "rule": "write_file(src/api/generated)"
-      }
-    ],
+    "denyRules": [],
     "ruleNotes": [
       {
         "tone": "muted",
@@ -713,6 +707,18 @@
       true,
       false,
       true,
+      false
+    ],
+    "addedByFolder": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
       false
     ],
     "sessionChips": [
@@ -768,7 +774,8 @@
       "trust": "Antigravity assumes workspace trust here; untrusted folders withhold project hooks.",
       "folderIntro": "What Antigravity sees before it touches any file here.",
       "editHooks": "on file edit of this path",
-      "noEditHooks": "No hooks fire when editing this file."
+      "noEditHooks": "No hooks fire when editing this file.",
+      "agentsMdNote": "AGENTS.md"
     }
   }
 }

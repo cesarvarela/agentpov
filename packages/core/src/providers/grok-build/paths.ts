@@ -50,8 +50,11 @@ export function scopeDirs(run: GrokRun): string[] {
   return dirs.reverse();
 }
 
+/** The parts of a run that say how a path or pattern is read. */
+export type GrokPathRules = Pick<GrokRun, "p" | "homeDir" | "projectRoot">;
+
 /** Path of `abs` relative to the project root, posix, or null when it sits outside. */
-export function projectRelative(run: GrokRun, abs: string): string | null {
+export function projectRelative(run: Pick<GrokRun, "p" | "projectRoot">, abs: string): string | null {
   const rel = run.p.relative(run.projectRoot, abs);
   if (rel === "") return "";
   if (rel.startsWith("..") || run.p.isAbsolute(rel)) return null;
@@ -59,7 +62,7 @@ export function projectRelative(run: GrokRun, abs: string): string | null {
 }
 
 /** `~/x` against the configured home. Anything else is returned unchanged. */
-export function expandUser(run: GrokRun, value: string): string {
+export function expandUser(run: Pick<GrokRun, "p" | "homeDir">, value: string): string {
   if (value === "~") return run.homeDir;
   if (value.startsWith("~/")) return tidy(run.p, run.p.join(run.homeDir, value.slice(2)));
   return value;
@@ -73,20 +76,38 @@ export function splitPatterns(value: FrontmatterValue | undefined): string[] {
 }
 
 /**
- * Does a project-relative glob (or an absolute one) match the resolved target?
- * A directory target matches when the pattern could cover something inside it.
- * Bare `*.ts` matches the project root only; `**\/*.ts` matches anywhere.
+ * A glob as Grok Build's matcher reads it: `\` turned into `/`, a leading
+ * `./` dropped, `~` expanded, and absolute when it then starts with `/` or a
+ * drive letter (anything else is relative to the project root). `everything`
+ * for `*`, `**` and `**\/*`, which match every target. Null when empty.
  */
-export function globMatchesTarget(run: GrokRun, pattern: string): boolean {
+export function readPattern(
+  run: Pick<GrokRun, "p" | "homeDir">,
+  pattern: string,
+): { pattern: string; absolute: boolean; everything: boolean } | null {
   const clean = pattern.trim().replace(/^\.\//, "").replace(/\\/g, "/");
-  if (clean.length === 0) return false;
-  if (clean === "*" || clean === "**" || clean === "**/*") return true;
+  if (clean.length === 0) return null;
+  if (clean === "*" || clean === "**" || clean === "**/*") {
+    return { pattern: clean, absolute: false, everything: true };
+  }
 
   // Expand `~/` before the absolute check. An unexpanded `~/src` does not
   // start with `/`, so it used to be compared as a project-relative path.
   const expandedUser = expandUser(run, clean);
   const absolute = expandedUser.startsWith("/") || /^[A-Za-z]:[\\/]/.test(expandedUser);
-  const expanded = absolute ? toPosix(expandedUser) : expandedUser;
+  return { pattern: absolute ? toPosix(expandedUser) : expandedUser, absolute, everything: false };
+}
+
+/**
+ * Does a project-relative glob (or an absolute one) match the resolved target?
+ * A directory target matches when the pattern could cover something inside it.
+ * Bare `*.ts` matches the project root only; `**\/*.ts` matches anywhere.
+ */
+export function globMatchesTarget(run: GrokRun, pattern: string): boolean {
+  const read = readPattern(run, pattern);
+  if (read === null) return false;
+  if (read.everything) return true;
+  const { pattern: expanded, absolute } = read;
   const rel = projectRelative(run, run.file);
   const target = absolute ? toPosix(run.file) : rel;
   if (target === null) return false;

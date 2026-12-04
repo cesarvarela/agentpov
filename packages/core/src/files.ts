@@ -37,7 +37,20 @@ export const providerFiles = {
   codex: codexFiles,
   antigravity: antigravityFiles,
   "grok-build": grokBuildFiles,
-} as const satisfies { readonly [Id in AgentId]: ProviderFiles<Id> };
+} as const satisfies { readonly [Id in AgentId]: ProviderFiles<Id, string> };
+
+/** The views a provider declares on top of the shared ones, by its `claim`. */
+type OwnKindOf<Files> = Files extends ProviderFiles<AgentId, infer Kind> ? Kind : never;
+
+/**
+ * Which rendered view a file gets in the source pane: one every provider
+ * shares (`ViewerKind`) or one a provider declares as its own, which only that
+ * provider's screen draws.
+ */
+export type RouteKind = ViewerKind | { [Id in AgentId]: OwnKindOf<(typeof providerFiles)[Id]> }[AgentId];
+
+/** Any provider's file knowledge, as `routeFile` asks it. */
+type AnyProviderFiles = ProviderFiles<AgentId, RouteKind>;
 
 /** Every provider's id, in registry order: the order the app lists them in. */
 export const providerIds: readonly AgentId[] = Object.keys(providerFiles) as AgentId[];
@@ -60,7 +73,7 @@ export function marksForName(name: string, kind: "file" | "dir"): TreeMark[] {
 
 /** How the source pane shows one file. */
 export interface FileRoute {
-  kind: ViewerKind;
+  kind: RouteKind;
   /** The provider whose rules read the file; `null` when no provider claims it. */
   owner: AgentId | null;
   /** The owner's hooks reader, for a `settings` file. */
@@ -69,8 +82,8 @@ export interface FileRoute {
   readMcp?: (root: Record<string, unknown>, path: string) => McpReading;
 }
 
-function routed(owner: AgentId, kind: ViewerKind): FileRoute {
-  const files: ProviderFiles = providerFiles[owner];
+function routed(owner: AgentId, kind: RouteKind): FileRoute {
+  const files: AnyProviderFiles = providerFiles[owner];
   const route: FileRoute = { kind, owner };
   const { readHooks, readMcp } = files;
   if (kind === "settings" && readHooks) route.readHooks = (root) => readHooks(root);
@@ -104,7 +117,7 @@ export function routeFile(path: string, active: AgentId): FileRoute {
     const kind = providerFiles[id].claim(path);
     if (kind) return routed(id, kind);
   }
-  const files: ProviderFiles = providerFiles[active];
+  const files: AnyProviderFiles = providerFiles[active];
   const loose = files.claimWhenActive?.(path) ?? null;
   if (loose) return routed(active, loose);
   return { kind: kindByExtension(path), owner: null };

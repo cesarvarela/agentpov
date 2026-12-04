@@ -485,17 +485,7 @@
       {
         "path": "/Users/dev/.cursor/cli-config.json",
         "layer": "user",
-        "rule": "Read(src/**)"
-      },
-      {
-        "path": "/Users/dev/.cursor/cli-config.json",
-        "layer": "user",
         "rule": "Read(.env*)"
-      },
-      {
-        "path": "/Users/dev/projects/acme/.cursor/cli.json",
-        "layer": "project",
-        "rule": "Write(src/api/generated/**)"
       }
     ],
     "ruleNotes": [
@@ -524,6 +514,15 @@
       }
     ],
     "ruleAimsAtFolder": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "addedByFolder": [
       false,
       false,
       false,

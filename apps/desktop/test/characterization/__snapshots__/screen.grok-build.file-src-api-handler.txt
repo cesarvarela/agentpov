@@ -15,7 +15,6 @@ No memory files for this project.
 Permissions 3 matching of 7 rules
 DENY Read ⟨Read(src/api/handler.ts)⟩ from Read(src/**) · User · ~/.cursor/cli-config.json
 ALLOW Write ⟨Write(src/api/handler.ts)⟩ from Write(src/**) · User · ~/.cursor/cli-config.json
-DENY Read(src/**) from Read(src/**) · User · ~/.cursor/cli-config.json
 Matching rules
 allow Write(src/**) User ~/.cursor/cli-config.json matches this file
 deny Read(src/**) User ~/.cursor/cli-config.json matches this file

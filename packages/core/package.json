@@ -7,6 +7,10 @@
   "types": "./dist/index.d.ts",
   "exports": {
     "./toml": {
+      "types": "./dist/kernel/toml.d.ts",
+      "default": "./dist/kernel/toml.js"
+    },
+    "./codex-config": {
       "types": "./dist/providers/codex/config.d.ts",
       "default": "./dist/providers/codex/config.js"
     },

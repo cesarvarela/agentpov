@@ -10,12 +10,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { resolveAgentContext, type AgentContext, type AgentId, type CodexContext } from "@agentpov/core";
 import { marksForName, providerFiles, routeFile, type FileRoute } from "@agentpov/core/files";
 
-import { CodexContextView } from "../../src/renderer/src/screens/codex";
-import { ProviderScreen as ContextView } from "../../src/renderer/src/screens/registry";
+import { CodexContextView, codexRowViewer } from "../../src/renderer/src/screens/codex";
+import { ProviderScreen as ContextView, viewerFor } from "../../src/renderer/src/screens/registry";
 import type { AgentContext as ScreenContext } from "@agentpov/core";
-import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
-import { SettingsViewer } from "../../src/renderer/src/viewers/SettingsViewer";
-import { VIEWERS } from "../../src/renderer/src/viewers";
 import { memfs } from "../../../../packages/core/test/memfs";
 import type {
   CharacterizationFixture,
@@ -96,13 +93,18 @@ export function renderMcpViewer(
   folder: string,
   homeDir: string,
 ): string {
-  const { readMcp } = routeFile(path, agent);
+  const route = routeFile(path, agent);
+  const shown = viewerFor(route);
+  if (!shown) throw new Error(`no view for ${path} under ${agent}`);
   return renderToStaticMarkup(
-    createElement(McpViewer, { path, content, folder, homeDir, readMcp, onOpenPath: noop }),
+    createElement(shown.Viewer, { path, content, folder, homeDir, readMcp: route.readMcp, onOpenPath: noop }),
   );
 }
 
-/** Static markup of the settings viewer (hook cards) for one file, read with `readHooks`. */
+/**
+ * Static markup of the settings viewer (hook cards) for one file, read with
+ * `readHooks`: the settings view of the provider whose reader it is.
+ */
 export function renderSettingsViewer(
   readHooks: FileRoute["readHooks"],
   path: string,
@@ -110,8 +112,13 @@ export function renderSettingsViewer(
   folder: string,
   homeDir: string,
 ): string {
+  const owner = (Object.keys(providerFiles) as AgentId[]).find(
+    (id) => readHooks !== undefined && providerFiles[id].readHooks === readHooks,
+  );
+  const shown = owner ? viewerFor({ kind: "settings", owner }) : null;
+  if (!shown) throw new Error(`no provider's settings view reads hooks with this reader (${path})`);
   return renderToStaticMarkup(
-    createElement(SettingsViewer, { path, content, folder, homeDir, readHooks, onOpenPath: noop }),
+    createElement(shown.Viewer, { path, content, folder, homeDir, readHooks, onOpenPath: noop }),
   );
 }
 
@@ -123,19 +130,79 @@ export function renderRoutedViewer(
   folder: string,
   homeDir: string,
 ): string {
+  return renderSourceViewer(agent, path, content, folder, homeDir);
+}
+
+/** What the row that opened a file passes along with it to the source pane. */
+export interface OpenedWith {
+  /** Substrings naming the row (a hook command, a rule, a setting key, an event). */
+  matches?: string[];
+  /** A full TOML key to reveal. */
+  tomlKey?: string;
+  /** Opened from a row of Codex's screen rather than from the file tree. */
+  fromCodexRow?: boolean;
+}
+
+/**
+ * Static markup of the rendered view the source pane shows for `path` under
+ * `agent`'s view, as opened with `opened`; `""` when the file only has the
+ * numbered-line view.
+ */
+export function renderSourceViewer(
+  agent: AgentId,
+  path: string,
+  content: string,
+  folder: string,
+  homeDir: string,
+  opened: OpenedWith = {},
+): string {
   const route = routeFile(path, agent);
-  if (route.kind === "text") return "";
+  // As the source pane picks it: the opener's own view, else the route's.
+  const shown = (opened.fromCodexRow ? codexRowViewer(path) : undefined) ?? viewerFor(route);
+  if (!shown) return "";
   return renderToStaticMarkup(
-    createElement(VIEWERS[route.kind], {
+    createElement(shown.Viewer, {
       path,
       content,
       folder,
       homeDir,
+      matches: opened.matches,
+      tomlKey: opened.tomlKey,
       readHooks: route.readHooks,
       readMcp: route.readMcp,
       onOpenPath: noop,
     }),
   );
+}
+
+/** React 19.2's server `useId` output: `_R_` + a base-32 tree id + `_`. */
+const USE_ID = /_R_[0-9a-v]+_/g;
+
+/**
+ * The JS engine's own `JSON.parse` message after the viewer's "Not valid JSON"
+ * prefix (e.g. "Expected property name or '}' in JSON at position 2 …"). Its
+ * wording changes between Node versions, so it is pinned as a placeholder.
+ */
+const JSON_PARSE_ERROR = /^(Not valid JSON — ).+$/;
+
+/**
+ * Static markup with one tag or text run per line, `useId` values replaced
+ * by stable placeholders (as `markup.test.ts` normalizes it) and the engine's
+ * `JSON.parse` message replaced by `«JSON.parse error»`.
+ */
+export function markupLines(html: string): string {
+  const ids = new Map<string, string>();
+  const stable = html.replace(USE_ID, (id) => {
+    let placeholder = ids.get(id);
+    if (!placeholder) {
+      placeholder = `«id:${ids.size + 1}»`;
+      ids.set(id, placeholder);
+    }
+    return placeholder;
+  });
+  const tokens = stable.match(/<!--[\s\S]*?-->|<(?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+/g) ?? [];
+  const engineFree = tokens.map((token) => token.replace(JSON_PARSE_ERROR, "$1«JSON.parse error»"));
+  return `${engineFree.join("\n")}\n`;
 }
 
 // ---------------------------------------------------------------------------
