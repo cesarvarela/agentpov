@@ -50,7 +50,11 @@
     "event": "afterFileEdit",
     "groups": [
       {
-        "entries": []
+        "entries": [
+          {
+            "command": ".cursor/hooks/format.sh"
+          }
+        ]
       }
     ]
   },
@@ -59,7 +63,12 @@
     "groups": [
       {
         "matcher": "Write|Edit",
-        "entries": []
+        "entries": [
+          {
+            "command": "./hooks/check.sh",
+            "matcher": "Write|Edit"
+          }
+        ]
       }
     ]
   },
@@ -68,7 +77,12 @@
     "groups": [
       {
         "matcher": "rm",
-        "entries": []
+        "entries": [
+          {
+            "command": "./hooks/shell.sh",
+            "matcher": "rm"
+          }
+        ]
       }
     ]
   }

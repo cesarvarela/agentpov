@@ -1,42 +1,16 @@
 # /Users/dev/.codex/hooks.json
 
 ## readHooks(root.hooks, "codex")
-[
-  {
-    "event": "SessionStart",
-    "groups": [
-      {
-        "entries": [
-          {
-            "type": "command",
-            "command": "./user-start.sh"
-          }
-        ]
-      }
-    ]
-  }
-]
+(codex has no settings hooks reader: under its view this file opens in the codex-hooks viewer)
 
 ## readHooks(root.hooks) — no agent
-[
-  {
-    "event": "SessionStart",
-    "groups": [
-      {
-        "entries": [
-          {
-            "type": "command",
-            "command": "./user-start.sh"
-          }
-        ]
-      }
-    ]
-  }
-]
+(under the claude-code view this file opens in the codex-hooks viewer, owner codex: no hooks reader)
 
-## SettingsViewer (agent codex), visible text
-Hooks
+## codex-hooks viewer (agent codex), visible text
+hooks
 SessionStart
-matcher any tool
-./user-start.sh
-open
+0
+hooks
+0
+type command
+command ••••••

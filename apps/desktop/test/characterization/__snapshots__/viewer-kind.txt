@@ -42,14 +42,14 @@ toml	/Users/dev/.codex/config.toml
 toml	/Users/dev/.codex/review.config.toml
 markdown	/Users/dev/.codex/AGENTS.override.md
 markdown	/Users/dev/.codex/AGENTS.md
-settings	/Users/dev/.codex/hooks.json
+codex-hooks	/Users/dev/.codex/hooks.json
 text	/Users/dev/.codex/rules/default.rules
 toml	/Users/dev/.codex/agents/reviewer.toml
 toml	/Users/dev/.codex/agents/broken.toml
 markdown	/Users/dev/.agents/skills/lint/SKILL.md
 markdown	/Users/dev/.agents/skills/legacy/SKILL.md
 toml	/Users/dev/projects/acme/.codex/config.toml
-settings	/Users/dev/projects/acme/.codex/hooks.json
+codex-hooks	/Users/dev/projects/acme/.codex/hooks.json
 toml	/Users/dev/projects/acme/.codex/agents/reviewer.toml
 markdown	/Users/dev/projects/acme/.agents/skills/deploy/SKILL.md
 markdown	/Users/dev/projects/acme/AGENTS.md

@@ -22,7 +22,11 @@
     "event": "afterFileEdit",
     "groups": [
       {
-        "entries": []
+        "entries": [
+          {
+            "command": "./scripts/format.py"
+          }
+        ]
       }
     ]
   }
