@@ -581,18 +581,12 @@ const PROVIDER_NAMED = /claude|codex|antigravity|grok|gemini/i;
 /**
  * Count per file, relative to `apps/desktop/src`, of identifiers that name a
  * provider, outside a provider's own screen folder and the registry. Exact.
- * What is left is the source pane's Codex TOML and hooks viewers and Claude's
- * managed `claudeMd` key in the settings viewer, outside the screens' scope.
+ * What is left is Claude's managed `claudeMd` key in the shared settings
+ * viewer. Codex's TOML and hooks views live in its own screen folder
+ * (`screens/codex/viewers/`), reached through the registry's `viewerFor`.
  */
 const NAMED_IDENTIFIERS: Record<string, number> = {
-  "renderer/src/components/SourcePane.tsx": 3,
-  "renderer/src/hooks/useSource.ts": 3,
-  "renderer/src/lib/codex.ts": 12,
-  "renderer/src/lib/toml-source.ts": 4,
   "renderer/src/viewers/SettingsViewer.tsx": 8,
-  "renderer/src/viewers/TomlViewer.tsx": 12,
-  "renderer/src/viewers/index.ts": 2,
-  "renderer/src/viewers/types.ts": 1,
 };
 
 function namedIdentifiersInText(name: string, text: string): number {

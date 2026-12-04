@@ -1,11 +1,14 @@
 import type { ComponentType } from "react";
 import type { FileRoute } from "@agentpov/core/files";
 
+import type { SourceTarget } from "../hooks/useSource";
+
 /**
  * Which rendered view a file gets in the source pane, as the file's owner
- * decides it (`routeFile` in `@agentpov/core/files`).
+ * decides it (`routeFile` in `@agentpov/core/files`): one every provider
+ * shares, or one its owner declares as its own.
  */
-export type { RouteKind as ViewerKind } from "@agentpov/core/files";
+export type { RouteKind, ViewerKind } from "@agentpov/core/files";
 
 /** Props every rendered viewer receives from the source pane. */
 export interface ViewerProps {
@@ -23,8 +26,8 @@ export interface ViewerProps {
    * highlight it and scroll it into view; otherwise ignore.
    */
   matches?: string[];
+  /** Full canonical TOML key the opener asked to reveal. */
   tomlKey?: string;
-  codex?: boolean;
   /** The file owner's hooks reader, for a `settings` file. */
   readHooks?: FileRoute["readHooks"];
   /** The file owner's MCP reader, for an `mcp` file. */
@@ -36,3 +39,26 @@ export interface ViewerProps {
 }
 
 export type Viewer = ComponentType<ViewerProps>;
+
+/** How the source pane shows one kind of file. */
+export interface SourceViewer {
+  /** The rendered view. */
+  Viewer: Viewer;
+  /**
+   * The viewer scrolls to the target itself, so the pane must not reset its
+   * scroll to the top. Absent: never.
+   */
+  holdsScroll?(target: SourceTarget): boolean;
+  /**
+   * The line to highlight in the numbered-line view, when the viewer knows
+   * better than the pane's search for `target.matches`: a number, or `null`
+   * for none. `undefined` leaves it to the pane.
+   */
+  sourceLine?(content: string, target: SourceTarget): number | null | undefined;
+  /**
+   * Start on the rendered view whichever view the user last picked, because
+   * it masks values the numbered lines show. An opener that names a line
+   * still starts on the lines.
+   */
+  startsRendered?: boolean;
+}

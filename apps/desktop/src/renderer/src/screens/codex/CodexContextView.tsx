@@ -3,6 +3,7 @@ import type { CodexCapability, CodexContext, CodexSessionOptions } from "@agentp
 import type { FileDetail } from "../../hooks/useProject";
 import type { SourceTarget } from "../../hooks/useSource";
 import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText } from "./codex";
+import { codexRowViewer } from "./viewers";
 import { capabilityRow, codexLayerLabel, codexSourceKey, instructionRow, requirementsRow, settingRow, settingsLayerRow, type CodexRowEnv } from "./entries";
 import { basename, dirname, displayPath, languageOf } from "../../lib/paths";
 import { ChipRow, CONTROL_CLASS, Diagnostics, EmptyRow, FilterableList, LoadingGlyph, Panel, RefreshButton, SectionDivider, SettingChip, SKILL_GROUP_THRESHOLD } from "../../kit";
@@ -70,7 +71,7 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
       <TitleLine>
         {isFolder ? <FolderTitle label={basename(context.file)} title={context.file} trailingSlash={context.file !== context.folder} /> : <>
           <FileTitleButton dir={<>{pathLabel(dirname(context.file))}/</>}
-            onOpen={() => onOpenSource({ key: `file:${context.file}`, path: context.file, codex: true })}>
+            onOpen={() => onOpenSource({ key: `file:${context.file}`, path: context.file, viewer: codexRowViewer(context.file) })}>
             <span className="font-mono text-[17px] font-medium underline-offset-4 group-hover:underline">{basename(context.file)}</span>
           </FileTitleButton>
           <TitleMeta>{languageOf(basename(context.file))}{detail ? ` · ${detail.lines} lines` : ""}</TitleMeta>
@@ -87,7 +88,7 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
       </>}>
         <SettingChip label="model" value={model ? String(model.value) : "runtime default"}
           title={model?.path ?? "No explicit model configured"} active={!!model && activeSourceKey === codexSourceKey(model, "model")}
-          onOpen={model ? () => onOpenSource({ key: codexSourceKey(model, "model"), path: model.path, codex: true, tomlKey: "model" }) : undefined} />
+          onOpen={model ? () => onOpenSource({ key: codexSourceKey(model, "model"), path: model.path, viewer: codexRowViewer(model.path), tomlKey: "model" }) : undefined} />
       </ChipRow>
       <CopyError message={copyError} />
       <div className="flex flex-wrap items-center gap-2 text-[11px]">

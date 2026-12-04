@@ -10,12 +10,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { resolveAgentContext, type AgentContext, type AgentId, type CodexContext } from "@agentpov/core";
 import { marksForName, providerFiles, routeFile, type FileRoute } from "@agentpov/core/files";
 
-import { CodexContextView } from "../../src/renderer/src/screens/codex";
-import { ProviderScreen as ContextView } from "../../src/renderer/src/screens/registry";
+import { CodexContextView, codexRowViewer } from "../../src/renderer/src/screens/codex";
+import { ProviderScreen as ContextView, viewerFor } from "../../src/renderer/src/screens/registry";
 import type { AgentContext as ScreenContext } from "@agentpov/core";
 import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
 import { SettingsViewer } from "../../src/renderer/src/viewers/SettingsViewer";
-import { VIEWERS } from "../../src/renderer/src/viewers";
 import { memfs } from "../../../../packages/core/test/memfs";
 import type {
   CharacterizationFixture,
@@ -150,16 +149,17 @@ export function renderSourceViewer(
   opened: OpenedWith = {},
 ): string {
   const route = routeFile(path, agent);
-  if (route.kind === "text") return "";
+  // As the source pane picks it: the opener's own view, else the route's.
+  const shown = (opened.fromCodexRow ? codexRowViewer(path) : undefined) ?? viewerFor(route);
+  if (!shown) return "";
   return renderToStaticMarkup(
-    createElement(VIEWERS[route.kind], {
+    createElement(shown.Viewer, {
       path,
       content,
       folder,
       homeDir,
       matches: opened.matches,
       tomlKey: opened.tomlKey,
-      codex: opened.fromCodexRow,
       readHooks: route.readHooks,
       readMcp: route.readMcp,
       onOpenPath: noop,

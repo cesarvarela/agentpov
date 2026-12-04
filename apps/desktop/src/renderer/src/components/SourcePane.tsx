@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AgentId } from "@agentpov/core";
-import { routeFile } from "@agentpov/core/files";
+import { routeFile, type FileRoute } from "@agentpov/core/files";
 import { Badge } from "@agentpov/ui";
 
 import type { SourceTarget } from "../hooks/useSource";
 import { layerLabel } from "../kit";
 import { basename, displayPath, formatBytes } from "../lib/paths";
-import { VIEWERS, type ViewerKind } from "../viewers";
+import { viewerFor } from "../screens/registry";
+import type { SourceViewer } from "../viewers";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -14,7 +15,6 @@ import {
   ExternalLinkIcon,
   LogoIcon,
 } from "./Icons";
-import { tomlKeyLine } from "../lib/toml-source";
 import { SourceLines } from "./SourceLines";
 
 interface Loaded {
@@ -47,15 +47,23 @@ function highlightLine(target: SourceTarget, lines: string[]): number | null {
 }
 
 /**
- * Whether the rendered view keeps the viewer's own scroll instead of the pane
- * resetting to the top: Codex TOML keys and Codex hook events scroll to their
- * key. The reset effect depends on this value, not on `source.matches`, which
- * is a new array on every click: child effects run first, so depending on it
- * would undo the `scrollIntoView` a viewer just did for a second row in the
- * same file.
+ * The view the pane shows `source` in: the one its opener supplied, else the
+ * one its route gets (`viewerFor`); `null` for plain text.
  */
-export function viewerHoldsScroll(source: SourceTarget, kind: ViewerKind): boolean {
-  return Boolean(source.tomlKey) || (kind === "codex-hooks" && Boolean(source.matches?.length));
+export function shownViewer(source: SourceTarget, route: Pick<FileRoute, "kind" | "owner">): SourceViewer | null {
+  return source.viewer ?? viewerFor(route);
+}
+
+/**
+ * Whether the rendered view keeps the viewer's own scroll instead of the pane
+ * resetting to the top: a viewer that scrolls to its own target (a TOML key,
+ * a hook event) says so. The reset effect depends on this value, not on
+ * `source.matches`, which is a new array on every click: child effects run
+ * first, so depending on it would undo the `scrollIntoView` a viewer just did
+ * for a second row in the same file.
+ */
+export function viewerHoldsScroll(source: SourceTarget, route: Pick<FileRoute, "kind" | "owner">): boolean {
+  return shownViewer(source, route)?.holdsScroll?.(source) ?? false;
 }
 
 function isMissing(message: string): boolean {
@@ -150,8 +158,8 @@ export function SourcePane({
   const { path } = source;
   // The provider that owns the path picks the viewer and reads the file.
   const route = useMemo(() => routeFile(path, agent), [path, agent]);
-  const { kind } = route;
-  const Viewer = kind === "text" ? null : VIEWERS[kind];
+  const shown = shownViewer(source, route);
+  const Viewer = shown?.Viewer ?? null;
 
   // A new target resets the hand-picked mode, so the rules below apply again.
   const targetId = `${path}\n${source.line ?? ""}\n${source.key}`;
@@ -167,7 +175,7 @@ export function SourcePane({
     ? "source"
     : (pickedFor.mode ??
       // An opener that named a line wants that line, so start on the lines.
-      (source.line !== undefined ? "source" : source.codex && (kind === "toml" || kind === "codex-hooks") ? "rendered" : (lastPickedMode ?? "rendered")));
+      (source.line !== undefined ? "source" : shown?.startsRendered ? "rendered" : (lastPickedMode ?? "rendered")));
 
   const pickMode = (next: ViewMode) => {
     lastPickedMode = next;
@@ -208,10 +216,11 @@ export function SourcePane({
   const fresh = loaded && loaded.path === path ? loaded : null;
   const line = useMemo(() => {
     if (!fresh || mode !== "source") return null;
-    return source.tomlKey ? tomlKeyLine(fresh.content, source.tomlKey) : highlightLine(source, fresh.lines);
-  }, [fresh, mode, source]);
+    const own = shown?.sourceLine?.(fresh.content, source);
+    return own !== undefined ? own : highlightLine(source, fresh.lines);
+  }, [fresh, mode, source, shown]);
 
-  const holdScroll = viewerHoldsScroll(source, kind);
+  const holdScroll = shown?.holdsScroll?.(source) ?? false;
   useEffect(() => {
     if (!holdScroll) renderedRef.current?.scrollTo({ top: 0 });
   }, [path, mode, fresh, holdScroll]);
@@ -319,7 +328,6 @@ export function SourcePane({
             homeDir={homeDir}
             matches={source.matches}
             tomlKey={source.tomlKey}
-            codex={source.codex}
             readHooks={route.readHooks}
             readMcp={route.readMcp}
             line={source.line}

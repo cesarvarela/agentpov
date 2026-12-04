@@ -7,7 +7,7 @@ import { Fragment } from "react";
 import type { CodexCapability, CodexInstruction, CodexLayer, CodexSetting, CodexSettingsLayer, CodexSource } from "@agentpov/core";
 
 import type { SourceTarget } from "../../hooks/useSource";
-import { codexDisplayValue, codexKey } from "../../lib/codex";
+import { codexDisplayValue, codexKey, codexRowViewer } from "./viewers";
 import { basename, formatBytes } from "../../lib/paths";
 import { CountedFileRow, DescribedEntryRow, InstructionFileRow, SettingValueRow } from "../../kit";
 import { codexCapabilityDetail, codexDiagnosticText } from "./codex";
@@ -43,7 +43,7 @@ function sourceLink(env: CodexRowEnv, source: CodexSource, name = "", tomlKey?: 
   const key = codexSourceKey(source, name);
   return {
     active: env.activeSourceKey === key,
-    onOpen: () => env.onOpenSource({ key, path: source.path, codex: true, tomlKey, matches: name ? [name] : undefined }),
+    onOpen: () => env.onOpenSource({ key, path: source.path, viewer: codexRowViewer(source.path), tomlKey, matches: name ? [name] : undefined }),
   };
 }
 

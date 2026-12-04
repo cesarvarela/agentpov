@@ -2,12 +2,11 @@ import type {} from "../../src/renderer/src/env";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CodexContextView } from "../../src/renderer/src/screens/codex";
-import { CodexHooksViewer, TomlViewer } from "../../src/renderer/src/viewers/TomlViewer";
+import { CodexConfigViewer, CodexHooksViewer } from "../../src/renderer/src/screens/codex/viewers";
 import { describe, expect, it } from "vitest";
 import { resolveCodexContext } from "@agentpov/core";
 import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText } from "../../src/renderer/src/screens/codex";
-import { codexDisplayValue, codexKey } from "../../src/renderer/src/lib/codex";
-import { tomlKeyLine } from "../../src/renderer/src/lib/toml-source";
+import { codexDisplayValue, codexKey, tomlKeyLine } from "../../src/renderer/src/screens/codex/viewers";
 import { routeFile } from "@agentpov/core/files";
 
 const viewerKindFor = (path: string) => routeFile(path, "codex").kind;
@@ -43,8 +42,8 @@ describe("Codex presentation", () => {
     expect(codexCapabilityDetail("Hooks", item)).toBe("command · matcher Edit");
   });
   it("renders masked configuration and marks only the requested full key", () => {
-    const props = { codex: true, path: "/fixture/config.toml", folder: "/fixture", homeDir: "/home/test", onOpenPath() {} };
-    const render = (content: string) => renderToStaticMarkup(createElement(TomlViewer, {
+    const props = { path: "/fixture/config.toml", folder: "/fixture", homeDir: "/home/test", onOpenPath() {} };
+    const render = (content: string) => renderToStaticMarkup(createElement(CodexConfigViewer, {
       ...props, content, tomlKey: "mcp_servers.git.enabled",
     }));
     const html = render('[mcp_servers.other]\nenabled = false\n[mcp_servers.git]\nenabled = true\nargs = ["secret-argument"]\nurl = "https://secret-host/path"');
