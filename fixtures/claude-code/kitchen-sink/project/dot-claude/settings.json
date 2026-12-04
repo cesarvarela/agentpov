@@ -49,7 +49,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "echo PreToolUse:Edit|Write >> \"$CLAUDE_PROJECT_DIR/.hooks.log\"",
+            "command": "echo \"PreToolUse:Edit|Write\" >> \"$CLAUDE_PROJECT_DIR/.hooks.log\"",
             "timeout": 5
           }
         ]
