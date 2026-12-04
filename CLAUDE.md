@@ -12,7 +12,7 @@ instructions, memory, permission rules, hooks, skills, subagents, MCP servers.
 
 ### Providers
 
-Each provider lives in its own folder under `packages/core/src/providers/`: `claude-code/`, `codex/`, `antigravity/`, `grok-build/`. Work on a provider stays inside its folder; it may import `kernel/` and `providers/provider.ts`, never another provider. `kernel/` and shared desktop code must not learn provider rules (no `agent === "…"` branches, no sets of provider ids). What a provider knows about its own config files (tree marks, which viewer a path gets, how its hooks and MCP files read) lives in its `files.ts`, which the renderer reaches through `@agentpov/core/files` (`src/files.ts`); keep it pure, with no `node:` or resolver import. `packages/core/test/boundaries.test.ts` and `apps/desktop/test/boundaries.test.ts` enforce this with ratcheted counts of the known exceptions: lower them when you remove one, never raise them.
+Each provider lives in its own folder under `packages/core/src/providers/`: `claude-code/`, `codex/`, `antigravity/`, `grok-build/`. Work on a provider stays inside its folder; it may import `kernel/` and `providers/provider.ts`, never another provider. `kernel/` and shared desktop code must not learn provider rules (no `agent === "…"` branches). `packages/core/test/boundaries.test.ts` and `apps/desktop/test/boundaries.test.ts` enforce this with ratcheted counts of the known exceptions: lower them when you remove one, never raise them.
 
 ## Design
 
