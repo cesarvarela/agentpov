@@ -16,8 +16,9 @@ snapshots alone.
   Grok Build rich fixtures also have a `file-readme-no-rule` target, and Codex
   has `folder-src-api-started-there` (startup directory moved to `src/api`, as
   "Use selected folder" does). Renders
-  the screen `App.tsx` picks (`ContextView` → file or folder view for Claude
-  Code, Antigravity and Grok Build; `CodexContextView` for Codex) with
+  the screen `App.tsx` picks (the provider's screen from `screens/registry`,
+  file or folder view, for Claude Code, Antigravity and Grok Build;
+  `CodexContextView` for Codex) with
   `renderToStaticMarkup`, no DOM and no `window.agentpov`. Pins verdict rows
   (tool, decision, winning rule, layer, source file, or the no-rule reason),
   session chips, the sandbox panel title and rows, section headings with
@@ -64,8 +65,8 @@ whose text the line does not already contain is appended as `⟨tooltip⟩`
 the instruction loading mode, session-chip provenance, the verdict's full
 `Tool(path)` call, sandbox reasons.
 
-No component needed a stub: `ContextView`, `FolderContextView` (through
-`ContextView`), `CodexContextView`, `SandboxPanel`, the `ContextPanels` rows,
+No component needed a stub: the provider screens (through
+`screens/registry`), `CodexContextView`, the kit sections and rows,
 `McpViewer` and `SettingsViewer` all render with `renderToStaticMarkup` in the
 node environment without `window.agentpov`.
 

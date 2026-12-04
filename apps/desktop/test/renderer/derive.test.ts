@@ -9,7 +9,7 @@ import {
   hookScope,
   instructionEntries,
   pluginContributions,
-} from "../../src/renderer/src/lib/derive";
+} from "../../src/renderer/src/screens/claude-code/entries";
 
 const HOME = "/Users/me";
 const FOLDER = "/Users/me/app";

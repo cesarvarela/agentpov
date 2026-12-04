@@ -110,7 +110,8 @@ export function KeyValue({
 
 // `auth`, `cookie` and `credential` are here on top of the obvious four
 // because an `Authorization: Bearer …` header is a secret whatever it is
-// called, and ContextPanels already refuses to print header values at all.
+// called, and the context screens' MCP rows already refuse to print header
+// values at all.
 const SECRET_KEY = /token|secret|key|password|auth|cookie|credential/i;
 
 /** Env vars and MCP headers whose name says they hold a credential. */

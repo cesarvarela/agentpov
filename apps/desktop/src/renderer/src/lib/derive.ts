@@ -3,19 +3,10 @@
  * live in the kit: how a screen shortens paths and words provenance, its
  * title, and the folder view's own-versus-inherited splits. Provider-neutral.
  */
-import type {
-  AgentContext,
-  CodexContext,
-  ConfigSource,
-  ContextConclusions,
-  HookEntry,
-  MemoryEntry,
-  ResolvedContext,
-  SettingOrigin,
-} from "@agentpov/core";
+import type { ConfigSource, SettingOrigin } from "@agentpov/core";
 
 import type { SourceTarget } from "../hooks/useSource";
-import { countContributions, layerLabel, type PluginContributions, type RowEnv } from "../kit";
+import type { RowEnv } from "../kit";
 import {
   basename,
   dirname,
@@ -187,124 +178,4 @@ export function settingProvenance(
     ? `${setting.key} in ${projectPath(setting.source.path, folder, homeDir)}`
     : `${setting.key} not set, default`;
   return setting.note ? `${where} · ${setting.note}` : where;
-}
-
-// ---------------------------------------------------------------------------
-// The shared screen's helpers typed on Claude Code's entries (which
-// Antigravity and Grok Build still reach through `ScreenContext`).
-
-/**
- * A context the shared `ContextView` screen shows: every agent's but Codex's,
- * which has its own screen. Each carries its provider's `conclusions`, which
- * the screen displays without deciding anything itself.
- */
-export type ScreenContext = Exclude<AgentContext, CodexContext>;
-
-/**
- * What the screens say while there is no context at all (a failed
- * resolution), where no provider has spoken. Kept as the screens worded it
- * before the provider sentences moved into core.
- */
-export const NO_CONTEXT_TEXT = {
-  noInstructions: {
-    file: "No CLAUDE.md or AGENTS.md applies to this file.",
-    folder: "No CLAUDE.md or AGENTS.md applies to this folder.",
-  },
-  folderIntro: "What Claude Code sees before it touches any file here.",
-  editHooks: "on Edit of this path",
-  noEditHooks: "No hooks fire on an Edit of this file.",
-  showEmptyMemory: true,
-} as const satisfies Omit<ContextConclusions["text"], "trust"> & { showEmptyMemory: boolean };
-
-/**
- * Instruction files: every CLAUDE.md and AGENTS.md, every `.claude/rules`
- * file, the `@imports` they pull in, and the managed `claudeMd` text. Rules sit
- * here rather than in the Memory panel — they are authored instructions that
- * load at launch (or on read, when they declare `paths:`), not recalled memory.
- */
-export function instructionEntries(ctx: ResolvedContext): MemoryEntry[] {
-  return ctx.memory.filter(
-    (entry) =>
-      entry.kind === "claude-md" ||
-      entry.kind === "gemini-md" ||
-      entry.kind === "agents-md" ||
-      entry.kind === "inline" ||
-      entry.kind === "rule" ||
-      entry.kind === "import",
-  );
-}
-
-/**
- * Instruction files counted as files in panel notes: CLAUDE.md, GEMINI.md,
- * AGENTS.md, rules and the managed `claudeMd` text. Imports are counted inside
- * the file that pulls them in.
- */
-export function isInstructionFile(entry: MemoryEntry): boolean {
-  return (
-    entry.kind === "claude-md" ||
-    entry.kind === "gemini-md" ||
-    entry.kind === "agents-md" ||
-    entry.kind === "inline" ||
-    entry.kind === "rule"
-  );
-}
-
-export function memoryEntries(ctx: ResolvedContext): MemoryEntry[] {
-  return ctx.memory.filter(
-    (entry) => entry.kind === "memory-index" || entry.kind === "memory-file",
-  );
-}
-
-export function editHooks(ctx: ResolvedContext): HookEntry[] {
-  return ctx.hooks.filter((hook) => hook.firesOnEdit);
-}
-
-/**
- * What an enabled plugin brings into the session, counted from the entries
- * that name it in their `plugin` field.
- */
-export function pluginContributions(ctx: ResolvedContext, plugin: string): PluginContributions {
-  return countContributions(plugin, {
-    rules: ctx.memory,
-    skills: ctx.skills,
-    agents: ctx.agents,
-    hooks: ctx.hooks,
-    mcpServers: ctx.mcpServers,
-    outputStyles: ctx.outputStyles ?? [],
-    workflows: ctx.workflows ?? [],
-  });
-}
-
-/** An MCP server Claude Code will not start: disabled or blocked by policy. */
-export function isMcpOff(server: { state: string }): boolean {
-  return server.state === "disabled" || server.state === "blocked";
-}
-
-/**
- * When a hook is registered, for the ones that aren't always on. Core's `note`
- * wins; otherwise it is worded from the hook's source.
- */
-export function hookScope(hook: HookEntry): string | null {
-  if (hook.note) return hook.note;
-  if (hook.source === "skill" && hook.owner) {
-    return `while skill ${hook.owner} is running`;
-  }
-  if (hook.source === "agent" && hook.owner) {
-    return `while subagent ${hook.owner} runs`;
-  }
-  return null;
-}
-
-/** `settings` hooks read as their layer; the others by what declares them. */
-export function hookOrigin(hook: HookEntry): string {
-  switch (hook.source) {
-    case "plugin":
-      return hook.plugin ? `plugin ${hook.plugin}` : "plugin";
-    case "skill":
-      return hook.owner ? `skill ${hook.owner}` : "skill";
-    case "agent":
-      return hook.owner ? `subagent ${hook.owner}` : "subagent";
-    default:
-      return `${layerLabel(hook.layer)} settings`;
-  }
 }

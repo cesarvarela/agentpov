@@ -11,8 +11,8 @@ import { resolveAgentContext, type AgentContext, type AgentId, type CodexContext
 import { marksForName, providerFiles, routeFile, type FileRoute } from "@agentpov/core/files";
 
 import { CodexContextView } from "../../src/renderer/src/screens/codex";
-import { ContextView } from "../../src/renderer/src/components/ContextView";
-import type { ScreenContext } from "../../src/renderer/src/lib/derive";
+import { ProviderScreen as ContextView } from "../../src/renderer/src/screens/registry";
+import type { AgentContext as ScreenContext } from "@agentpov/core";
 import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
 import { SettingsViewer } from "../../src/renderer/src/viewers/SettingsViewer";
 import { VIEWERS } from "../../src/renderer/src/viewers";
