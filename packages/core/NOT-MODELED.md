@@ -63,6 +63,15 @@ Grouped by how much each one changes what the app shows.
   unverified (`//c/...` is the documented one).
 - Sandbox details: `$TMPDIR` as a default writable path,
   `network.strictAllowlist`, the exact protected-path list.
+- A string under `enabledPlugins` is skipped as if the id were absent.
+  Claude Code 2.1.329 disagrees with itself: a marketplace plugin's string
+  was skipped, the built-in AGENTS.md plugin's turned it off.
+- The legacy AGENTS.md plugin option `projectInstructions` (`claude`,
+  `none`, `agents-fallback`, `both`) is still honoured by 2.1.329 when
+  `instructionFiles` is unset or the default; the resolver ignores it.
+- A marketplace plugin that is installed but named in no `enabledPlugins`
+  shows as on by default; in the one case observed (2.1.329) the CLI didn't
+  load it. Cause not established.
 
 ## Not knowable from disk
 
@@ -71,6 +80,9 @@ Session inputs Claude Code gets from how it was started, not from files:
 - CLI flags: `--add-dir`, `--settings`, `--setting-sources`, `--plugin-dir`,
   `--plugin-url`, `--permission-mode`, `--mcp-config`, `--strict-mcp-config`,
   `--agents`.
+- The `--settings` file is a settings layer of its own: for
+  `enabledPlugins` it sits between local and managed, for `pluginConfigs`
+  between user and managed (checked against Claude Code 2.1.329).
 - The account's plan (workflows are off by default on Pro) and claude.ai
   synced skills/plugins that haven't been downloaded yet.
 
