@@ -95,4 +95,10 @@ export async function resolveClaudeCodeContext(
 export const claudeCodeProvider: Provider<"claude-code", ResolveOptions, ClaudeCodeContext> = {
   id: "claude-code",
   resolve: resolveClaudeCodeContext,
+  // CLAUDE_CONFIG_DIR moves ~/.claude. Only this machine's env is known; an
+  // SSH host's would take a round trip, so remote uses the default.
+  optionsFromEnv: (env, { remote }) => {
+    const configDir = remote ? undefined : env["CLAUDE_CONFIG_DIR"];
+    return configDir ? { configDir } : {};
+  },
 };

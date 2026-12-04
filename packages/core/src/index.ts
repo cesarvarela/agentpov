@@ -2,7 +2,7 @@
 // resolver is in providers/<id>/, reached through the registry.
 export * from "./kernel/types.js";
 export { createNodeFileSystem } from "./kernel/node-fs.js";
-export type { Provider } from "./providers/provider.js";
+export type { Provider, ProviderEnv, ProviderHost } from "./providers/provider.js";
 export { providers, providerFor, type Providers } from "./providers/registry.js";
 export * from "./providers/claude-code/index.js";
 export * from "./providers/codex/index.js";

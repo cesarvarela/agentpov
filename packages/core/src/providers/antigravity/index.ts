@@ -66,4 +66,5 @@ export const antigravityProvider: Provider<
       : {};
     return resolveAntigravityContext({ ...base, ...configDir }, options.user);
   },
+  optionsFromEnv: () => ({}),
 };

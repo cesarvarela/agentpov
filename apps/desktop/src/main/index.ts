@@ -1,7 +1,13 @@
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { app, BrowserWindow, dialog, ipcMain, shell, webContents } from "electron";
-import { resolveAgentContext, type AgentContext, type AgentId, type CodexSessionOptions } from "@agentpov/core";
+import {
+  providerFor,
+  resolveAgentContext,
+  type AgentContext,
+  type AgentId,
+  type CodexSessionOptions,
+} from "@agentpov/core";
 
 import type {
   FileNode,
@@ -166,14 +172,12 @@ app.whenReady().then(() => {
       refresh = false,
     ): Promise<AgentContext> => {
       const backend = backendFor(event.sender.id);
-      // CLAUDE_CONFIG_DIR moves ~/.claude. Only this machine's env is known;
-      // an SSH host's would take a round trip, so remote uses the default.
-      const configDir =
-        agent === "claude-code" && !backend.host
-          ? process.env["CLAUDE_CONFIG_DIR"]
-          : undefined;
+      // Each provider picks the environment variables it honours.
+      // Only this machine's env is known, so a remote host gets none.
+      const fromEnv = providerFor(agent as string)?.optionsFromEnv(process.env, {
+        remote: Boolean(backend.host),
+      });
       if (refresh) backend.clearCache?.();
-      const codexHome = backend.host ? undefined : process.env["CODEX_HOME"];
       return resolveAgentContext(agent, folder, target, {
         workingDirectory: session.workingDirectory,
         profile: session.profile,
@@ -183,8 +187,7 @@ app.whenReady().then(() => {
         platform: backend.platform,
         targetKind,
         ...(backend.user ? { user: backend.user } : {}),
-        ...(configDir ? { configDir } : {}),
-        ...(codexHome ? { codexHome } : {}),
+        ...fromEnv,
       });
     },
   );

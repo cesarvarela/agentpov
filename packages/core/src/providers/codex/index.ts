@@ -149,4 +149,10 @@ export async function resolveCodexContext(folder: string, target: string, option
 export const codexProvider: Provider<"codex", CodexResolveOptions, CodexContext> = {
   id: "codex",
   resolve: resolveCodexContext,
+  // CODEX_HOME moves ~/.codex. Only this machine's env is known, so remote
+  // uses the default.
+  optionsFromEnv: (env, { remote }) => {
+    const codexHome = remote ? undefined : env["CODEX_HOME"];
+    return codexHome ? { codexHome } : {};
+  },
 };

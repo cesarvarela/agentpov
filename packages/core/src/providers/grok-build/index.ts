@@ -55,4 +55,5 @@ export const grokBuildProvider: Provider<"grok-build", BaseResolveOptions, GrokB
   id: "grok-build",
   resolve: async (folder, target, options) =>
     resolveGrokContext(await createBaseRun(folder, target, options)),
+  optionsFromEnv: () => ({}),
 };
