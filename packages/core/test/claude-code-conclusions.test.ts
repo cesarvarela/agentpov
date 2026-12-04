@@ -141,3 +141,33 @@ describe("rules aimed at the folder", () => {
     expect(claudeCodeConclusions(claude({ file: `${folder}/src/a.ts`, permissions }), "/h").ruleAimsAtFolder).toEqual([false]);
   });
 });
+
+describe("Claude Code deny rows", () => {
+  const USER = "/Users/me/.claude/settings.json";
+
+  it("leaves out the rule behind a verdict, however it is written, and keeps another live deny", () => {
+    // Target `src/a.ts`: neither rule reads `Read(src/a.ts)`.
+    const winner = rule("Read(./src/*.ts)", "deny");
+    const other = rule("Read(src/**)", "deny", { path: USER, layer: "user" });
+    const ctx = claude({ permissions: [winner, other] });
+    const conclusions = claudeCodeConclusions(ctx, "/h");
+    expect(conclusions.verdicts.map((row) => row.rule?.rule)).toEqual([
+      "Read(./src/*.ts)",
+      "Read(./src/*.ts)",
+      "Read(./src/*.ts)",
+    ]);
+    expect(conclusions.denyRules).toEqual([{ path: USER, layer: "user", rule: "Read(src/**)" }]);
+  });
+
+  it("compares the rule itself, so the same text in another file is still listed", () => {
+    const ctx = claude({
+      permissions: [
+        rule("Read(./src/a.ts)", "deny"),
+        rule("Read(./src/a.ts)", "deny", { path: USER, layer: "user" }),
+      ],
+    });
+    expect(claudeCodeConclusions(ctx, "/h").denyRules).toEqual([
+      { path: USER, layer: "user", rule: "Read(./src/a.ts)" },
+    ]);
+  });
+});

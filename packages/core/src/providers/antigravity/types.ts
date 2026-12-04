@@ -362,7 +362,11 @@ export interface AntigravityResolveOptions extends BaseResolveOptions {
 export interface AntigravityConclusions {
   /** File verdict rows, in display order. */
   verdicts: VerdictRow[];
-  /** Deny rules that still apply to the target, shown as their own rows. */
+  /**
+   * Deny rows shown after the verdicts: deny rules that still hit the target
+   * (live, not overridden) and are not already the rule behind one of
+   * `verdicts` (the same file, layer and rule text).
+   */
   denyRules: RuleRef[];
   /** The note beside each permission rule: one per `permissions` entry, same order. */
   ruleNotes: RuleNote[];

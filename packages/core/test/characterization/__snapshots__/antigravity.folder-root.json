@@ -663,18 +663,7 @@
         }
       }
     ],
-    "denyRules": [
-      {
-        "path": "/Users/dev/.gemini/antigravity-cli/settings.json",
-        "layer": "user",
-        "rule": "read_file(.env)"
-      },
-      {
-        "path": "/Users/dev/.gemini/config/projects/proj-1.json",
-        "layer": "local",
-        "rule": "write_file(src/api/generated)"
-      }
-    ],
+    "denyRules": [],
     "ruleNotes": [
       {
         "tone": "muted",

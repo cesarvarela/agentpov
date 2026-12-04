@@ -114,19 +114,19 @@ function PermissionRuleRow({
 
 /**
  * The file view's verdict rows: what the agent does with each tool call on
- * the target, as the provider concluded, then the deny rules that still hit
- * it and are not already shown as a verdict.
+ * the target, then the deny rows, both as the provider concluded and drawn
+ * as given.
  */
 function VerdictRows({
   verdicts: concluded,
-  denyRules: denying,
+  denyRules,
   subject,
   env,
 }: {
   verdicts: readonly Verdict[];
-  /** Deny rules that hit the target and were not overridden. */
+  /** The provider's deny rows, drawn after the verdicts as they are. */
   denyRules: readonly RuleRef[];
-  /** The target as a call names it, e.g. `src/a.ts`. */
+  /** The target as a call names it, e.g. `src/a.ts`: the verdict row's tooltip. */
   subject: string;
   env: RowEnv;
 }) {
@@ -135,11 +135,6 @@ function VerdictRows({
     ...verdict,
     call: `${verdict.tool}(${subject})`,
   }));
-  // Deny rules that hit this file (or something it imports) and were not
-  // overridden, minus any already shown as a resolved verdict above.
-  const denyRules = denying.filter(
-    (rule) => !verdicts.some((verdict) => verdict.call === rule.rule),
-  );
   return (
     <>
       {verdicts.map((verdict) => {
@@ -210,7 +205,7 @@ export function FilePermissionsPanel({
   resolved: {
     /** The provider's verdicts on the target, one per tool. */
     verdicts: readonly Verdict[];
-    /** Deny rules that hit the target and were not overridden. */
+    /** The provider's deny rows, shown after the verdicts as given. */
     denyRules: readonly RuleRef[];
     /** The note beside each rule, in the order of `rules`. */
     ruleNotes: readonly RuleNote[];

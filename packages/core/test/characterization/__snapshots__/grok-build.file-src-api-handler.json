@@ -478,13 +478,7 @@
         }
       }
     ],
-    "denyRules": [
-      {
-        "path": "/Users/dev/.cursor/cli-config.json",
-        "layer": "user",
-        "rule": "Read(src/**)"
-      }
-    ],
+    "denyRules": [],
     "ruleNotes": [
       {
         "tone": "overridden",

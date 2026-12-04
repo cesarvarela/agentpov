@@ -769,18 +769,7 @@
         }
       }
     ],
-    "denyRules": [
-      {
-        "path": "/Users/dev/projects/acme/.claude/settings.json",
-        "layer": "project",
-        "rule": "Read(./secrets/**)"
-      },
-      {
-        "path": "/Users/dev/projects/acme/.claude/settings.json",
-        "layer": "project",
-        "rule": "Edit(./.env)"
-      }
-    ],
+    "denyRules": [],
     "ruleNotes": [
       {
         "tone": "muted",

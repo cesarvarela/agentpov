@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   denyRules,
+  grokBuildConclusions,
   sessionChips,
   verdictFor,
   winningRuleFor,
@@ -55,5 +56,30 @@ describe("Grok Build conclusions", () => {
     expect(verdictFor(ctx, "Read")).toBe("deny");
     expect(winningRuleFor(ctx, "Read")?.rule).toBe("Read(src/**)");
     expect(denyRules(ctx).map((item) => item.rule)).toEqual(["Read(src/**)"]);
+  });
+});
+
+describe("Grok Build deny rows", () => {
+  const USER = "/Users/me/.cursor/cli-config.json";
+  const PROJECT = `${FOLDER}/.cursor/cli.json`;
+
+  it("leaves out the rule behind a verdict, however it is written, and keeps another live deny", () => {
+    // Target `src/a.ts`: the winning deny is a glob, not `Read(src/a.ts)`.
+    const ctx = context("grok-build", {
+      permissions: [
+        rule("Read(src/**)", "deny", { path: USER, layer: "user" }),
+        rule("Read(./src/*.ts)", "deny", { path: PROJECT, layer: "project" }),
+      ],
+    });
+    const conclusions = grokBuildConclusions(ctx, "/Users/me");
+    expect(conclusions.verdicts.map((row) => row.rule?.rule)).toEqual(["Read(./src/*.ts)", undefined]);
+    expect(conclusions.denyRules).toEqual([{ path: USER, layer: "user", rule: "Read(src/**)" }]);
+  });
+
+  it("drops the repeated row when the winning deny reads like the call", () => {
+    const ctx = context("grok-build", {
+      permissions: [rule("Read(src/a.ts)", "deny", { path: USER, layer: "user" })],
+    });
+    expect(grokBuildConclusions(ctx, "/Users/me").denyRules).toEqual([]);
   });
 });

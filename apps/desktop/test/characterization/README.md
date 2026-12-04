@@ -117,13 +117,12 @@ A later fix should be a conscious snapshot change.
   DENY for reading a file under `~/.claude/`, which the docs exempt.
   `screen.claude-code.file-home-claude-md.txt` line 17
   `DENY Read ⟨Read(/Users/dev/.claude/CLAUDE.md)⟩ no rule matches · the file tools refuse reads outside the working directories …`.
-- **(c)** Grok Build file view repeats the Read verdict as a third row keyed by
-  rule text, and the losing allow still reads "matches this file".
-  `screen.grok-build.file-src-api-handler.txt` line 18
-  `DENY Read(src/**) from Read(src/**) …` (repeats the Read verdict on line 16) and line 22
-  `allow Read(src/api/**) Project … matches this file`. The repeat comes from
-  the kit's `VerdictRows` (`kit/sections/permissions.tsx`), which drops a deny
-  rule only when its text equals the verdict's `Tool(path)` call.
+- **(c)** Grok Build file view: the allow that loses to the Read deny still
+  reads "matches this file". `screen.grok-build.file-src-api-handler.txt`
+  line 21 `allow Read(src/api/**) Project … matches this file`, though the Read
+  verdict on line 16 is `DENY … from Read(src/**)`. The note is Grok Build's
+  `conclusions.ruleNotes` (`{ tone: "allow" }` for any live rule that hits the
+  target), drawn by the kit as "matches this file".
 - **(d)** Codex shows `[shell_environment_policy.set]` values unmasked under
   Merged settings. `screen.codex.file-src-api-handler.txt` line 77
   `User shell_environment_policy.set.DB_PASS hunter2 ~/.codex/config.toml` (also in every Codex

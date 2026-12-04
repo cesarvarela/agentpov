@@ -61,3 +61,25 @@ describe("Antigravity conclusions", () => {
     ]);
   });
 });
+
+describe("Antigravity deny rows", () => {
+  const USER = "/Users/me/.gemini/antigravity-cli/settings.json";
+
+  it("leaves out the rule behind a verdict, however it is written, and keeps another live deny", () => {
+    // Target `src/a.ts`: the winning deny names its folder, not `read_file(src/a.ts)`.
+    const ctx = context("antigravity", {
+      permissions: [
+        rule("read_file(./src)", "deny"),
+        rule("read_file(/Users/me/app/src/a.ts)", "deny", { path: USER, layer: "user" }),
+      ],
+    });
+    const conclusions = antigravityConclusions(ctx, "/Users/me");
+    expect(conclusions.verdicts.map((row) => row.rule?.rule)).toEqual([
+      "read_file(./src)",
+      "read_file(./src)",
+    ]);
+    expect(conclusions.denyRules).toEqual([
+      { path: USER, layer: "user", rule: "read_file(/Users/me/app/src/a.ts)" },
+    ]);
+  });
+});

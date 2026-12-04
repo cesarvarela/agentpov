@@ -146,12 +146,29 @@ function specifierPattern(specifier: string, root: string, homeDir: string): str
   return raw.replace(/^\.\//, "");
 }
 
+/**
+ * Whether `rule` is the rule behind one of the verdict rows: the same rule
+ * (file, layer and text), not merely text that reads like the verdict's call.
+ */
+function behindVerdict(rule: RuleRef, verdicts: readonly VerdictRow[]): boolean {
+  return verdicts.some(
+    ({ rule: decided }) =>
+      decided !== undefined &&
+      decided.path === rule.path &&
+      decided.layer === rule.layer &&
+      decided.rule === rule.rule,
+  );
+}
+
 export function grokBuildConclusions(ctx: GrokResolved, homeDir: string): GrokBuildConclusions {
   const noInstructions = (target: string) =>
     `No AGENTS.md or project rule applies to this ${target}.`;
+  const verdicts = verdictRows(ctx);
   return {
-    verdicts: verdictRows(ctx),
-    denyRules: denyRules(ctx).map(ruleRef),
+    verdicts,
+    denyRules: denyRules(ctx)
+      .map(ruleRef)
+      .filter((rule) => !behindVerdict(rule, verdicts)),
     ruleNotes: ctx.permissions.map(ruleNote),
     ruleAimsAtFolder: ruleAimsAtFolder(ctx, homeDir),
     sessionChips: sessionChips(ctx),

@@ -492,18 +492,7 @@
         }
       }
     ],
-    "denyRules": [
-      {
-        "path": "/Users/dev/.cursor/cli-config.json",
-        "layer": "user",
-        "rule": "Read(src/**)"
-      },
-      {
-        "path": "/Users/dev/projects/acme/.cursor/cli.json",
-        "layer": "project",
-        "rule": "Write(src/api/generated/**)"
-      }
-    ],
+    "denyRules": [],
     "ruleNotes": [
       {
         "tone": "overridden",
