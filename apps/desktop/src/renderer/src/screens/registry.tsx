@@ -5,10 +5,10 @@
  */
 import type { AgentContext, CodexSessionOptions } from "@agentpov/core";
 
-import { ContextView } from "../components/ContextView";
 import { AntigravityScreen } from "./antigravity";
 import { ClaudeCodeScreen } from "./claude-code";
 import { CodexScreen } from "./codex";
+import { GrokBuildScreen } from "./grok-build";
 import type { ScreenProps } from "./types";
 
 export type { ScreenProps } from "./types";
@@ -37,7 +37,7 @@ export function ProviderScreen({
     case "antigravity":
       return <AntigravityScreen {...props} context={context} />;
     case "grok-build":
-      return <ContextView {...props} context={context} />;
+      return <GrokBuildScreen {...props} context={context} />;
     case "codex":
       return (
         <CodexScreen
