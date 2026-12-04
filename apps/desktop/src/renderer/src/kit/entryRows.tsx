@@ -403,6 +403,10 @@ export function PackageRow({
  * `<key>  <value>  PROJECT  settings.json`: a
  * non-default setting shown at the top of the panel it changes. Inert when
  * nothing set it.
+ *
+ * `valueYieldsLast`: in a narrow row the note gives way first (down to
+ * nothing), then the key truncates (its full text in a tooltip), and the
+ * value only once neither is left. Without it only the value can shrink.
  */
 export function SettingValueRow({
   badge,
@@ -413,6 +417,7 @@ export function SettingValueRow({
   title,
   active,
   onOpen,
+  valueYieldsLast = false,
 }: {
   badge: string;
   keyName: string;
@@ -422,8 +427,28 @@ export function SettingValueRow({
   title: string;
   active: boolean;
   onOpen?: () => void;
+  valueYieldsLast?: boolean;
 }) {
-  const body = (
+  const body = valueYieldsLast ? (
+    <>
+      <LayerBadge>{badge}</LayerBadge>
+      {/* Key and value shrink only once the note (basis 0) has nothing left;
+          inside, the value keeps its width until the key is gone. Its gap is
+          padding, so the capped value never overhangs a zero-width key. */}
+      <span className="flex min-w-0 items-center">
+        <span className="text-om-muted min-w-0 truncate font-mono text-[11px]" title={keyName}>
+          {keyName}
+        </span>
+        <span className="text-om-text max-w-full shrink-0 truncate pl-2.5 text-xs">{value}</span>
+      </span>
+      <span
+        className="text-om-muted ml-auto min-w-0 max-w-[45%] flex-1 truncate text-right font-mono text-[11px]"
+        title={noteTitle}
+      >
+        {note}
+      </span>
+    </>
+  ) : (
     <>
       <LayerBadge>{badge}</LayerBadge>
       <span className="text-om-muted shrink-0 font-mono text-[11px]">{keyName}</span>

@@ -51,7 +51,7 @@ function sourceLink(env: CodexRowEnv, source: CodexSource, name = "", tomlKey?: 
 export function settingRow(item: CodexSetting, env: CodexRowEnv) {
   const value = codexDisplayValue(item.key, item.value);
   return <SettingValueRow key={item.key} badge={codexLayerLabel(item.layer)} keyName={item.key} value={value}
-    note={env.pathLabel(item.path)} noteTitle={item.path} title={`${item.key}: ${value}\n${item.path}`}
+    note={env.pathLabel(item.path)} noteTitle={item.path} valueYieldsLast title={`${item.key}: ${value}\n${item.path}`}
     {...sourceLink(env, item, item.key, item.key)} />;
 }
 
@@ -108,7 +108,7 @@ export function capabilityRow(item: CodexCapability, index: number, group: strin
     {server && fields.length > 0 && <details className="border-om-border/60 ml-4 border-l">
       <summary className="text-om-muted cursor-pointer px-3 py-1 text-[11px]">Sources for {item.name} · {fields.length} fields</summary>
       {fields.map(([field, source]) => <SettingValueRow key={field} badge={codexLayerLabel(source.layer)} keyName={field} value=""
-        note={env.pathLabel(source.path)} noteTitle={source.path} title={source.path}
+        note={env.pathLabel(source.path)} noteTitle={source.path} title={source.path} valueYieldsLast
         {...sourceLink(env, source, base + "." + field, base + "." + field)} />)}
     </details>}
   </Fragment>;

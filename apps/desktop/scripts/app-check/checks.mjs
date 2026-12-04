@@ -284,6 +284,73 @@ async function galleryShowsEveryScreen(ctx) {
   return problems.length === 0 ? pass(short(results, 2)) : fail(short(problems));
 }
 
+/**
+ * Codex setting rows (`<badge> <key> <value> <source path>`) keep their value
+ * readable when the row is narrow: at 1200×1000 and 1000×1000 with the source
+ * pane open and every <details> expanded, each row whose value has text gives
+ * its text more than 0px and at least min(its natural width, 40% of the row)
+ * (1px slack for subpixel rounding). A setting row is a row with a layer badge
+ * whose title's first line is `<key>: <value>` and which shows both as text;
+ * the MCP field-source rows carry no value, so there is nothing to keep.
+ */
+async function codexSettingValuesVisible(ctx) {
+  const notes = [];
+  const problems = [];
+  try {
+    for (const width of [1200, 1000]) {
+      await ctx.page.send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: false });
+      const seen = await ctx.page.run(
+        async (ac, project) => {
+          await ac.switchAgent("Codex");
+          await ac.openFolder(project);
+          await ac.showSource();
+          for (const details of ac.main().querySelectorAll("details")) details.open = true;
+          await ac.sleep(500);
+          const textWidth = (el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return range.getBoundingClientRect().width;
+          };
+          // A setting row: a row with a layer badge, titled `<key>: <value>`
+          // on its first line, showing the key and the value as text.
+          const leaf = (row, text, not) => [...row.querySelectorAll("span")].find((el) => el !== not && el.children.length === 0 && ac.norm(el.textContent) === text);
+          const rows = [];
+          for (const row of ac.main().querySelectorAll("button, div")) {
+            if (!row.querySelector(':scope > [data-slot="badge"]') || !ac.visible(row)) continue;
+            const line = (row.getAttribute("title") ?? "").split("\n")[0];
+            const at = line.indexOf(": ");
+            if (at <= 0) continue;
+            const key = leaf(row, line.slice(0, at));
+            const value = key && line.slice(at + 2) ? leaf(row, line.slice(at + 2), key) : null;
+            if (!value) continue;
+            rows.push({
+              key: line.slice(0, at),
+              row: row.getBoundingClientRect().width,
+              // The value's content box: what its text has to show in.
+              value: value.getBoundingClientRect().width - parseFloat(getComputedStyle(value).paddingLeft) - parseFloat(getComputedStyle(value).paddingRight),
+              natural: textWidth(value),
+            });
+          }
+          return {
+            viewport: window.innerWidth,
+            rows,
+          };
+        },
+        ctx.project,
+      );
+      if (seen.viewport !== width) problems.push(`viewport ${seen.viewport}px, wanted ${width}px`);
+      if (seen.rows.length === 0) problems.push(`${width}px: no Codex setting rows found`);
+      const bad = seen.rows.filter((r) => r.value <= 0 || r.value < Math.min(r.natural, 0.4 * r.row) - 1);
+      for (const r of bad) problems.push(`${width}px: ${r.key} value ${Math.round(r.value)}px of ${Math.round(r.natural)}px in a ${Math.round(r.row)}px row`);
+      const rows = [...new Map(seen.rows.map((r) => [r.key, `${r.key} ${Math.round(r.value)}/${Math.round(r.natural)}px`])).values()];
+      notes.push(`${width}px (rows ${Math.round(seen.rows[0]?.row ?? 0)}px, value/natural): ${rows.join(", ")}`);
+    }
+  } finally {
+    await ctx.page.send("Emulation.clearDeviceMetricsOverride");
+  }
+  return problems.length === 0 ? pass(notes.join("; ")) : fail(short(problems, 6));
+}
+
 async function noErrorsDuringChecks(ctx) {
   const found = errorsSince(ctx, ctx.launchMark ?? { renderer: 0, main: 0 });
   return found.length === 0 ? pass("none after launch") : fail(short(found));
@@ -300,5 +367,6 @@ export const CHECKS = [
   ["MCP disabled: struck for Antigravity, not for Claude", disabledMcpServer],
   ["Grok: user deny beats project allow for Read", grokUserDenyBeatsProjectAllow],
   ["dev gallery shows every screen side by side", galleryShowsEveryScreen],
+  ["Codex: setting values stay visible in narrow rows", codexSettingValuesVisible],
   ["no errors during the checks", noErrorsDuringChecks],
 ];
