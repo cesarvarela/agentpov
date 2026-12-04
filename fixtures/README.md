@@ -180,19 +180,21 @@ repo's root, no provider lists anything under `fixtures/`: no skills,
 subagents, rules, hooks, MCP servers or instruction files. The config folders
 are stored as `dot-…`, so only names without a dot are still found:
 
-- **Claude Code** loads a nested `CLAUDE.md`, `CLAUDE.local.md` (or
-  `AGENTS.md` where there is no CLAUDE.md), with its `@imports`, when it
-  reads a file below it: reading
+- **Claude Code** loads a nested `CLAUDE.md` or `CLAUDE.local.md`, with its
+  `@imports`, when it reads a file below it: reading
   `claude-code/kitchen-sink/project/src/api/handler.ts` pulls in that
   fixture's `CLAUDE.md`, `CLAUDE.local.md`, `docs/conventions.md` and
   `src/api/CLAUDE.md`. Started inside a fixture's `project/`, it loads the
-  same from there down.
+  same from there. It loads no fixture `AGENTS.md` (`claude-code/agents-md`
+  gives nothing, started there or not).
 - **Grok Build** applies `AGENTS.md` from a file's folder up to the repo
   root, so reading a file in a fixture that has them (Grok Build,
   Antigravity, Codex, `claude-code/agents-md`) pulls in that fixture's
-  `AGENTS.md` files.
-- **Antigravity** reads `AGENTS.md`/`GEMINI.md` (with their includes) only at
-  the folder it was started in, so only when started inside a fixture.
+  `AGENTS.md` files on the way up.
+- **Antigravity** reads `AGENTS.md`/`GEMINI.md` (with their includes) in the
+  folder it was started in and the folders above it, so only when started
+  inside a fixture: in `antigravity/kitchen-sink/project/src` it loads that
+  fixture's `AGENTS.md`, `GEMINI.md` and `docs/conventions.md`.
 - **Codex** reads `AGENTS.md` from the repo root down to the folder it was
   started in, so only when started inside a fixture: in
   `codex/trusted/project/repo/src` it loads that fixture's two marker files
