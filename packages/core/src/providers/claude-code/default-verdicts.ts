@@ -1,4 +1,4 @@
-import { type ResolveRun } from "../../kernel/run.js";
+import { type ResolveRun } from "./run.js";
 import { toPosix } from "../../kernel/paths.js";
 import {
   additionalDirectories,

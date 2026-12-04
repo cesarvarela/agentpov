@@ -25,7 +25,8 @@ export async function resolveAgentContext(
 
 import { resolveAntigravityContext } from "./providers/antigravity/index.js";
 import { resolveGrokContext } from "./providers/grok-build/index.js";
-import { locateRepository, managedDirFor, type ResolveRun } from "./kernel/run.js";
+import { createBaseRun } from "./kernel/run.js";
+import { managedDirFor, type ResolveRun } from "./providers/claude-code/run.js";
 import { claudeDefaultVerdicts } from "./providers/claude-code/default-verdicts.js";
 import { collectAgents, collectSkills } from "./providers/claude-code/discovery.js";
 import { collectEffective } from "./providers/claude-code/effective.js";
@@ -33,7 +34,7 @@ import { collectHooks } from "./providers/claude-code/hooks.js";
 import { collectMcpServers } from "./providers/claude-code/mcp.js";
 import { collectMemory } from "./providers/claude-code/memory.js";
 import { collectOutputStyles } from "./providers/claude-code/output-styles.js";
-import { pathFor, tidy, toAbsolute } from "./kernel/paths.js";
+import { toAbsolute } from "./kernel/paths.js";
 import { collectPermissions } from "./providers/claude-code/permissions.js";
 import { collectPlugins } from "./providers/claude-code/plugins.js";
 import { collectSandbox } from "./providers/claude-code/sandbox.js";
@@ -65,38 +66,27 @@ export async function resolveContext(
   target: string,
   options: ResolveOptions,
 ): Promise<ResolvedContext> {
-  const platform = options.platform ?? process.platform;
-  const p = pathFor(platform);
-  const absoluteFolder = tidy(p, folder);
-  const absoluteTarget = toAbsolute(p, absoluteFolder, target);
-  const targetKind = options.targetKind ?? "file";
-
-  const repository = await locateRepository(options.fs, p, absoluteFolder);
-
-  const run: ResolveRun = {
-    fs: options.fs,
-    p,
-    platform,
-    homeDir: tidy(p, options.homeDir),
-    ...(options.configDir ? { configDir: toAbsolute(p, absoluteFolder, options.configDir) } : {}),
-    folder: absoluteFolder,
-    file: absoluteTarget,
-    targetKind,
-    managedDir: managedDirFor(platform),
-    managedSettingsPath:
-      options.managedSettingsPath ?? managedSettingsPathFor(platform),
-    gitRoot: repository.gitRoot,
-    repoRoot: repository.repoRoot,
-    diagnostics: [],
-  };
+  const base = await createBaseRun(folder, target, options);
+  const { p, platform, folder: absoluteFolder, file: absoluteTarget, targetKind } = base;
+  const configDir = options.configDir
+    ? { configDir: toAbsolute(p, absoluteFolder, options.configDir) }
+    : {};
 
   const agent = options.agent ?? "claude-code";
   if (agent === "antigravity") {
-    return resolveAntigravityContext(run, options.user);
+    return resolveAntigravityContext({ ...base, ...configDir }, options.user);
   }
   if (agent === "grok-build") {
-    return resolveGrokContext(run);
+    return resolveGrokContext(base);
   }
+
+  const run: ResolveRun = {
+    ...base,
+    ...configDir,
+    managedDir: managedDirFor(platform),
+    managedSettingsPath:
+      options.managedSettingsPath ?? managedSettingsPathFor(platform),
+  };
 
   const settings = await collectSettings(run);
   const effective = collectEffective(settings);

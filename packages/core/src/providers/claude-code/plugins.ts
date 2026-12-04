@@ -1,4 +1,5 @@
-import { listDir, userClaudeDir, type ResolveRun } from "../../kernel/run.js";
+import { listDir } from "../../kernel/run.js";
+import { userClaudeDir, type ResolveRun } from "./run.js";
 import { isRecord } from "../../kernel/json.js";
 import { readJsonFile, settingsByPriority } from "./settings.js";
 import {

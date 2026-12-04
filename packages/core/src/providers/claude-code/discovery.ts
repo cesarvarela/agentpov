@@ -1,10 +1,5 @@
-import {
-  listDir,
-  projectDirsUpToGitRoot,
-  readText,
-  userClaudeDir,
-  type ResolveRun,
-} from "../../kernel/run.js";
+import { listDir, projectDirsUpToGitRoot, readText } from "../../kernel/run.js";
+import { userClaudeDir, type ResolveRun } from "./run.js";
 import { parseFrontmatter } from "../../kernel/frontmatter.js";
 import { asStringArray, isRecord } from "../../kernel/json.js";
 import { descendingChain, toPosix } from "../../kernel/paths.js";

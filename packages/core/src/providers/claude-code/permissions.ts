@@ -1,4 +1,5 @@
-import { ancestorsOf, userClaudeDir, type ResolveRun } from "../../kernel/run.js";
+import { ancestorsOf } from "../../kernel/run.js";
+import { userClaudeDir, type ResolveRun } from "./run.js";
 import { globCoversDirectory, matchGlob } from "../../kernel/glob.js";
 import { asStringArray, isRecord } from "../../kernel/json.js";
 import { toAbsolute, toPosix } from "../../kernel/paths.js";

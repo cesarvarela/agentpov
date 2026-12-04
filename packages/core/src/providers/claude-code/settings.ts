@@ -1,11 +1,5 @@
-import {
-  listDir,
-  managedDirFor,
-  projectClaudeDir,
-  readText,
-  userClaudeDir,
-  type ResolveRun,
-} from "../../kernel/run.js";
+import { listDir, readText } from "../../kernel/run.js";
+import { managedDirFor, projectClaudeDir, userClaudeDir, type ResolveRun } from "./run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import {
   type ConfigLayer,

@@ -1,4 +1,4 @@
-import { type ResolveRun } from "../../kernel/run.js";
+import { type BaseRun } from "../../kernel/run.js";
 import { type ResolvedContext } from "../claude-code/types.js";
 import { collectGrokDiscovery } from "./discovery.js";
 import { collectGrokHooks } from "./hooks.js";
@@ -16,7 +16,7 @@ import { collectGrokPermissions, collectGrokSettings } from "./settings.js";
  * Nothing is executed. User Rules and team rules live in the dashboard, not
  * in files, so they are absent here. See `packages/core/GROK.md`.
  */
-export async function resolveGrokContext(base: ResolveRun): Promise<ResolvedContext> {
+export async function resolveGrokContext(base: BaseRun): Promise<ResolvedContext> {
   const run = await createGrokRun(base);
   const plugins = await collectGrokPlugins(run);
   const settings = await collectGrokSettings(run);

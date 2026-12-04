@@ -96,3 +96,50 @@ export function globCoversDirectory(pattern: string, dir: string): boolean {
   // describes paths inside `dir`.
   return true;
 }
+
+/**
+ * Expands `{a,b}` alternatives, innermost group first: `src/{a,b}/*.ts` →
+ * `src/a/*.ts`, `src/b/*.ts`. A pattern without braces comes back unchanged.
+ */
+export function expandBraces(pattern: string): string[] {
+  const open = pattern.indexOf("{");
+  if (open < 0) return [pattern];
+
+  let depth = 0;
+  let close = -1;
+  for (let i = open; i < pattern.length; i += 1) {
+    const char = pattern[i]!;
+    if (char === "{") depth += 1;
+    else if (char === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        close = i;
+        break;
+      }
+    }
+  }
+  if (close < 0) return [pattern]; // unbalanced; treat literally
+
+  const before = pattern.slice(0, open);
+  const after = pattern.slice(close + 1);
+  const alternatives: string[] = [];
+  let current = "";
+  let nested = 0;
+  for (const char of pattern.slice(open + 1, close)) {
+    if (char === "{") nested += 1;
+    else if (char === "}") nested -= 1;
+    if (char === "," && nested === 0) {
+      alternatives.push(current);
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  alternatives.push(current);
+
+  const out: string[] = [];
+  for (const alternative of alternatives) {
+    out.push(...expandBraces(`${before}${alternative}${after}`));
+  }
+  return out;
+}

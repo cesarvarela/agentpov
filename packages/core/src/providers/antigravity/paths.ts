@@ -1,11 +1,17 @@
-import { projectDirsUpToGitRoot, readText, type ResolveRun } from "../../kernel/run.js";
+import { projectDirsUpToGitRoot, readText, type BaseRun } from "../../kernel/run.js";
 import { asStringArray, isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy, toAbsolute } from "../../kernel/paths.js";
 
 /** Customization dot-directories Antigravity recognizes, in priority order. */
 export const AGY_DOT_DIRS = [".agents", ".agent", "_agents", "_agent"] as const;
 
-export interface AgyRun extends ResolveRun {
+/** The base run plus Antigravity's own user config directory override. */
+export interface AgyBaseRun extends BaseRun {
+  /** Absolute `options.configDir`, when set: replaces `~/.gemini/config`. */
+  configDir?: string;
+}
+
+export interface AgyRun extends AgyBaseRun {
   /** `~/.gemini` (or `options.configDir` when isolated via override). */
   geminiDir: string;
   /** `~/.gemini/config` (or `options.configDir` when overridden). */
@@ -34,7 +40,7 @@ export function compareCodepoint(a: string, b: string): number {
 }
 
 export async function createAgyRun(
-  base: ResolveRun,
+  base: AgyBaseRun,
   user?: string,
 ): Promise<AgyRun> {
   const { p } = base;

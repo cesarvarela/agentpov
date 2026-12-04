@@ -1,10 +1,10 @@
-import { ancestorsOf, type ResolveRun } from "../../kernel/run.js";
+import { ancestorsOf, type BaseRun } from "../../kernel/run.js";
 import { globCoversDirectory, matchGlob } from "../../kernel/glob.js";
 import { tidy, toPosix } from "../../kernel/paths.js";
 import { type FrontmatterValue } from "../../kernel/frontmatter.js";
 
 /** A resolve run plus the directories Grok Build reads. */
-export interface GrokRun extends ResolveRun {
+export interface GrokRun extends BaseRun {
   /** `~/.cursor`. */
   cursorHome: string;
   /**
@@ -17,7 +17,7 @@ export interface GrokRun extends ResolveRun {
   targetDir: string;
 }
 
-export async function createGrokRun(base: ResolveRun): Promise<GrokRun> {
+export async function createGrokRun(base: BaseRun): Promise<GrokRun> {
   const targetDir = base.targetKind === "directory" ? base.file : base.p.dirname(base.file);
   return {
     ...base,

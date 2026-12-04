@@ -1,14 +1,7 @@
-import {
-  ancestorsOf,
-  listDir,
-  projectClaudeDir,
-  readText,
-  sizeOf,
-  userClaudeDir,
-  type ResolveRun,
-} from "../../kernel/run.js";
+import { ancestorsOf, listDir, readText, sizeOf } from "../../kernel/run.js";
+import { projectClaudeDir, userClaudeDir, type ResolveRun } from "./run.js";
 import { frontmatterList, parseFrontmatterFields, summarize } from "../../kernel/frontmatter.js";
-import { globCoversDirectory, globToRegExp, matchGlob } from "../../kernel/glob.js";
+import { expandBraces, globCoversDirectory, globToRegExp, matchGlob } from "../../kernel/glob.js";
 import { descendingChain, toAbsolute, toPosix } from "../../kernel/paths.js";
 import { blockReadsOutsideWorkingDirectories } from "./permissions.js";
 import { asString, effectiveSetting } from "./settings.js";
@@ -288,53 +281,6 @@ async function collectMemoryDirectory(run: ResolveRun, dir: string): Promise<Mem
       "on-demand",
     );
     if (entry) out.push(entry);
-  }
-  return out;
-}
-
-/**
- * Expands `{a,b}` alternatives, innermost group first: `src/{a,b}/*.ts` →
- * `src/a/*.ts`, `src/b/*.ts`. A pattern without braces comes back unchanged.
- */
-export function expandBraces(pattern: string): string[] {
-  const open = pattern.indexOf("{");
-  if (open < 0) return [pattern];
-
-  let depth = 0;
-  let close = -1;
-  for (let i = open; i < pattern.length; i += 1) {
-    const char = pattern[i]!;
-    if (char === "{") depth += 1;
-    else if (char === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        close = i;
-        break;
-      }
-    }
-  }
-  if (close < 0) return [pattern]; // unbalanced; treat literally
-
-  const before = pattern.slice(0, open);
-  const after = pattern.slice(close + 1);
-  const alternatives: string[] = [];
-  let current = "";
-  let nested = 0;
-  for (const char of pattern.slice(open + 1, close)) {
-    if (char === "{") nested += 1;
-    else if (char === "}") nested -= 1;
-    if (char === "," && nested === 0) {
-      alternatives.push(current);
-      current = "";
-      continue;
-    }
-    current += char;
-  }
-  alternatives.push(current);
-
-  const out: string[] = [];
-  for (const alternative of alternatives) {
-    out.push(...expandBraces(`${before}${alternative}${after}`));
   }
   return out;
 }

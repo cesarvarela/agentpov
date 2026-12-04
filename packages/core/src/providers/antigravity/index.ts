@@ -1,9 +1,8 @@
-import { type ResolveRun } from "../../kernel/run.js";
 import { type ResolvedContext } from "../claude-code/types.js";
 import { collectAgyAgents, collectAgySkills } from "./discovery.js";
 import { collectAgyHooks } from "./hooks.js";
 import { collectAgyMcpServers } from "./mcp.js";
-import { createAgyRun } from "./paths.js";
+import { createAgyRun, type AgyBaseRun } from "./paths.js";
 import { collectAgyPermissions, collectAgySandbox } from "./permissions.js";
 import { collectAgyPlugins } from "./plugins.js";
 import { collectAgyRules } from "./rules.js";
@@ -14,7 +13,7 @@ import { collectAgySettings } from "./settings.js";
  * for `base.file` inside `base.folder`.
  */
 export async function resolveAntigravityContext(
-  base: ResolveRun,
+  base: AgyBaseRun,
   user?: string,
 ): Promise<ResolvedContext> {
   const run = await createAgyRun(base, user);

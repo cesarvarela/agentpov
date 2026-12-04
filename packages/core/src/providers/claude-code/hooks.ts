@@ -1,6 +1,7 @@
 import { parse as parseYaml } from "yaml";
 
-import { readText, type ResolveRun } from "../../kernel/run.js";
+import { readText } from "../../kernel/run.js";
+import { type ResolveRun } from "./run.js";
 import { isRecord } from "../../kernel/json.js";
 
 import {

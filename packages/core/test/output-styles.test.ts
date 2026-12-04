@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { locateRepository, type ResolveRun } from "../src/kernel/run.js";
+import { locateRepository } from "../src/kernel/run.js";
+import { type ResolveRun } from "../src/providers/claude-code/run.js";
 import { collectEffective } from "../src/providers/claude-code/effective.js";
 import { collectOutputStyles } from "../src/providers/claude-code/output-styles.js";
 import { pathFor } from "../src/kernel/paths.js";

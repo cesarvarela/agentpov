@@ -1,7 +1,6 @@
 import { listDir, readText, sizeOf } from "../../kernel/run.js";
 import { parseFrontmatterFields, summarize } from "../../kernel/frontmatter.js";
-import { globCoversDirectory, matchGlob } from "../../kernel/glob.js";
-import { expandBraces } from "../claude-code/memory.js";
+import { expandBraces, globCoversDirectory, matchGlob } from "../../kernel/glob.js";
 import { tidy, toAbsolute, toPosix } from "../../kernel/paths.js";
 import {
   type ConfigLayer,

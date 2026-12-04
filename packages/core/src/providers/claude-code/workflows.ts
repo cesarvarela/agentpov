@@ -1,10 +1,5 @@
-import {
-  listDir,
-  projectDirsUpToGitRoot,
-  readText,
-  userClaudeDir,
-  type ResolveRun,
-} from "../../kernel/run.js";
+import { listDir, projectDirsUpToGitRoot, readText } from "../../kernel/run.js";
+import { userClaudeDir, type ResolveRun } from "./run.js";
 import { markShadowed } from "./discovery.js";
 import { enabledPlugins, pluginComponentPaths, type LoadedPlugin } from "./plugins.js";
 import {

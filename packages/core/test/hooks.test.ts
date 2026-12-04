@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type ResolveRun } from "../src/kernel/run.js";
+import { type ResolveRun } from "../src/providers/claude-code/run.js";
 import { collectEffective } from "../src/providers/claude-code/effective.js";
 import { collectHooks, frontmatterHooks } from "../src/providers/claude-code/hooks.js";
 import { resolveContext, type HookEntry, type ResolvedContext } from "../src/index.js";

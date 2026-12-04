@@ -1,24 +1,21 @@
-import { type PathApi } from "./paths.js";
+import { pathFor, tidy, toAbsolute, type PathApi } from "./paths.js";
 import { type FileSystemReader, type TargetKind } from "../providers/claude-code/types.js";
 
-/** Everything the collectors share while one `resolveContext` call runs. */
-export interface ResolveRun {
+/**
+ * What every provider's collectors share while one resolution runs. Each
+ * provider extends it with the directories and switches only it reads.
+ */
+export interface BaseRun {
   fs: FileSystemReader;
   p: PathApi;
   platform: NodeJS.Platform;
   homeDir: string;
-  /** `CLAUDE_CONFIG_DIR` when set; `undefined` means `<homeDir>/.claude`. */
-  configDir?: string;
   /** Absolute, normalised project folder. */
   folder: string;
   /** Absolute, normalised target: a file, or a directory when `targetKind` says so. */
   file: string;
   /** Whether `file` is a file or a directory. */
   targetKind: TargetKind;
-  /** Absolute path of the managed config directory for this platform. */
-  managedDir: string;
-  /** Absolute path of the managed settings file. */
-  managedSettingsPath: string;
   /**
    * Nearest directory at or above `folder` holding a `.git` directory or file
    * (a worktree's root, for a worktree); `null` outside a repository.
@@ -27,46 +24,55 @@ export interface ResolveRun {
   /**
    * The main checkout's root: `gitRoot`, except in a linked worktree, where it
    * is the checkout the worktree belongs to. `folder` outside a repository.
-   * Claude Code keys auto-memory and reads a second `settings.local.json` here.
    */
   repoRoot: string;
   diagnostics: string[];
 }
 
-const MANAGED_DIRS: Record<string, string> = {
-  darwin: "/Library/Application Support/ClaudeCode",
-  // Docs (/managed-settings): the legacy C:\\ProgramData path is no longer read.
-  win32: "C:\\Program Files\\ClaudeCode",
-};
+/**
+ * Builds the run every provider starts from: platform path rules, the folder
+ * and target made absolute, and the repository around the folder.
+ */
+export async function createBaseRun(
+  folder: string,
+  target: string,
+  options: {
+    fs: FileSystemReader;
+    homeDir: string;
+    platform?: NodeJS.Platform;
+    targetKind?: TargetKind;
+  },
+): Promise<BaseRun> {
+  const platform = options.platform ?? process.platform;
+  const p = pathFor(platform);
+  const absoluteFolder = tidy(p, folder);
+  const absoluteTarget = toAbsolute(p, absoluteFolder, target);
+  const targetKind = options.targetKind ?? "file";
 
-export function managedDirFor(platform: NodeJS.Platform): string {
-  return MANAGED_DIRS[platform] ?? "/etc/claude-code";
-}
+  const repository = await locateRepository(options.fs, p, absoluteFolder);
 
-/** `~/.claude`, or `CLAUDE_CONFIG_DIR` when set. */
-export function userClaudeDir(run: ResolveRun): string {
-  return run.configDir ?? run.p.join(run.homeDir, ".claude");
-}
-
-/** `~/.claude.json`, or `$CLAUDE_CONFIG_DIR/.claude.json` when set. */
-export function userConfigJsonPath(run: ResolveRun): string {
-  return run.configDir
-    ? run.p.join(run.configDir, ".claude.json")
-    : run.p.join(run.homeDir, ".claude.json");
-}
-
-export function projectClaudeDir(run: ResolveRun): string {
-  return run.p.join(run.folder, ".claude");
+  return {
+    fs: options.fs,
+    p,
+    platform,
+    homeDir: tidy(p, options.homeDir),
+    folder: absoluteFolder,
+    file: absoluteTarget,
+    targetKind,
+    gitRoot: repository.gitRoot,
+    repoRoot: repository.repoRoot,
+    diagnostics: [],
+  };
 }
 
 /** Reads a file, returning `null` when it is absent. Never throws for ENOENT. */
-export async function readText(run: ResolveRun, path: string): Promise<string | null> {
+export async function readText(run: BaseRun, path: string): Promise<string | null> {
   return run.fs.readFile(path);
 }
 
 /** Byte size of a file, falling back to the UTF-8 length of `content`. */
 export async function sizeOf(
-  run: ResolveRun,
+  run: BaseRun,
   path: string,
   content: string,
 ): Promise<number> {
@@ -77,7 +83,7 @@ export async function sizeOf(
 
 /** Lists a directory, returning `[]` when it is absent. */
 export async function listDir(
-  run: ResolveRun,
+  run: BaseRun,
   path: string,
 ): Promise<{ name: string; isDirectory: boolean }[]> {
   return (await run.fs.readDir(path)) ?? [];
@@ -124,11 +130,10 @@ export async function locateRepository(
 }
 
 /**
- * Where Claude Code looks for project skills, subagents and legacy commands:
  * `folder` and every directory above it up to the git root, nearest first.
- * Outside a repository, just `folder`. Checked against Claude Code 2.1.280.
+ * Outside a repository, just `folder`.
  */
-export function projectDirsUpToGitRoot(run: ResolveRun): string[] {
+export function projectDirsUpToGitRoot(run: BaseRun): string[] {
   if (run.gitRoot === null) return [run.folder];
   const out: string[] = [];
   for (const dir of ancestorsOf(run.p, run.folder)) {

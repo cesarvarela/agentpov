@@ -1,4 +1,5 @@
-import { ancestorsOf, readText, userConfigJsonPath, type ResolveRun } from "../../kernel/run.js";
+import { ancestorsOf, readText } from "../../kernel/run.js";
+import { userConfigJsonPath, type ResolveRun } from "./run.js";
 import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import {
   enabledPlugins,
