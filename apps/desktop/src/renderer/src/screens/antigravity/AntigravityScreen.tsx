@@ -73,7 +73,7 @@ function FileView({
         loading={loading}
         empty={conclusions.text.noInstructions.file}
         env={env}
-        render={(entry, link) => instructionRow(entry, link, env)}
+        render={(entry, link) => instructionRow(entry, link, env, conclusions.text.agentsMdNote)}
       />
 
       {/* No memory files: the panel shows empty, and only when the conclusions ask. */}
@@ -147,7 +147,7 @@ function FolderView({
         loading={loading}
         empty={conclusions.text.noInstructions.folder}
         env={env}
-        render={(entry, link) => instructionRow(entry, link, env)}
+        render={(entry, link) => instructionRow(entry, link, env, conclusions.text.agentsMdNote)}
       />
 
       <MemoryPanel dir={null} entries={[]} showEmpty={conclusions.showEmptyMemory} env={env} />

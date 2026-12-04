@@ -135,7 +135,8 @@
       "trust": "Antigravity assumes workspace trust here; untrusted folders withhold project hooks.",
       "folderIntro": "What Antigravity sees before it touches any file here.",
       "editHooks": "on file edit of this path",
-      "noEditHooks": "No hooks fire when editing this file."
+      "noEditHooks": "No hooks fire when editing this file.",
+      "agentsMdNote": "AGENTS.md"
     }
   }
 }

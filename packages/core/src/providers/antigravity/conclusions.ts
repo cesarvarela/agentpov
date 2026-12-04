@@ -280,6 +280,9 @@ export function antigravityConclusions(ctx: AgyResolved, homeDir: string): Antig
       folderIntro: "What Antigravity sees before it touches any file here.",
       editHooks: "on file edit of this path",
       noEditHooks: "No hooks fire when editing this file.",
+      // Antigravity always loads an AGENTS.md it finds, beside GEMINI.md, so
+      // the note has one wording whatever the reason says.
+      agentsMdNote: "AGENTS.md",
     },
   };
 }

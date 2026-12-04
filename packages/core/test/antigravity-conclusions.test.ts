@@ -5,7 +5,9 @@ import {
   sessionChips,
   verdictFor,
 } from "../src/providers/antigravity/conclusions.js";
+import { resolveContext } from "../src/index.js";
 import { antigravityEffective, context, rule } from "./context-fixture.js";
+import { memfs } from "./memfs.js";
 
 // Moved from apps/desktop/test/renderer/derive.test.ts with the code.
 describe("Antigravity conclusions", () => {
@@ -81,5 +83,26 @@ describe("Antigravity deny rows", () => {
     expect(conclusions.denyRules).toEqual([
       { path: USER, layer: "user", rule: "read_file(/Users/me/app/src/a.ts)" },
     ]);
+  });
+});
+
+describe("Antigravity AGENTS.md note", () => {
+  it("is AGENTS.md whatever a plugin's name puts in the reason", async () => {
+    const home = "/Users/dev";
+    const plugin = `${home}/.gemini/config/plugins/after-hours`;
+    const ctx = await resolveContext("/projects/acme", "src/a.ts", {
+      agent: "antigravity",
+      fs: memfs({
+        [`${plugin}/plugin.json`]: JSON.stringify({ name: "after-hours" }),
+        [`${plugin}/rules/AGENTS.md`]: "Plugin rule",
+      }),
+      homeDir: home,
+      platform: "darwin",
+    });
+    const agentsMd = ctx.memory.find((entry) => entry.kind === "agents-md");
+    expect(agentsMd?.path).toBe(`${plugin}/rules/AGENTS.md`);
+    expect(agentsMd?.reason).toMatch(/after/);
+    if (ctx.agent !== "antigravity") throw new Error("not Antigravity");
+    expect(ctx.conclusions.text.agentsMdNote).toBe("AGENTS.md");
   });
 });

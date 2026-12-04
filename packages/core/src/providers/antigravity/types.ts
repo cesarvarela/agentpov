@@ -393,5 +393,7 @@ export interface AntigravityConclusions {
     editHooks: string;
     /** Empty file-view Hooks panel. */
     noEditHooks: string;
+    /** The note beside an AGENTS.md instruction row (its reason is the tooltip). */
+    agentsMdNote: string;
   };
 }
