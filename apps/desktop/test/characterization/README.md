@@ -59,6 +59,22 @@ snapshots alone.
     MCP files, with the owner's reader, each fixture including a
     `disabled: true` server where the provider has one.
 
+- `viewer-markup.test.ts` → the full markup (normalized like `markup.test.ts`)
+  of the rendered viewer the source pane shows, through `renderSourceViewer`:
+  - `viewer.<view>.html`: every fixture file with a rendered view, under each
+    provider's view, opened from the file tree, one section per fixture and
+    path headed with its route (`kind@owner`);
+  - `viewer.codex-rows.html`: Codex's TOML and hooks files as a row of Codex's
+    screen opens them (masked TOML with no key, plain and quoted keys and a
+    missing key; hooks with and without an event);
+  - `viewer.settings-matches.html`: every fixture `settings` file opened by a
+    row naming a rule, a hook command, setting keys, a plugin and a sandbox
+    key, pinning the highlight markup;
+  - `viewer.synthetic-settings.<owner>.html`: a made-up settings file holding
+    every key the settings viewer places, and one with each key in the wrong
+    shape, at a path each `settings`-owning provider claims, plain and with
+    matches.
+
 `visibleText` (harness.ts): tags stripped, whitespace collapsed, one line per
 block element; text with a `line-through` class is written `~~text~~`; each
 `<option>` is prefixed `[x]` (selected) or `[ ]`; a `title` / `aria-label`

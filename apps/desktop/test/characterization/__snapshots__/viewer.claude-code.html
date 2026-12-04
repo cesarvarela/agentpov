@@ -1,0 +1,4475 @@
+## claude-code /Library/Application Support/ClaudeCode/managed-settings.json → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Bash(rm -rf:*)
+</code>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Bash sandbox
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+network.deniedDomains
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+evil.example.com
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Library/Application Support/ClaudeCode/managed-settings.d/20-broken.json → settings@claude-code
+<div class="flex flex-col gap-1 px-3 py-2">
+<p class="text-om-muted text-[11px]">
+Not valid JSON — Expected property name or &#x27;}&#x27; in JSON at position 2 (line 1 column 3)
+</p>
+<pre class="text-om-text font-mono text-xs whitespace-pre-wrap">
+{ not json
+</pre>
+</div>
+
+## claude-code /Users/dev/.claude/settings.json → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PostToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Edit|Write
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+prettier --write
+</code>
+</div>
+<span class="text-om-muted text-[11px]">
+timeout 30s
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+Stop
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+notify.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Read(./src/**)
+</code>
+</div>
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Bash(npm run test:*)
+</code>
+</div>
+</div>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+defaultMode
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+acceptEdits
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+blockReadsOutsideWorkingDirectories
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Plugins
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+guard@official
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+enabled
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+old@official
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+disabled
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Users/dev/.claude/CLAUDE.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+User instructions
+</h1>
+
+
+<p class="my-1.5">
+Prefer small diffs.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/.claude.json → mcp@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP servers
+</h3>
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+memory
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+stdio
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+mcp-memory --fast
+</code>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+scratch
+</span>
+<span class="text-om-muted shrink-0 truncate text-[11px]">
+acme
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+http
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+https://scratch.example.com/mcp
+</code>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Other
+</h3>
+<button type="button" class="text-om-muted hover:text-om-text flex cursor-pointer items-center gap-1 text-left text-[11px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-3 shrink-0">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+Other keys (1)
+</button>
+</section>
+</div>
+
+## claude-code /Users/dev/.claude/skills/deploy/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+deploy
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Personal deploy skill
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Deploy it.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/.claude/agents/reviewer.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+reviewer
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+User reviewer
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Review.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/.claude/projects/-Users-dev-projects-acme/memory/MEMORY.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<ul class="my-1.5 list-disc space-y-0.5 pl-4">
+
+
+<li class="pl-0.5">
+<a href="ports.md" title="ports.md" class="text-om-text cursor-pointer underline decoration-om-border">
+Ports
+</a>
+ — dev ports
+</li>
+
+
+</ul>
+</div>
+</div>
+
+## claude-code /Users/dev/.claude/projects/-Users-dev-projects-acme/memory/ports.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Dev ports for acme
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Use 4000.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/.claude/plugins/installed_plugins.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+version
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+2
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+plugins
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+guard@official
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+0
+</span>
+<span class="text-om-muted shrink-0">
+{3}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+old@official
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+0
+</span>
+<span class="text-om-muted shrink-0">
+{3}
+</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## claude-code /Users/dev/.claude/plugins/cache/official/guard/1.0.0/.claude-plugin/plugin.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+name
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+guard
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+version
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+1.0.0
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+description
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Guard rails
+</span>
+</span>
+</div>
+</div>
+</div>
+
+## claude-code /Users/dev/.claude/plugins/cache/official/guard/1.0.0/hooks/hooks.json → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PreToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Edit
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+${CLAUDE_PLUGIN_ROOT}/check.sh
+</code>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Users/dev/.claude/plugins/cache/official/guard/1.0.0/skills/scan/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+scan
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Scan for secrets
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Scan.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/.claude/plugins/cache/official/guard/1.0.0/.mcp.json → mcp@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP servers
+</h3>
+<span class="text-om-muted text-[11px]">
+No servers declared.
+</span>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Other
+</h3>
+<div class="flex flex-col">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+scanner
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+command
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+scan-mcp
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Users/dev/.claude/plugins/cache/official/old/1.0.0/.claude-plugin/plugin.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+name
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+old
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+version
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+1.0.0
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+description
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Retired
+</span>
+</span>
+</div>
+</div>
+</div>
+
+## claude-code /Users/dev/.claude/plugins/cache/official/old/1.0.0/skills/legacy/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+legacy
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Old skill
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Old.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/settings.json → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PreToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Bash
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./scripts/guard-bash.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PostToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Edit
+</span>
+</div>
+<span class="text-om-muted text-[11px]">
+no hooks
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Bash(npm run test:*)
+</code>
+</div>
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Write(./docs/**)
+</code>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-border bg-om-bg text-om-muted w-[46px] shrink-0 justify-center">
+ask
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Edit(./src/api/**)
+</code>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Read(./secrets/**)
+</code>
+</div>
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Edit(./.env)
+</code>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Session
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+outputStyle
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+terse
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Bash sandbox
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+enabled
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+true
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+excludedCommands
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+docker
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+filesystem.allowWrite
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+./dist
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+filesystem.denyRead
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+./secrets
+</span>
+</div>
+</div>
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+network.allowedDomains
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+github.com
+</span>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+enabledMcpjsonServers
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+github
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/settings.local.json → settings@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+Edit(./src/**)
+</code>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+disabledMcpjsonServers
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+legacy
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## claude-code /Users/dev/projects/acme/CLAUDE.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Acme
+</h1>
+
+
+<p class="my-1.5">
+See 
+<a href="agentpov-import:docs/conventions.md" title="/Users/dev/projects/acme/docs/conventions.md" class="text-om-text bg-om-raised border-om-border cursor-pointer rounded border px-1 font-mono text-[12px] hover:underline">
+@docs/conventions.md
+</a>
+ for style.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/docs/conventions.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Conventions
+</h1>
+
+
+<p class="my-1.5">
+Tabs, not spaces.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/CLAUDE.local.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Local notes
+</h1>
+
+
+<p class="my-1.5">
+My sandbox DB is on 5433.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/src/api/CLAUDE.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+API
+</h1>
+
+
+<p class="my-1.5">
+Validate every input.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/rules/general.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+General
+</h1>
+
+
+<p class="my-1.5">
+Write tests first.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/rules/api.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+paths
+</dt>
+<dd class="min-w-0">
+<span class="flex flex-wrap gap-1">
+<span class="border-om-border bg-om-raised text-om-text rounded-full border px-1.5 py-px font-mono text-[11px]">
+src/api/**
+</span>
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+API rule
+</h1>
+
+
+<p class="my-1.5">
+Return typed errors.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/rules/web.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+paths
+</dt>
+<dd class="min-w-0">
+<span class="flex flex-wrap gap-1">
+<span class="border-om-border bg-om-raised text-om-text rounded-full border px-1.5 py-px font-mono text-[11px]">
+src/web/**
+</span>
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Web rule
+</h1>
+
+
+<p class="my-1.5">
+Use server components.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/skills/deploy/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+deploy
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Project deploy skill
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Deploy the project.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/skills/release/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+release
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Cut a release
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+allowed-tools
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Bash, Read
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Release.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/commands/lint.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Run the linter
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+npm run lint
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/src/api/.claude/skills/api-docs/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+api-docs
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Document the API
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Docs.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/agents/reviewer.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+reviewer
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Project reviewer
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+tools
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Read, Grep
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+model
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+sonnet
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Review.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/agents/tester.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+tester
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Runs tests
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Test.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.claude/output-styles/terse.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+terse
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Short answers
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Be brief.
+</p>
+</div>
+</div>
+
+## claude-code /Users/dev/projects/acme/.mcp.json → mcp@claude-code
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP servers
+</h3>
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+github
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+http
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+https://api.githubcopilot.com/mcp/
+</code>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+legacy
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+stdio
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+legacy-mcp
+</code>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+pending
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+stdio
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+pending-mcp
+</code>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+db
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+stdio
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+db-mcp
+</code>
+</div>
+</div>
+</section>
+</div>
+
+## codex /etc/codex/config.toml → toml@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+model
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+system-model
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+mcp_servers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+demo
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+command
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+demo-server
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+args
+</span>
+<span class="text-om-muted shrink-0">
+[1]
+</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## codex /etc/codex/requirements.toml → toml@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+allowed_approval_policies
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+on-request
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+1
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+never
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+allowed_sandbox_modes
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+read-only
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+1
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+workspace-write
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## codex /Users/dev/.codex/config.toml → toml@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+model
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+gpt-5
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+approval_policy
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+on-request
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+sandbox_mode
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+danger-full-access
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+sandbox_workspace_write
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+network_access
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+projects
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+/Users/dev/projects/acme
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+trust_level
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+trusted
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+shell_environment_policy
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+inherit
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+core
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+set
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+DB_PASS
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+hunter2
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+NODE_ENV
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+development
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+mcp_servers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+docs
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+url
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+https://docs.example.com/mcp
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+off
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+command
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+off-mcp
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+enabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+plugins
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+linear@openai
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+enabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+old@openai
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+enabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+skills
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+config
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+0
+</span>
+<span class="text-om-muted shrink-0">
+{2}
+</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## codex /Users/dev/.codex/review.config.toml → toml@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+model
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+gpt-5-review
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+mcp_servers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+demo
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+args
+</span>
+<span class="text-om-muted shrink-0">
+[1]
+</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## codex /Users/dev/.codex/AGENTS.override.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Global override guidance
+</p>
+</div>
+</div>
+
+## codex /Users/dev/.codex/AGENTS.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Global guidance, shadowed by the override
+</p>
+</div>
+</div>
+
+## codex /Users/dev/.codex/hooks.json → codex-hooks@codex
+<div class="px-3 py-2 font-mono text-[11px]">
+<div class="">
+<details open="">
+<summary class="cursor-pointer py-0.5">
+hooks
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="">
+<details>
+<summary class="cursor-pointer py-0.5">
+SessionStart
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="">
+<details>
+<summary class="cursor-pointer py-0.5">
+0
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="">
+<details>
+<summary class="cursor-pointer py-0.5">
+hooks
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="">
+<details>
+<summary class="cursor-pointer py-0.5">
+0
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="flex gap-2 py-0.5 ">
+<span class="text-om-muted">
+type
+</span>
+<span class="min-w-0 break-all">
+command
+</span>
+</div>
+<div class="flex gap-2 py-0.5 ">
+<span class="text-om-muted">
+command
+</span>
+<span class="min-w-0 break-all">
+••••••
+</span>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</div>
+</div>
+
+## codex /Users/dev/.codex/agents/reviewer.toml → toml@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+name
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+reviewer
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+description
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+User reviewer
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+developer_instructions
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Read carefully
+</span>
+</span>
+</div>
+</div>
+</div>
+
+## codex /Users/dev/.codex/agents/broken.toml → toml@-
+<div class="px-3 py-2">
+<p class="text-om-deny text-xs">
+Invalid TOML: Invalid TOML document: control characters are not allowed in strings
+
+1:  name = &quot;broken
+                  ^
+
+</p>
+<pre class="mt-2 whitespace-pre-wrap text-xs">
+name = &quot;broken
+
+</pre>
+</div>
+
+## codex /Users/dev/.agents/skills/lint/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+lint
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Lint the code
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Lint.
+</p>
+</div>
+</div>
+
+## codex /Users/dev/.agents/skills/legacy/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+legacy
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Old skill
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Old.
+</p>
+</div>
+</div>
+
+## codex /Users/dev/projects/acme/.codex/config.toml → toml@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+model_reasoning_effort
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+high
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+mcp_servers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+projectdb
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+command
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+db-mcp
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## codex /Users/dev/projects/acme/.codex/hooks.json → codex-hooks@codex
+<div class="px-3 py-2 font-mono text-[11px]">
+<div class="">
+<details open="">
+<summary class="cursor-pointer py-0.5">
+hooks
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="">
+<details>
+<summary class="cursor-pointer py-0.5">
+PreToolUse
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="">
+<details>
+<summary class="cursor-pointer py-0.5">
+0
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="flex gap-2 py-0.5 ">
+<span class="text-om-muted">
+matcher
+</span>
+<span class="min-w-0 break-all">
+Bash
+</span>
+</div>
+<div class="">
+<details>
+<summary class="cursor-pointer py-0.5">
+hooks
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="">
+<details>
+<summary class="cursor-pointer py-0.5">
+0
+</summary>
+<div class="border-om-border ml-1 border-l pl-3">
+<div class="flex gap-2 py-0.5 ">
+<span class="text-om-muted">
+type
+</span>
+<span class="min-w-0 break-all">
+command
+</span>
+</div>
+<div class="flex gap-2 py-0.5 ">
+<span class="text-om-muted">
+command
+</span>
+<span class="min-w-0 break-all">
+••••••
+</span>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</div>
+</div>
+
+## codex /Users/dev/projects/acme/.codex/agents/reviewer.toml → toml@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+name
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+reviewer
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+description
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Project reviewer
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+developer_instructions
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Read carefully
+</span>
+</span>
+</div>
+</div>
+</div>
+
+## codex /Users/dev/projects/acme/.agents/skills/deploy/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+deploy
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Deploy the project
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Deploy.
+</p>
+</div>
+</div>
+
+## codex /Users/dev/projects/acme/AGENTS.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Acme
+</h1>
+
+
+<p class="my-1.5">
+Root instructions
+</p>
+</div>
+</div>
+
+## codex /Users/dev/projects/acme/src/api/AGENTS.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+API
+</h1>
+
+
+<p class="my-1.5">
+Nested instructions
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/GEMINI.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Global
+</h1>
+
+
+<p class="my-1.5">
+Global gemini guidance
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/AGENTS.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Acme
+</h1>
+
+
+<p class="my-1.5">
+Follow @
+<a href="docs/api.md" title="docs/api.md" class="text-om-text cursor-pointer underline decoration-om-border">
+API Standards
+</a>
+.
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/docs/api.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+title
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+API
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Always validate input.
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/GEMINI.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Acme gemini
+</h1>
+
+
+<p class="my-1.5">
+Root gemini guidance
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/src/api/AGENTS.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+API
+</h1>
+
+
+<p class="my-1.5">
+Nested subfolder file
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/rules/always.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+trigger
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+always_on
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Always active
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/rules/model.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+trigger
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+model_decision
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+DB migrations
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Use CONCURRENTLY
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/rules/ts.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+trigger
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+glob
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+globs
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+src/api/**/*.ts
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Use strict TS
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/rules/py.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+trigger
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+glob
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+globs
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+*.py
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Python only
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/rules/manual.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+trigger
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+manual
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Release checklist
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/rules/bad.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+trigger
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+alwaysOn
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Invalid camelCase
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/config.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+userSettings
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+permissionPreset
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+AGENT_PERMISSION_PRESET_AUTO
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+globalPermissionGrants
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+allow
+</span>
+<span class="text-om-muted shrink-0">
+[1]
+</span>
+</button>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+deny
+</span>
+<span class="text-om-muted shrink-0">
+[1]
+</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+plugins
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+alpha
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+enabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+installedFrom
+</span>
+<span class="text-om-muted shrink-0">
+{2}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+beta
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+enabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/antigravity-cli/settings.json → settings@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Permissions
+</h3>
+<div class="flex flex-col gap-2">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+command(git)
+</code>
+</div>
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
+allow
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+read_file(src)
+</code>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 rounded-[4px] border px-1.5 py-0.5 border-transparent">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny w-[46px] shrink-0 justify-center">
+deny
+</span>
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-all">
+read_file(.env)
+</code>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Session
+</h3>
+<div class="flex flex-col gap-0.5">
+<div class="rounded-[4px] border px-1.5 border-transparent">
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+agentMode
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+auto
+</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/.gemini/config/projects/proj-1.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+id
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+proj-1
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+name
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+acme
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+projectResources
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+resources
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+0
+</span>
+<span class="text-om-muted shrink-0">
+{1}
+</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+permissionGrants
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+ask
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+command(git)
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+allow
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+write_file(src/api)
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+1
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+write_file(.env)
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+deny
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+write_file(src/api/generated)
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/hooks.json → settings@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PostToolUse · global-edit-lint
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+edit_file|write_file
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./lint.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+<span class="text-om-muted text-[11px]">
+timeout 10s
+</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/hooks.json → settings@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PreToolUse · safety-gate (disabled)
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+run_command
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./check.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+SessionStart · session-init
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./init.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+Stop · session-init
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./verify.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+<span class="text-om-muted text-[11px]">
+timeout 15s
+</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/.gemini/config/mcp_config.json → mcp@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP servers
+</h3>
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+remote
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+http
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+https://mcp.example.com/mcp
+</code>
+<div class="flex flex-col gap-0.5">
+<span class="text-om-muted text-[11px]">
+headers
+</span>
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+Authorization
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+••••
+<span class="text-om-muted ml-1.5">
+(hidden)
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-muted line-through">
+off
+</span>
+<span data-slot="badge" class="inline-flex items-center justify-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny">
+disabled
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+stdio
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+echo
+</code>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/mcp_config.json → mcp@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP servers
+</h3>
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+localdb
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+stdio
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+sqlite-mcp dev.db
+</code>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/.gemini/antigravity-cli/skills/cli-wins/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+cli-wins
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+CLI skill
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/skills/cli-wins/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+cli-wins
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Workspace shadowed by CLI
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/skills/shared/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+shared
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Workspace skill
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/skills/shared/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+shared
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Global skill
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+</div>
+</div>
+
+## antigravity /Users/dev/projects/acme/.agents/agents/auditor.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+code-auditor
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Security reviewer
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+model
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+pro
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+commandExecutionPolicy
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+sandbox
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+tools
+</dt>
+<dd class="min-w-0">
+<span class="flex flex-wrap gap-1">
+<span class="border-om-border bg-om-raised text-om-text rounded-full border px-1.5 py-px font-mono text-[11px]">
+read_file
+</span>
+<span class="border-om-border bg-om-raised text-om-text rounded-full border px-1.5 py-px font-mono text-[11px]">
+run_command
+</span>
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Audit code.
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/agents/helper/agent.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+helper
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Global helper
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+model
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+flash
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Help.
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/agents/code-auditor.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+code-auditor
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Global shadowed
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/plugins/alpha/.antigravity-plugin/plugin.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+name
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+alpha
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+disabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+description
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Enabled by user override
+</span>
+</span>
+</div>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/plugins/alpha/mcp_config.json → mcp@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP servers
+</h3>
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+tools
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+stdio
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+node ${PLUGIN_ROOT}/server.mjs
+</code>
+</div>
+</div>
+</section>
+</div>
+
+## antigravity /Users/dev/.gemini/config/plugins/alpha/rules/AGENTS.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Alpha rule
+</p>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/plugins/beta/plugin.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+name
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+beta
+</span>
+</span>
+</div>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/plugins/beta/skills/hidden/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+hidden
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+From disabled plugin
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/plugins/guard/plugin.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+name
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+guard
+</span>
+</span>
+</div>
+</div>
+</div>
+
+## antigravity /Users/dev/.gemini/config/plugins/guard/hooks.json → settings@antigravity
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+PreToolUse · plugin-guard
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+node ./policy.mjs
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Library/Application Support/Cursor/hooks.json → settings@grok-build
+<div class="flex flex-col gap-1 px-3 py-2">
+<p class="text-om-muted text-[11px]">
+Not valid JSON — Expected property name or &#x27;}&#x27; in JSON at position 2 (line 1 column 3)
+</p>
+<pre class="text-om-text font-mono text-xs whitespace-pre-wrap">
+{ not json
+</pre>
+</div>
+
+## grok-build /Users/dev/.cursor/cli-config.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+approvalMode
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+allowlist
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+sandbox
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+mode
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+enabled
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+networkAccess
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+user_config_with_defaults
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+permissions
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+allow
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Shell(git)
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+1
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Write(src/**)
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+deny
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Read(src/**)
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+1
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Read(.env*)
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## grok-build /Users/dev/.cursor/hooks.json → settings@grok-build
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+stop
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<span class="text-om-muted text-[11px]">
+prompt
+</span>
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+Was this finished?
+</code>
+</div>
+<span class="text-om-muted text-[11px]">
+timeout 10s
+</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Other
+</h3>
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+version
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+1
+</span>
+</span>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Users/dev/.cursor/mcp.json → mcp@grok-build
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP servers
+</h3>
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+github
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+stdio
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+npx -y github-mcp
+</code>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Users/dev/.cursor/skills/ship/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+ship
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+User copy
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+User
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/.cursor/skills-cursor/create-rule/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+create-rule
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Built in
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Rules
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/.cursor/plugins/local/review/.cursor-plugin/plugin.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+name
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+review
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+version
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+1.2.0
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+description
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Review plugin
+</span>
+</span>
+</div>
+</div>
+</div>
+
+## grok-build /Users/dev/.cursor/plugins/local/review/skills/review-pr/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+review-pr
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Review a pull request
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Read the diff
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/.cursor/plugins/local/review/rules/style.mdc → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+alwaysApply
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+true
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+No semicolons
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/.cursor/plugins/local/review/agents/security-reviewer.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+security-reviewer
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Security
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Check it
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/.cursor/plugins/local/review/hooks/hooks.json → settings@grok-build
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+afterFileEdit
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./scripts/format.py
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Users/dev/.cursor/plugins/local/review/mcp.json → mcp@grok-build
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP servers
+</h3>
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+review
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+stdio
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+review-mcp
+</code>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/cli.json → json@-
+<div class="px-3 py-2">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+approvalMode
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+unrestricted
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+permissions
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+allow
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Shell(git)
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+1
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Read(src/api/**)
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+deny
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Write(src/api/generated/**)
+</span>
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/hooks.json → settings@grok-build
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Hooks
+</h3>
+<div class="flex flex-col gap-2.5">
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+afterFileEdit
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-muted">
+any tool
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+.cursor/hooks/format.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+preToolUse
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+Write|Edit
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./hooks/check.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+matcher
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+Write|Edit
+</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<h4 class="text-om-text font-mono text-xs font-semibold">
+beforeShellExecution
+</h4>
+<div class="flex flex-col gap-1 pl-2">
+<div class="flex items-center gap-1.5">
+<span class="text-om-muted text-[11px]">
+matcher
+</span>
+<span class="border-om-border bg-om-bg inline-flex items-center rounded-[4px] border px-1.5 font-mono text-[11px] leading-[18px] text-om-text">
+rm
+</span>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-start gap-2">
+<code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+./hooks/shell.sh
+</code>
+<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
+open
+</button>
+</div>
+<div class="flex items-baseline gap-2 text-xs">
+<span class="text-om-muted shrink-0 truncate">
+matcher
+</span>
+<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+rm
+</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+Other
+</h3>
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+version
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+1
+</span>
+</span>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/mcp.json → mcp@grok-build
+<div class="divide-om-border/60 flex flex-col divide-y">
+<section class="flex flex-col gap-1.5 px-3 py-2">
+<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
+MCP servers
+</h3>
+<div class="flex flex-col gap-1.5">
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-text">
+github
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+http
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+https://example.com/mcp
+</code>
+</div>
+<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
+<div class="flex items-center gap-2">
+<span class="min-w-0 flex-1 truncate font-mono text-xs font-semibold text-om-muted line-through">
+docs
+</span>
+<span data-slot="badge" class="inline-flex items-center justify-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-deny-border bg-om-deny-bg text-om-deny">
+disabled
+</span>
+<span class="text-om-muted shrink-0 text-[11px]">
+sse
+</span>
+</div>
+<code class="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
+https://example.com/sse
+</code>
+</div>
+</div>
+</section>
+</div>
+
+## grok-build /Users/dev/projects/acme/AGENTS.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Acme
+</h1>
+
+
+<p class="my-1.5">
+Project instructions
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/src/api/AGENTS.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+API
+</h1>
+
+
+<p class="my-1.5">
+API instructions
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/src/web/AGENTS.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<h1 class="text-om-text mt-3 mb-1.5 text-[15px] font-semibold first:mt-0">
+Web
+</h1>
+
+
+<p class="my-1.5">
+A sibling directory
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/rules/always.mdc → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+alwaysApply
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+true
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Always on
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/rules/ts.mdc → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+globs
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+src/api/**/*.ts
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+alwaysApply
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+false
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Strict TS
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/rules/py.mdc → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+globs
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+**/*.py
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+alwaysApply
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+false
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Python only
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/rules/migrations.mdc → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Database migrations
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+alwaysApply
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+false
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Use expand
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/rules/manual.mdc → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+alwaysApply
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+false
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Mention me
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/skills/ship/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+ship
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Ship the project
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Do it
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/commands/ship.md → markdown@-
+<div class="pb-3">
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Ship from a command
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/apps/web/.cursor/skills/deploy-web/SKILL.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+deploy-web
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Deploy web
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Deploy
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.cursor/agents/review.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+review
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Review changes
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+model
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+inherit
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Look hard
+</p>
+</div>
+</div>
+
+## grok-build /Users/dev/projects/acme/.claude/agents/review.md → markdown@-
+<div class="pb-3">
+<dl class="border-om-border grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b px-3 py-2 text-[12px]">
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+name
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+review
+</span>
+</dd>
+</div>
+<div class="col-span-2 grid grid-cols-subgrid">
+<dt class="text-om-muted font-mono">
+description
+</dt>
+<dd class="min-w-0">
+<span class="text-om-text font-mono break-words">
+Claude copy
+</span>
+</dd>
+</div>
+</dl>
+<div class="text-om-text px-3 py-2 text-[13px] leading-[1.55]">
+<p class="my-1.5">
+Other
+</p>
+</div>
+</div>

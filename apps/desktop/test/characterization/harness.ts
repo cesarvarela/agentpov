@@ -123,6 +123,32 @@ export function renderRoutedViewer(
   folder: string,
   homeDir: string,
 ): string {
+  return renderSourceViewer(agent, path, content, folder, homeDir);
+}
+
+/** What the row that opened a file passes along with it to the source pane. */
+export interface OpenedWith {
+  /** Substrings naming the row (a hook command, a rule, a setting key, an event). */
+  matches?: string[];
+  /** A full TOML key to reveal. */
+  tomlKey?: string;
+  /** Opened from a row of Codex's screen rather than from the file tree. */
+  fromCodexRow?: boolean;
+}
+
+/**
+ * Static markup of the rendered view the source pane shows for `path` under
+ * `agent`'s view, as opened with `opened`; `""` when the file only has the
+ * numbered-line view.
+ */
+export function renderSourceViewer(
+  agent: AgentId,
+  path: string,
+  content: string,
+  folder: string,
+  homeDir: string,
+  opened: OpenedWith = {},
+): string {
   const route = routeFile(path, agent);
   if (route.kind === "text") return "";
   return renderToStaticMarkup(
@@ -131,11 +157,35 @@ export function renderRoutedViewer(
       content,
       folder,
       homeDir,
+      matches: opened.matches,
+      tomlKey: opened.tomlKey,
+      codex: opened.fromCodexRow,
       readHooks: route.readHooks,
       readMcp: route.readMcp,
       onOpenPath: noop,
     }),
   );
+}
+
+/** React 19.2's server `useId` output: `_R_` + a base-32 tree id + `_`. */
+const USE_ID = /_R_[0-9a-v]+_/g;
+
+/**
+ * Static markup with one tag or text run per line and `useId` values replaced
+ * by stable placeholders, as `markup.test.ts` normalizes it.
+ */
+export function markupLines(html: string): string {
+  const ids = new Map<string, string>();
+  const stable = html.replace(USE_ID, (id) => {
+    let placeholder = ids.get(id);
+    if (!placeholder) {
+      placeholder = `«id:${ids.size + 1}»`;
+      ids.set(id, placeholder);
+    }
+    return placeholder;
+  });
+  const tokens = stable.match(/<!--[\s\S]*?-->|<(?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+/g) ?? [];
+  return `${tokens.join("\n")}\n`;
 }
 
 // ---------------------------------------------------------------------------
