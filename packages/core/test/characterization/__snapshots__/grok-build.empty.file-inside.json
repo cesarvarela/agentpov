@@ -67,5 +67,50 @@
       "key": "enableWorkflows"
     }
   },
-  "diagnostics": []
+  "diagnostics": [],
+  "conclusions": {
+    "verdicts": [
+      {
+        "tool": "Read",
+        "decision": "ask",
+        "reason": "no CLI rule matches · Grok Build asks"
+      },
+      {
+        "tool": "Write",
+        "decision": "ask",
+        "reason": "no CLI rule matches · Grok Build asks"
+      }
+    ],
+    "denyRules": [],
+    "ruleNotes": [],
+    "sessionChips": [
+      {
+        "id": "permissionMode",
+        "label": "CLI mode",
+        "value": "default",
+        "setting": {
+          "key": "approvalMode",
+          "note": "unset in CLI config; Grok Build asks unless a rule matches"
+        }
+      }
+    ],
+    "sandbox": {
+      "title": "CLI sandbox",
+      "note": "CLI sandbox.mode · not the editor sandbox",
+      "off": "Off in the CLI config. This is not the editor sandbox.",
+      "command": "Bash",
+      "flags": []
+    },
+    "showEmptyMemory": true,
+    "text": {
+      "noInstructions": {
+        "file": "No AGENTS.md or project rule applies to this file.",
+        "folder": "No AGENTS.md or project rule applies to this folder."
+      },
+      "trust": "Project rules and hooks load when the workspace is trusted. This view assumes it is.",
+      "folderIntro": "What Grok Build sees before it touches any file here.",
+      "editHooks": "on Edit of this path",
+      "noEditHooks": "No hooks fire on an Edit of this file."
+    }
+  }
 }

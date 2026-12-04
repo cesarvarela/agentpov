@@ -456,5 +456,93 @@
   "diagnostics": [
     "/Library/Application Support/Cursor/hooks.json: invalid JSON in hooks file",
     "MCP server github is declared in both /Users/dev/.cursor/mcp.json and /Users/dev/projects/acme/.cursor/mcp.json"
-  ]
+  ],
+  "conclusions": {
+    "verdicts": [
+      {
+        "tool": "Read",
+        "decision": "deny",
+        "rule": {
+          "path": "/Users/dev/.cursor/cli-config.json",
+          "layer": "user",
+          "rule": "Read(src/**)"
+        }
+      },
+      {
+        "tool": "Write",
+        "decision": "allow",
+        "rule": {
+          "path": "/Users/dev/.cursor/cli-config.json",
+          "layer": "user",
+          "rule": "Write(src/**)"
+        }
+      }
+    ],
+    "denyRules": [
+      {
+        "path": "/Users/dev/.cursor/cli-config.json",
+        "layer": "user",
+        "rule": "Read(src/**)"
+      }
+    ],
+    "ruleNotes": [
+      {
+        "tone": "overridden",
+        "text": "replaced by the same tool and specifier in project settings"
+      },
+      {
+        "tone": "allow"
+      },
+      {
+        "tone": "deny"
+      },
+      {
+        "tone": "muted",
+        "text": "User rule"
+      },
+      {
+        "tone": "muted",
+        "text": "Project rule"
+      },
+      {
+        "tone": "allow"
+      },
+      {
+        "tone": "muted",
+        "text": "Project rule"
+      }
+    ],
+    "sessionChips": [
+      {
+        "id": "permissionMode",
+        "label": "CLI mode",
+        "value": "unrestricted",
+        "setting": {
+          "key": "approvalMode",
+          "source": {
+            "path": "/Users/dev/projects/acme/.cursor/cli.json",
+            "layer": "project"
+          }
+        }
+      }
+    ],
+    "sandbox": {
+      "title": "CLI sandbox",
+      "note": "CLI sandbox.mode · not the editor sandbox",
+      "off": "Off in the CLI config. This is not the editor sandbox.",
+      "command": "Bash",
+      "flags": []
+    },
+    "showEmptyMemory": true,
+    "text": {
+      "noInstructions": {
+        "file": "No AGENTS.md or project rule applies to this file.",
+        "folder": "No AGENTS.md or project rule applies to this folder."
+      },
+      "trust": "Project rules and hooks load when the workspace is trusted. This view assumes it is.",
+      "folderIntro": "What Grok Build sees before it touches any file here.",
+      "editHooks": "on Edit of this path",
+      "noEditHooks": "No hooks fire on an Edit of this file."
+    }
+  }
 }
