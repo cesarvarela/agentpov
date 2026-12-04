@@ -7,13 +7,14 @@ import { describe, expect, it } from "vitest";
 import { resolveCodexContext } from "@agentpov/core";
 import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText } from "../../src/renderer/src/screens/codex";
 import { codexDisplayValue, codexKey, tomlKeyLine } from "../../src/renderer/src/screens/codex/viewers";
-import { routeFile } from "@agentpov/core/files";
+import { providerIds, routeFile } from "@agentpov/core/files";
+import { viewerFor } from "../../src/renderer/src/screens/registry";
 
 const viewerKindFor = (path: string) => routeFile(path, "codex").kind;
 
 describe("Codex presentation", () => {
   it("routes TOML to a structured viewer and rules to source text", () => {
-    expect(viewerKindFor("/home/.codex/config.toml")).toBe("toml");
+    expect(viewerKindFor("/home/.codex/config.toml")).toBe("codex-config");
     expect(viewerKindFor("/repo/.codex/agents/reviewer.toml")).toBe("toml");
     expect(viewerKindFor("/repo/.codex/rules/default.rules")).toBe("text");
     expect(viewerKindFor("/repo/.claude/settings.json")).toBe("settings");
@@ -75,6 +76,21 @@ describe("Codex presentation", () => {
     }));
     expect(hooks).toContain('data-selected-key="hooks.Stop"');
     expect(hooks).not.toContain("secret-hook");
+  });
+  it("renders a Codex config file opened from the tree masked, whichever view is open", () => {
+    const path = "/home/test/.codex/config.toml";
+    const content = '[shell_environment_policy]\ninherit = "core"\n[shell_environment_policy.set]\nDB_PASS = "secret-tree"';
+    for (const agent of providerIds) {
+      const shown = viewerFor(routeFile(path, agent));
+      expect(shown?.Viewer, agent).toBe(CodexConfigViewer);
+      expect(shown?.startsRendered, agent).toBeUndefined();
+      const html = renderToStaticMarkup(createElement(shown!.Viewer, {
+        path, content, folder: "/fixture", homeDir: "/home/test", onOpenPath() {},
+      }));
+      expect(html, agent).toContain("DB_PASS");
+      expect(html, agent).not.toContain("secret-tree");
+      expect(html, agent).toContain("core");
+    }
   });
   it("finds the complete quoted TOML key in repeated sections and multiline values", () => {
     const content = [

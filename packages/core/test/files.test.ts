@@ -55,6 +55,48 @@ describe("@agentpov/core/files", () => {
     }
   });
 
+  it("gives Codex's configuration files in its config directories to Codex, whichever view is open", () => {
+    const claimed = [
+      "/p/.codex/config.toml",
+      "/u/.codex/config.toml",
+      "/u/.codex/review.config.toml",
+      "/u/.codex/managed_config.toml",
+      "/etc/codex/config.toml",
+      "/etc/codex/requirements.toml",
+      "/etc/codex/managed_config.toml",
+    ];
+    // Not a configuration file Codex reads from there: no fixed claim.
+    const elsewhere = [
+      "/p/config.toml",
+      "/p/app/config.toml",
+      "/p/app/review.config.toml",
+      "/u/.codex/requirements.toml",
+      "/etc/codex/review.config.toml",
+    ];
+    // Not a configuration name at all: never Codex's configuration.
+    const otherToml = ["/u/.codex/agents/reviewer.toml", "/p/.codex/other.toml", "/p/x.toml"];
+    for (const active of AGENTS) {
+      for (const path of claimed) {
+        expect(routeFile(path, active), `${active} ${path}`).toEqual({ kind: "codex-config", owner: "codex" });
+      }
+      for (const path of otherToml) {
+        expect(routeFile(path, active), `${active} ${path}`).toEqual({ kind: "toml", owner: null });
+      }
+      // Other providers' own files stay theirs.
+      expect(routeFile("/p/.cursor/hooks.json", active).owner).toBe("grok-build");
+      expect(routeFile("/p/.mcp.json", active).owner).toBe("claude-code");
+      expect(routeFile("/u/.gemini/config/hooks.json", active).owner).not.toBe("codex");
+    }
+    // A configuration name anywhere else is Codex's only under its own view
+    // (`CODEX_HOME` and the system directory can be any folder).
+    for (const path of elsewhere) {
+      expect(routeFile(path, "codex"), path).toEqual({ kind: "codex-config", owner: "codex" });
+      for (const active of AGENTS.filter((id) => id !== "codex")) {
+        expect(routeFile(path, active), `${active} ${path}`).toEqual({ kind: "toml", owner: null });
+      }
+    }
+  });
+
   it("asks the active provider first, and its movable places only after every fixed one", () => {
     // Antigravity reads `hooks.json` at any plugin root, but not over Grok Build's own file.
     expect(routeFile("/p/.cursor/hooks.json", "antigravity").owner).toBe("grok-build");

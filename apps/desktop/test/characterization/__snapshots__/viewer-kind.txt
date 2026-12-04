@@ -36,10 +36,10 @@ text	/Users/dev/projects/acme/.claude/workflows/release.js
 mcp	/Users/dev/projects/acme/.mcp.json
 text	/Users/dev/projects/acme/.git/HEAD
 text	/Users/dev/projects/acme/src/api/handler.ts
-toml	/etc/codex/config.toml
-toml	/etc/codex/requirements.toml
-toml	/Users/dev/.codex/config.toml
-toml	/Users/dev/.codex/review.config.toml
+codex-config	/etc/codex/config.toml
+codex-config	/etc/codex/requirements.toml
+codex-config	/Users/dev/.codex/config.toml
+codex-config	/Users/dev/.codex/review.config.toml
 markdown	/Users/dev/.codex/AGENTS.override.md
 markdown	/Users/dev/.codex/AGENTS.md
 codex-hooks	/Users/dev/.codex/hooks.json
@@ -48,7 +48,7 @@ toml	/Users/dev/.codex/agents/reviewer.toml
 toml	/Users/dev/.codex/agents/broken.toml
 markdown	/Users/dev/.agents/skills/lint/SKILL.md
 markdown	/Users/dev/.agents/skills/legacy/SKILL.md
-toml	/Users/dev/projects/acme/.codex/config.toml
+codex-config	/Users/dev/projects/acme/.codex/config.toml
 codex-hooks	/Users/dev/projects/acme/.codex/hooks.json
 toml	/Users/dev/projects/acme/.codex/agents/reviewer.toml
 markdown	/Users/dev/projects/acme/.agents/skills/deploy/SKILL.md
@@ -124,7 +124,7 @@ settings	/Users/dev/projects/acme/.claude/settings.local.json
 json	/Users/dev/.claude/plugins/installed_plugins.json
 json	/Users/dev/.claude/plugins/known_marketplaces.json
 json	/Users/dev/projects/acme/.cursor/cli.json
-toml	/Users/dev/.codex/requirements.toml
+codex-config	/Users/dev/.codex/requirements.toml
 markdown	/Users/dev/projects/acme/AGENTS.override.md
 markdown	/Users/dev/projects/acme/.cursor/rules/README.markdown
 text	/Users/dev/projects/acme/.env

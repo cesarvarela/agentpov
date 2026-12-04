@@ -27,18 +27,25 @@ const hooksFile: SourceViewer = {
   sourceLine: keyLine,
 };
 
-/** Codex's own views, by the kind its `claim` gives a path. */
-export const codexViewers: Readonly<Record<string, SourceViewer>> = {
-  "codex-hooks": hooksFile,
-};
-
-/** A TOML file opened from a row: masked, starting on the rendered view, scrolled to its key. */
-const configFromRow: SourceViewer = {
+/** A configuration file: masked, scrolled to a TOML key when one is named. */
+const configFile: SourceViewer = {
   Viewer: CodexConfigViewer,
   holdsScroll: (target) => Boolean(target.tomlKey),
   sourceLine: keyLine,
-  startsRendered: true,
 };
+
+/**
+ * Codex's own views, by the kind its `claim` gives a path. Opened from the
+ * tree they start wherever the pane's default puts them; the rendered view of
+ * a configuration file is the masked one.
+ */
+export const codexViewers: Readonly<Record<string, SourceViewer>> = {
+  "codex-hooks": hooksFile,
+  "codex-config": configFile,
+};
+
+/** A TOML file opened from a row: masked, starting on the rendered view, scrolled to its key. */
+const configFromRow: SourceViewer = { ...configFile, startsRendered: true };
 
 /** A hooks file opened from a row: the same view, starting on the rendered view. */
 const hooksFromRow: SourceViewer = { ...hooksFile, startsRendered: true };
@@ -51,7 +58,7 @@ const hooksFromRow: SourceViewer = { ...hooksFile, startsRendered: true };
  */
 export function codexRowViewer(path: string): SourceViewer | undefined {
   const { kind } = routeFile(path, "codex");
-  if (kind === "toml") return configFromRow;
+  if (kind === "codex-config" || kind === "toml") return configFromRow;
   if (kind === "codex-hooks") return hooksFromRow;
   return undefined;
 }

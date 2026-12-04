@@ -76,7 +76,7 @@ describe("source viewer markup characterization", () => {
     const out: string[] = [];
     for (const [path, content] of Object.entries(codex.files)) {
       const kind = routeFile(path, "codex").kind;
-      if (kind === "toml") {
+      if (kind === "toml" || kind === "codex-config") {
         out.push(section(`${path} (row, no key)`, "codex", path, content, { fromCodexRow: true }));
         for (const tomlKey of [...(KEYS[path] ?? []), "missing.key"]) {
           out.push(section(`${path} (row, key ${tomlKey})`, "codex", path, content, { fromCodexRow: true, tomlKey }));
