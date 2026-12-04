@@ -13,7 +13,7 @@ export interface CodexSessionProps {
 
 const noop = () => {};
 
-/** Codex's screen: its own rows and layout, one view for files and folders. */
+/** Codex's screen: kit rows in its own layout, one view for files and folders. */
 export function CodexScreen({
   context,
   detail,

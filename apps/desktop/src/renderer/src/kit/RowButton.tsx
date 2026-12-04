@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-import { LayerBadge } from "./badges";
-
 /** A card row that opens its backing file in the source pane. */
 export function RowButton({
   active,
@@ -51,31 +49,5 @@ export function InertRow({ children }: { children: ReactNode }) {
     <div className="border-om-border/60 flex h-[30px] w-full shrink-0 items-center gap-2.5 border-t px-3 first:border-t-0">
       {children}
     </div>
-  );
-}
-
-/** A `RowButton` led by a layer badge; the caller supplies the rest of the row. */
-export function BadgedRow({
-  badge,
-  active,
-  dim,
-  height,
-  title,
-  onClick,
-  children,
-}: {
-  badge: string;
-  active: boolean;
-  dim?: boolean;
-  height: string;
-  title?: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <RowButton active={active} dim={dim} height={height} title={title} onClick={onClick}>
-      <LayerBadge>{badge}</LayerBadge>
-      {children}
-    </RowButton>
   );
 }

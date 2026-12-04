@@ -99,5 +99,5 @@ A later fix should be a conscious snapshot change.
   `allow Read(src/api/**) Project … matches this file`.
 - **(d)** Codex shows `[shell_environment_policy.set]` values unmasked under
   Merged settings. `screen.codex.file-src-api-handler.txt` line 77
-  `user shell_environment_policy.set.DB_PASS hunter2` (also in every Codex
+  `User shell_environment_policy.set.DB_PASS hunter2 ~/.codex/config.toml` (also in every Codex
   folder screen).
