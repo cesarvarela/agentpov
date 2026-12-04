@@ -1,7 +1,7 @@
 # Nothing under fixtures/ is ever ignored: a fixture is copied out exactly as
 # git stores it, so a file the repo's .gitignore, .git/info/exclude or a global
-# excludes file would drop (.env*, dist/, out/, *.log, .claude/settings.local.json
-# …) must still be committed. This file is deeper than all of those, so it wins.
-# An inner .gitignore is stored as .gitignore.fixture (see README.md).
+# excludes file would drop (dist/, out/, *.log, settings.local.json …) must
+# still be committed. This file is deeper than all of those, so it wins.
+# Dot names, an inner .gitignore included, are stored as dot-… (see README.md).
 !*
 .DS_Store

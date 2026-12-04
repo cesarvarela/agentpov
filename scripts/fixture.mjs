@@ -25,11 +25,19 @@
 // folder is deleted on exit, failure and SIGINT/SIGTERM/SIGHUP unless --keep,
 // and the exit code is the command's.
 //
+// Stored names: under a fixture's project/ and home/, every name that starts
+// with "." is stored as "dot-" + the rest (.claude -> dot-claude, .env ->
+// dot-env, .gitignore -> dot-gitignore), so no agent working in this repo
+// finds a fixture's config folders, and git applies no fixture .gitignore to
+// the repo. The copy turns every "dot-X" back into ".X", at every depth and in
+// symlink targets. fixture.json, copyPart's `rel` and everything a command sees
+// use the real names. A real name starting with "dot-" cannot be stored.
+//
 // check: every fixture.json is valid, every file under fixtures/ is tracked
-// by git (none ignored, untracked or with a mode git would not keep), there
-// is no .git or bare .gitignore inside, every symlink stays inside its tree,
-// every placeholder is declared, and every fixture copies out cleanly
-// (without its setup step, which may need an agent CLI).
+// by git (none ignored, untracked or with a mode git would not keep), no name
+// under project/ or home/ starts with "." (or stores a .git), every symlink
+// stays inside its tree, every placeholder is declared, and every fixture
+// copies out cleanly (without its setup step, which may need an agent CLI).
 //
 // Import materializeFixture() (temp folder + cleanup) or the lower-level
 // loadFixture/copyPart/gitInit/runSetup to build a fixture somewhere else.
@@ -60,8 +68,8 @@ export const fixturesDir = join(repoRoot, "fixtures");
 const SPEC_FILE = "fixture.json";
 /** The two trees a fixture may have, copied to <dir>/project and <dir>/home. */
 const PARTS = ["project", "home"];
-/** An inner .gitignore is stored under this name (git would apply it to the repo) and renamed back on copy. */
-export const STORED_GITIGNORE = ".gitignore.fixture";
+/** A name starting with "." is stored with this prefix instead of the dot (see the top of this file). */
+export const STORED_DOT = "dot-";
 /** Finder litter: never copied, never reported. */
 const SKIP = new Set([".DS_Store"]);
 const TOKEN = /@@([A-Z]+)@@/g;
@@ -114,6 +122,16 @@ export function loadFixture(name, { root = fixturesDir } = {}) {
       problems.push(`${what}: "${rel}" must be a relative path without ..`);
     } else if (!PARTS.includes(rel.split("/")[0])) {
       problems.push(`${what}: "${rel}" must start with ${PARTS.join("/ or ")}/`);
+    } else if (rel.split("/").some((seg) => seg.startsWith(STORED_DOT))) {
+      problems.push(`${what}: "${rel}": use real names here; a real name cannot start with "${STORED_DOT}"`);
+    }
+  };
+  // fixture.json uses real names; on disk they are stored names.
+  const onDisk = (rel) => {
+    try {
+      return existsSync(join(dir, storedPath(rel)));
+    } catch {
+      return false;
     }
   };
   for (const key of Object.keys(raw)) if (!SPEC_KEYS.includes(key)) problems.push(`unknown key "${key}"`);
@@ -127,12 +145,12 @@ export function loadFixture(name, { root = fixturesDir } = {}) {
   for (const [provider, rel] of Object.entries(spec.configDirs)) {
     if (!PROVIDERS.includes(provider)) problems.push(`configDirs: unknown provider "${provider}"`);
     inPart(`configDirs.${provider}`, rel);
-    if (typeof rel === "string" && !existsSync(join(dir, rel))) problems.push(`configDirs.${provider}: ${rel} does not exist`);
+    if (typeof rel === "string" && !onDisk(rel)) problems.push(`configDirs.${provider}: ${rel} does not exist`);
   }
   for (const rel of spec.dirs) inPart("dirs", rel);
   for (const rel of spec.substitute) {
     inPart("substitute", rel);
-    if (typeof rel === "string" && !existsSync(join(dir, rel))) problems.push(`substitute: ${rel} does not exist`);
+    if (typeof rel === "string" && !onDisk(rel)) problems.push(`substitute: ${rel} does not exist`);
   }
   if (!Array.isArray(spec.targets) || spec.targets.some((t) => typeof t !== "string")) problems.push("targets: must be strings");
   if (spec.setup !== undefined && (typeof spec.setup !== "string" || !existsSync(join(dir, spec.setup)))) {
@@ -151,6 +169,23 @@ export function osUser() {
   }
 }
 
+/** The stored name of a real file or folder name: ".X" -> "dot-X". Throws on a real name starting with "dot-". */
+export function storedName(name) {
+  if (name.startsWith(STORED_DOT)) throw new Error(`"${name}": a real name cannot start with "${STORED_DOT}" (it would be read back as ".${name.slice(STORED_DOT.length)}")`);
+  return name.startsWith(".") ? STORED_DOT + name.slice(1) : name;
+}
+
+/** The real name of a stored name: "dot-X" -> ".X"; anything else is unchanged. */
+export function realName(name) {
+  return name.startsWith(STORED_DOT) ? `.${name.slice(STORED_DOT.length)}` : name;
+}
+
+const mapSegments = (path, map) => path.split("/").map((seg) => (seg === "" || seg === "." || seg === ".." ? seg : map(seg))).join("/");
+/** A fixture-relative path (e.g. "home/.claude") as stored on disk ("home/dot-claude"). Leaves "." and ".." alone. */
+export const storedPath = (path) => mapSegments(path, storedName);
+/** A stored path or symlink target with every "dot-X" segment read back as ".X". */
+export const realPath = (path) => mapSegments(path, realName);
+
 function resolveTokens(text, vars, where) {
   return text.replace(TOKEN, (match, key) => {
     if (!PLACEHOLDERS.includes(key)) throw new Error(`${where}: unknown placeholder ${match}`);
@@ -160,26 +195,29 @@ function resolveTokens(text, vars, where) {
 }
 
 /**
- * Copies the fixture's `rel` (a tree, e.g. "project" or "home/.claude") to
- * `dest`, which must not exist yet. Symlinks are copied as they are, a stored
- * `.gitignore.fixture` becomes `.gitignore`, `@@X@@` in file and folder names
- * is resolved, and so is `@@X@@` in the content of files the spec lists in
- * `substitute`. `vars`: { DIR, PROJECT, HOME, USER }.
+ * Copies the fixture's `rel` (a tree named by its real names, e.g. "project"
+ * or "home/.claude") to `dest`, which must not exist yet. Every stored
+ * "dot-X" name becomes ".X", symlinks are copied with the same done to their
+ * (relative) targets, `@@X@@` in file and folder names is resolved, and so is
+ * `@@X@@` in the content of files the spec lists in `substitute`.
+ * `vars`: { DIR, PROJECT, HOME, USER }.
  */
 export function copyPart(fixture, rel, dest, vars) {
-  const substitute = new Set(fixture.spec.substitute);
+  const substitute = new Set(fixture.spec.substitute.map(storedPath));
   const walk = (srcRel, to) => {
     const from = join(fixture.dir, srcRel);
     const stat = lstatSync(from);
     if (stat.isSymbolicLink()) {
-      symlinkSync(readlinkSync(from), to);
+      symlinkSync(realPath(readlinkSync(from)), to);
     } else if (stat.isDirectory()) {
       mkdirSync(to, { recursive: true });
       for (const name of readdirSync(from).sort()) {
         if (SKIP.has(name)) continue;
-        if (name === ".git") throw new Error(`${fixture.name}: ${srcRel}/.git: a fixture cannot hold a repository; list the folder under "git" instead`);
-        const toName = name === STORED_GITIGNORE ? ".gitignore" : resolveTokens(name, vars, `${fixture.name}/${srcRel}`);
-        walk(`${srcRel}/${name}`, join(to, toName));
+        const real = realName(name);
+        if (real === ".git") throw new Error(`${fixture.name}: ${srcRel}/${name}: a fixture cannot hold a repository; list the folder under "git" instead`);
+        if (name.startsWith(".")) throw new Error(`${fixture.name}: ${srcRel}/${name}: store it as ${storedName(name)}`);
+        if (real === "." || real === "..") throw new Error(`${fixture.name}: ${srcRel}/${name}: not a usable name`);
+        walk(`${srcRel}/${name}`, join(to, resolveTokens(real, vars, `${fixture.name}/${srcRel}`)));
       }
     } else if (stat.isFile()) {
       if (substitute.has(srcRel)) {
@@ -192,7 +230,7 @@ export function copyPart(fixture, rel, dest, vars) {
       throw new Error(`${fixture.name}/${srcRel}: not a file, folder or symlink`);
     }
   };
-  walk(rel, dest);
+  walk(storedPath(rel), dest);
 }
 
 /** process.env without GIT_* variables, so a GIT_DIR or ceiling inherited from a hook can't redirect or blind git. */
@@ -326,16 +364,19 @@ export function checkFixtures({ log = () => {} } = {}) {
     for (const entry of readdirSync(fixture.dir)) {
       if (!SKIP.has(entry) && !allowed.has(entry)) problems.push(`${name}/${entry}: only ${[...allowed].join(", ")} belong beside ${SPEC_FILE}`);
     }
-    const substitute = new Set(fixture.spec.substitute);
+    const substitute = new Set(fixture.spec.substitute.map(storedPath));
     for (const part of PARTS) {
       if (!existsSync(join(fixture.dir, part))) continue;
       walkDisk(fixture.dir, (path, entry) => {
         const where = `${name}/${path}`;
-        if (entry.name === ".git") problems.push(`${where}: a fixture cannot hold a repository; list the folder under "git"`);
-        if (entry.name === ".gitignore") problems.push(`${where}: store it as ${STORED_GITIGNORE} (git would apply it to this repo)`);
+        const real = realName(entry.name);
+        if (entry.name.startsWith(".")) problems.push(`${where}: store it as ${STORED_DOT}${entry.name.slice(1)} (names starting with "." are stored with "${STORED_DOT}")`);
+        else if (real === ".git") problems.push(`${where}: a fixture cannot hold a repository; list the folder under "git"`);
+        else if (real === "." || real === "..") problems.push(`${where}: not a usable name`);
         for (const [token, key] of entry.name.matchAll(TOKEN)) if (!PLACEHOLDERS.includes(key)) problems.push(`${where}: unknown placeholder ${token}`);
         if (entry.isSymbolicLink()) {
           const target = readlinkSync(join(fixture.dir, path));
+          if (target.split("/").some((seg) => seg.startsWith(".") && seg !== "." && seg !== "..")) problems.push(`${where}: symlink target names a "." name; use the stored name (${target})`);
           const landing = resolve(dirname(join(fixture.dir, path)), target);
           if (isAbsolute(target)) problems.push(`${where}: symlink to an absolute path (${target})`);
           else if (!landing.startsWith(join(fixture.dir, part) + sep)) problems.push(`${where}: symlink leaves ${part}/ (${target})`);
@@ -356,7 +397,8 @@ export function checkFixtures({ log = () => {} } = {}) {
       copy = materializeFixture(name, { setup: false });
       walkDisk(copy.dir, (path, entry) => {
         if (/(^|\/)\.git(\/|$)/.test(path)) return;
-        if (entry.name === STORED_GITIGNORE || HAS_TOKEN.test(entry.name)) problems.push(`${name}: copy still has ${path}`);
+        if (entry.name.startsWith(STORED_DOT) || HAS_TOKEN.test(entry.name)) problems.push(`${name}: copy still has ${path}`);
+        if (entry.isSymbolicLink() && !existsSync(join(copy.dir, path))) problems.push(`${name}: symlink ${path} does not resolve in the copy`);
       });
       for (const rel of fixture.spec.substitute) {
         const out = join(copy.dir, resolveTokens(rel, { DIR: copy.dir, PROJECT: copy.project, HOME: copy.home, USER: osUser() }, name));

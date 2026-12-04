@@ -12,7 +12,7 @@ instructions, memory, permission rules, hooks, skills, subagents, MCP servers.
   - `screens/<id>/` — one screen per provider, picked only by `screens/registry.tsx`;
   - `dev/Gallery.tsx` — dev builds only: every provider's screen side by side (`#gallery` or Cmd/Ctrl+Shift+G).
 - `apps/landing` — Next site on port 4000 (in the main checkout; see below).
-- `fixtures/<provider>/<scenario>/` — committed test projects and fake homes for every provider ([fixtures/README.md](fixtures/README.md)). Never use them in place: `pnpm fixture run` copies one to a temp folder outside any repo. Their text must stay inert (no instructions, hooks only log, MCP servers point at nothing): agents working here can load them.
+- `fixtures/<provider>/<scenario>/` — committed test projects and fake homes for every provider ([fixtures/README.md](fixtures/README.md)). Names starting with `.` are stored as `dot-…` (`.claude/` is `dot-claude/`) so agents here don't find their config; never use them in place: `pnpm fixture run` copies one to a temp folder outside any repo and restores the names. Their text must stay inert (no instructions, hooks only log, MCP servers point at nothing): agents working here can load them.
 
 ### Providers
 

@@ -3,7 +3,9 @@
 Real projects and fake user homes that exercise what agentpov resolves for
 each provider. They are committed as plain files so they can be read,
 reviewed and diffed, and they are **never used in place**: copy one out with
-the runner.
+the runner. Names that start with `.` are stored as `dot-…` (`.claude` is
+`dot-claude`, see [Stored names](#stored-names)), so read `dot-claude/` here
+as `.claude/` in the copy.
 
 ```bash
 pnpm fixture list
@@ -41,7 +43,8 @@ and returns `{ dir, project, home, env, cleanup }`.
 
 **Why copy out:** inside this repo an agent also loads agentpov's own
 `CLAUDE.md`, `.claude/`, `AGENTS.md` and git root, so the result would describe
-this repo as much as the fixture.
+this repo as much as the fixture. The fixture names in the table below are
+the real ones, as they are in the copy.
 
 ## Fixtures
 
@@ -60,11 +63,15 @@ this repo as much as the fixture.
 
 ```
 <provider>/<scenario>/
-  fixture.json     what to open and how to set it up
-  project/         the project tree, real file names
-  home/            the fake user home (optional)
+  fixture.json     what to open and how to set it up (real names)
+  project/         the project tree, stored names
+  home/            the fake user home (optional), stored names
   setup.mjs        optional setup step
 ```
+
+Paths in `fixture.json` use the real names (`home/.claude`, not
+`home/dot-claude`): they describe the copy, and the runner finds the stored
+form itself. So does `copyPart(fixture, "home/.claude", …)`.
 
 ```jsonc
 {
@@ -89,34 +96,64 @@ personal dir). State a CLI must produce goes in a setup step instead:
 `claude plugin` under the copied `CLAUDE_CONFIG_DIR`, because the CLI writes
 absolute paths and timestamps.
 
+## Stored names
+
+Every file or folder name under a fixture's `project/` or `home/` that starts
+with `.` is stored as `dot-` plus the rest, at any depth, with no list of
+special names:
+
+| In the copy | Stored here |
+|---|---|
+| `.claude/`, `.cursor/`, `.codex/`, `.agents/`, `.gemini/` … | `dot-claude/`, `dot-cursor/`, `dot-codex/`, `dot-agents/`, `dot-gemini/` … |
+| `.mcp.json`, `.env`, `.agentpov-root` | `dot-mcp.json`, `dot-env`, `dot-agentpov-root` |
+| a fixture's own `.gitignore` | `dot-gitignore` |
+
+The copy turns every `dot-X` back into `.X`, and does the same to the
+segments of symlink targets. This is what keeps the fixtures from being
+picked up in this repo: agents find config by folder name (`.claude/skills/`,
+`.cursor/agents/` …), and a fixture's `.gitignore` would apply to this repo.
+It follows that a real name starting with `dot-` cannot be stored (it would
+come back as `.…`); `fixture.json` paths that start a segment with `dot-` are
+rejected, and so is a copy that still has a `dot-` name. Instruction files
+whose names have no dot (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) keep their
+names; see below for what that means.
+
 ## What git would drop, and how each is kept
 
 - **Ignored files.** `fixtures/.gitignore` re-includes everything (`!*`). It is
   deeper than the repo's `.gitignore` (`.env*`, `dist/`, `out/`, `*.log` …),
-  `.git/info/exclude` and any global excludes file (one here ignores
-  `**/.claude/settings.local.json`), so it wins over all of them. Only
-  `.DS_Store` stays ignored, and the runner never copies it.
-- **A fixture's own `.gitignore`** would apply to this repo and could hide
-  fixture files (`secrets/`, `CLAUDE.local.md` …). Store it as
-  `.gitignore.fixture`; the runner renames it back on copy.
-- **`.git`.** A fixture cannot hold a repository; list the folder under `git`.
+  `.git/info/exclude` and any global excludes file, so it wins over all of
+  them. With the stored names nothing here matches those rules today (`.env`
+  and `.claude/settings.local.json` were the ones that did), but a fixture
+  may yet need a `*.log`, `dist/` or `out/` file, and global excludes differ
+  per machine, so it stays. Only `.DS_Store` stays ignored, and the runner
+  never copies it.
+- **A fixture's own `.gitignore`** is stored as `dot-gitignore`, so git does
+  not apply it to this repo.
+- **`.git`.** A fixture cannot hold a repository (nor a `dot-git`); list the
+  folder under `git`.
 - **Empty folders.** List them under `dirs`.
-- **Symlinks** are stored by git as links and copied as they are. They must be
-  relative and stay inside their `project/` or `home/` tree.
+- **Symlinks** are stored by git as links. They must be relative, name their
+  targets by stored names and stay inside their `project/` or `home/` tree;
+  the copy rewrites the target's `dot-` segments like any other name.
 - **Executable bits** are kept by git (`100755`) and by the copy.
 
-`pnpm fixture check` enforces all of it: every `fixture.json` is valid; every
-file on disk under `fixtures/` is in git's index with the mode it has on disk
-(nothing ignored or forgotten); no `.git` or bare `.gitignore` inside; every
-symlink is relative, inside its tree and not dangling; every placeholder is
-known and only in listed files; and every fixture copies out to a temp folder
-(setup skipped, since it may need an agent CLI), with its git folders, targets
-and resolved placeholders, and is deleted again. CI runs it.
+`pnpm fixture check` enforces all of it: every `fixture.json` is valid and
+uses real names; every file on disk under `fixtures/` is in git's index with
+the mode it has on disk (nothing ignored or forgotten); no name under
+`project/` or `home/` starts with `.`, and none is stored as a `.git`; every
+symlink is relative, names stored targets, stays inside its tree and is not
+dangling; every placeholder is known and only in listed files; and every
+fixture copies out to a temp folder (setup skipped, since it may need an
+agent CLI) with its git folders, targets and resolved placeholders, no
+`dot-` name left and every symlink resolving, and is deleted again. CI runs
+it.
 
 ## Keep fixture text inert
 
 These files sit in this repo, so an agent working here can read them, and
-some providers load them on their own (below). So:
+the instruction files keep their real names, so some providers load those on
+their own (below). So:
 
 - every instruction, rule, skill, subagent and command file says it is a test
   fixture and what it tests, and never asks an agent to do anything;
@@ -141,24 +178,26 @@ because a check or a seeded scenario depends on them:
 - the `FIXTURE.md` files of the seeded fixtures still say "Generated by
   …make-fixture.mjs".
 
-What an agent working in this repo would pick up from here without being
-told to, as agentpov's own resolver models it (`app-view.mjs` against this
-repo, not live sessions):
+What an agent working in this repo picks up from here, as agentpov's own
+resolver models it (`app-view.mjs`, not live sessions). Started at this
+repo's root, no provider lists anything under `fixtures/`: no skills,
+subagents, rules, hooks, MCP servers or instruction files. The config folders
+are stored as `dot-…`, so only names without a dot are still found:
 
-- **Claude Code** loads a nested `CLAUDE.md` (or `AGENTS.md` where there is no
-  CLAUDE.md), with its `@imports`, when it reads a file below it, and a nested
-  `.claude/skills/` when it reads or edits a file there. Reading
+- **Claude Code** loads a nested `CLAUDE.md`, `CLAUDE.local.md` (or
+  `AGENTS.md` where there is no CLAUDE.md), with its `@imports`, when it
+  reads a file below it: reading
   `claude-code/kitchen-sink/project/src/api/handler.ts` pulls in that
-  fixture's five instruction files and its skills (namespaced by directory),
-  including `hooked`, whose frontmatter hook would run (and log to this
-  repo's `.hooks.log`) only once it is invoked. Settings, hooks, rules and
-  `.mcp.json` come only from the folder Claude started in, never from here.
-- **Grok Build** finds nested skills and subagents anywhere in the project
-  (`.cursor/`, `.agents/`, `.claude/`, `.codex/` skill folders and agent
-  folders, scoped to their directory), so a session at this repo's root lists
-  about a hundred fixture skills and ten subagents, the ones under fixture
-  `home/` folders included. It also applies `AGENTS.md` and `.cursor/rules`
-  from a file's directory up to the repo root.
-- **Codex** reads `AGENTS.md` only from the repo root down to its working
-  directory, and **Antigravity** only at the workspace root; neither looks
-  inside `fixtures/` unless started there.
+  fixture's `CLAUDE.md`, `CLAUDE.local.md`, `docs/conventions.md` and
+  `src/api/CLAUDE.md`. Started inside a fixture's `project/`, it loads the
+  same from there down.
+- **Grok Build** applies `AGENTS.md` from a file's folder up to the repo
+  root, so reading a file in a fixture that has them (Grok Build,
+  Antigravity, Codex, `claude-code/agents-md`) pulls in that fixture's
+  `AGENTS.md` files.
+- **Antigravity** reads `AGENTS.md`/`GEMINI.md` (with their includes) only at
+  the folder it was started in, so only when started inside a fixture.
+- **Codex** reads `AGENTS.md` from the repo root down to the folder it was
+  started in, so only when started inside a fixture: in
+  `codex/trusted/project/repo/src` it loads that fixture's two marker files
+  (and its user config stays the real `~/.codex`).
