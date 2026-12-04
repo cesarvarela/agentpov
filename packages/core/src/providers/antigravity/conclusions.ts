@@ -241,6 +241,19 @@ function specifierPattern(specifier: string, root: string, homeDir: string): str
 }
 
 /**
+ * One per memory entry: does the selected folder itself add it on top of
+ * what the project root loads? Never, for Antigravity: its instructions come
+ * from the global config, the workspace folder and its parents up to the git
+ * root, the personal repo folder and plugins (`collectAgyRules` in
+ * `rules.ts`); it does not walk the directories below the workspace, so no
+ * instruction is loaded because of where the target sits. A rule whose globs
+ * hit the folder is still the workspace's, so it stays inherited.
+ */
+function addedByFolder(ctx: AgyResolved): boolean[] {
+  return ctx.memory.map(() => false);
+}
+
+/**
  * Whether `rule` is the rule behind one of the verdict rows: the same rule
  * (file, layer and text), not merely text that reads like the verdict's call.
  */
@@ -263,6 +276,7 @@ export function antigravityConclusions(ctx: AgyResolved, homeDir: string): Antig
       .filter((rule) => !behindVerdict(rule, verdicts)),
     ruleNotes: ctx.permissions.map((rule) => ruleNote(ctx.permissions, rule)),
     ruleAimsAtFolder: ruleAimsAtFolder(ctx, homeDir),
+    addedByFolder: addedByFolder(ctx),
     sessionChips: sessionChips(ctx),
     sandbox: {
       title: "Terminal sandbox",

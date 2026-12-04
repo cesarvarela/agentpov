@@ -327,6 +327,13 @@ export interface GrokBuildConclusions {
    * project root.
    */
   ruleAimsAtFolder: boolean[];
+  /**
+   * One per `memory` entry, same order: the selected folder itself adds this
+   * entry on top of what the project root loads (a nested `AGENTS.md` or `.cursor/rules` file loaded from a directory at or under the folder), so the folder view
+   * lists it under "added by this folder". Always false for a file target
+   * and for the project root.
+   */
+  addedByFolder: boolean[];
   /** Session-wide switches shown under the target's name. */
   sessionChips: SessionChip[];
   sandbox: Omit<SandboxText, "flags"> & { flags: [] };

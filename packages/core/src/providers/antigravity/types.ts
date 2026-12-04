@@ -377,6 +377,13 @@ export interface AntigravityConclusions {
    * project root.
    */
   ruleAimsAtFolder: boolean[];
+  /**
+   * One per `memory` entry, same order: the selected folder itself adds this
+   * entry on top of what the project root loads (never: Antigravity loads nothing because of where the target sits below the workspace), so the folder view
+   * lists it under "added by this folder". Always false for a file target
+   * and for the project root.
+   */
+  addedByFolder: boolean[];
   /** Session-wide switches shown under the target's name. */
   sessionChips: SessionChip[];
   sandbox: SandboxText;

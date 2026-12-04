@@ -24,9 +24,10 @@ snapshots alone.
   session chips, the sandbox panel title and rows, section headings with
   counts, per-row state labels (overridden, shadowed, disabled, ignored,
   matches this file/folder, needs approval), empty-state sentences and
-  diagnostics. Which rules match a selected folder is decided in core
-  (`conclusions.ruleAimsAtFolder`, pinned in the core snapshots too); the
-  screens only draw it.
+  diagnostics. Which rules match a selected folder and which instructions
+  the folder itself adds are decided in core (`conclusions.ruleAimsAtFolder`,
+  `conclusions.addedByFolder`, pinned in the core snapshots too); the screens
+  only draw them.
 - `markup.test.ts` → `__snapshots__/markup.<provider>.<target>.html` (and
   `markup.<provider>.empty.<target>.html`): the same fixtures, targets and
   `renderScreen` call as `screens.test.ts`, but the full

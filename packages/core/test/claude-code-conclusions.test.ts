@@ -9,7 +9,7 @@ import {
   verdictFor,
   winningRuleFor,
 } from "../src/providers/claude-code/conclusions.js";
-import { context, effective, rule } from "./context-fixture.js";
+import { context, effective, memory, rule } from "./context-fixture.js";
 
 // Moved from apps/desktop/test/renderer/derive.test.ts with the code.
 const claude = (overrides: Parameters<typeof context>[1] = {}) => context("claude-code", overrides);
@@ -169,5 +169,33 @@ describe("Claude Code deny rows", () => {
     expect(claudeCodeConclusions(ctx, "/h").denyRules).toEqual([
       { path: USER, layer: "user", rule: "Read(./src/a.ts)" },
     ]);
+  });
+});
+
+describe("instructions the folder adds", () => {
+  // Moved from the renderer's `splitFolderEntries`: the rule is Claude Code's.
+  const folder = claude().folder;
+  const entries = [
+    memory("claude-md", `${folder}/CLAUDE.md`),
+    memory("claude-md", `${folder}/src/CLAUDE.md`, { layer: "directory" }),
+    memory("claude-md", `${folder}/src/api/CLAUDE.md`, { layer: "directory" }),
+    memory("claude-md", `${folder}/src/api/v1/CLAUDE.md`, { layer: "directory" }),
+    memory("rule", `${folder}/.claude/rules/api.md`, { appliesToGlobs: ["src/api/**"] }),
+    memory("claude-md", `${folder}/src/apiary/CLAUDE.md`, { layer: "directory" }),
+    memory("claude-md", "/Users/me/.claude/CLAUDE.md", { layer: "user" }),
+  ];
+
+  it("flags directory files at or under the folder; ancestors and project rules are inherited", () => {
+    const ctx = claude({ file: `${folder}/src/api`, targetKind: "directory", memory: entries });
+    expect(claudeCodeConclusions(ctx, "/h").addedByFolder).toEqual([
+      false, false, true, true, false, false, false,
+    ]);
+  });
+
+  it("flags none for the project root or a file", () => {
+    const root = claude({ file: folder, targetKind: "directory", memory: entries });
+    expect(claudeCodeConclusions(root, "/h").addedByFolder).toEqual(entries.map(() => false));
+    const file = claude({ file: `${folder}/src/api/a.ts`, memory: entries });
+    expect(claudeCodeConclusions(file, "/h").addedByFolder).toEqual(entries.map(() => false));
   });
 });

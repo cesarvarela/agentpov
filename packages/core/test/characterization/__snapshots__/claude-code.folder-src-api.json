@@ -821,6 +821,17 @@
       false,
       false
     ],
+    "addedByFolder": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
     "sessionChips": [
       {
         "id": "permissionMode",

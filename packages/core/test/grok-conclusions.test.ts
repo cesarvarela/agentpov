@@ -7,7 +7,15 @@ import {
   verdictFor,
   winningRuleFor,
 } from "../src/providers/grok-build/conclusions.js";
-import { FOLDER, context, rule } from "./context-fixture.js";
+import type { GrokBuildMemoryEntry } from "../src/index.js";
+import { FOLDER, context, memory as anyMemory, rule } from "./context-fixture.js";
+
+/** A memory entry of a kind Grok Build has. */
+const memory = (
+  kind: GrokBuildMemoryEntry["kind"],
+  path: string,
+  extra: Partial<GrokBuildMemoryEntry> = {},
+): GrokBuildMemoryEntry => ({ ...anyMemory(kind, path), kind, ...extra });
 
 // Moved from apps/desktop/test/renderer/derive.test.ts with the code.
 describe("Grok Build conclusions", () => {
@@ -81,5 +89,48 @@ describe("Grok Build deny rows", () => {
       permissions: [rule("Read(src/a.ts)", "deny", { path: USER, layer: "user" })],
     });
     expect(grokBuildConclusions(ctx, "/Users/me").denyRules).toEqual([]);
+  });
+});
+
+describe("Grok Build instructions the folder adds", () => {
+  const entries = [
+    memory("rule", "/Users/me/.cursor/plugins/local/kit/rules/style.mdc", { layer: "user", plugin: "kit" }),
+    memory("agents-md", `${FOLDER}/AGENTS.md`),
+    memory("rule", `${FOLDER}/.cursor/rules/ts.mdc`, { appliesToGlobs: ["src/api/**/*.ts"] }),
+    memory("agents-md", `${FOLDER}/src/AGENTS.md`),
+    memory("rule", `${FOLDER}/src/.cursor/rules/src.mdc`),
+    memory("agents-md", `${FOLDER}/src/api/AGENTS.md`),
+    memory("rule", `${FOLDER}/src/api/.cursor/rules/api.mdc`),
+    memory("rule", `${FOLDER}/src/api/v1/.cursor/rules/nested/v1.mdc`),
+  ];
+
+  it("flags AGENTS.md and .cursor/rules read from the folder or below it", () => {
+    const ctx = context("grok-build", { file: `${FOLDER}/src/api`, targetKind: "directory", memory: entries });
+    expect(grokBuildConclusions(ctx, "/Users/me").addedByFolder).toEqual([
+      false, // plugin rule
+      false, // project root AGENTS.md
+      false, // root rule, however narrowly its globs point here
+      false, // an ancestor's AGENTS.md
+      false, // an ancestor's rule
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it("keeps the root's .cursor/rules inherited when the folder is .cursor/rules itself", () => {
+    const ctx = context("grok-build", {
+      file: `${FOLDER}/.cursor/rules`,
+      targetKind: "directory",
+      memory: [memory("rule", `${FOLDER}/.cursor/rules/ts.mdc`)],
+    });
+    expect(grokBuildConclusions(ctx, "/Users/me").addedByFolder).toEqual([false]);
+  });
+
+  it("flags none for the project root or a file", () => {
+    const root = context("grok-build", { file: FOLDER, targetKind: "directory", memory: entries });
+    expect(grokBuildConclusions(root, "/Users/me").addedByFolder).toEqual(entries.map(() => false));
+    const file = context("grok-build", { file: `${FOLDER}/src/api/a.ts`, memory: entries });
+    expect(grokBuildConclusions(file, "/Users/me").addedByFolder).toEqual(entries.map(() => false));
   });
 });

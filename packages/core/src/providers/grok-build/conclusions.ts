@@ -18,7 +18,7 @@ import type {
   VerdictRow,
 } from "../../kernel/types.js";
 import { patternAimsAtFolder } from "../../kernel/glob.js";
-import { relativeInside } from "../../kernel/paths.js";
+import { relativeInside, toPosix } from "../../kernel/paths.js";
 import type { GrokBuildConclusions, GrokBuildContext } from "./types.js";
 
 /** The resolved context the conclusions are drawn from. */
@@ -147,6 +147,42 @@ function specifierPattern(specifier: string, root: string, homeDir: string): str
 }
 
 /**
+ * The directory whose place below the project root loads `entry`: an
+ * `AGENTS.md`'s own folder, or the folder holding a project `.cursor/rules`
+ * file's `.cursor` (Grok Build reads both in every directory from the project
+ * root down to the target's, `scopeDirs` in `paths.ts`). Null for anything
+ * else (plugin rules), which does not depend on where the target sits.
+ */
+function scopeDirOf(entry: GrokResolved["memory"][number]): string | null {
+  if (entry.plugin) return null;
+  const path = toPosix(entry.path);
+  if (entry.kind === "agents-md") return path.slice(0, path.lastIndexOf("/"));
+  if (entry.kind === "rule" && entry.layer === "project") {
+    const at = path.lastIndexOf("/.cursor/rules/");
+    return at === -1 ? null : path.slice(0, at);
+  }
+  return null;
+}
+
+/**
+ * One per memory entry: does the selected folder itself add it on top of
+ * what the project root loads? An `AGENTS.md` or `.cursor/rules` file read
+ * from a directory at or under the folder: it is loaded because of where the
+ * target sits below the project root, and only for that part of the tree. A
+ * nested file between the project root and the folder is an ancestor's, so
+ * it is inherited; so is a root-level rule, however narrowly its globs point
+ * at this folder. All false for a file and for the project root.
+ */
+function addedByFolder(ctx: GrokResolved): boolean[] {
+  const below = ctx.targetKind === "directory" && ctx.file !== ctx.folder;
+  const folder = toPosix(ctx.file);
+  return ctx.memory.map((entry) => {
+    const dir = below ? scopeDirOf(entry) : null;
+    return dir !== null && relativeInside(dir, folder) !== null;
+  });
+}
+
+/**
  * Whether `rule` is the rule behind one of the verdict rows: the same rule
  * (file, layer and text), not merely text that reads like the verdict's call.
  */
@@ -171,6 +207,7 @@ export function grokBuildConclusions(ctx: GrokResolved, homeDir: string): GrokBu
       .filter((rule) => !behindVerdict(rule, verdicts)),
     ruleNotes: ctx.permissions.map(ruleNote),
     ruleAimsAtFolder: ruleAimsAtFolder(ctx, homeDir),
+    addedByFolder: addedByFolder(ctx),
     sessionChips: sessionChips(ctx),
     // The sandbox Grok Build reads is the CLI's `sandbox.mode`, not the
     // editor's, so it has no switches of its own to show.

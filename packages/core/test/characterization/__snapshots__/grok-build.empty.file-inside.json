@@ -84,6 +84,7 @@
     "denyRules": [],
     "ruleNotes": [],
     "ruleAimsAtFolder": [],
+    "addedByFolder": [],
     "sessionChips": [
       {
         "id": "permissionMode",

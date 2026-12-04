@@ -106,3 +106,23 @@ describe("Antigravity AGENTS.md note", () => {
     expect(ctx.conclusions.text.agentsMdNote).toBe("AGENTS.md");
   });
 });
+
+describe("Antigravity instructions the folder adds", () => {
+  it("flags none: nothing is loaded because of where the target sits", async () => {
+    const ctx = await resolveContext("/projects/acme", "src/api", {
+      agent: "antigravity",
+      fs: memfs({
+        "/projects/acme/AGENTS.md": "root",
+        // Antigravity does not walk below the workspace, so this is not loaded.
+        "/projects/acme/src/api/AGENTS.md": "nested",
+        "/projects/acme/src/api/x.ts": "",
+      }),
+      homeDir: "/Users/dev",
+      platform: "darwin",
+      targetKind: "directory",
+    });
+    if (ctx.agent !== "antigravity") throw new Error("not Antigravity");
+    expect(ctx.memory.map((entry) => entry.path)).toEqual(["/projects/acme/AGENTS.md"]);
+    expect(ctx.conclusions.addedByFolder).toEqual([false]);
+  });
+});

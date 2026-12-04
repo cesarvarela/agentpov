@@ -2,8 +2,9 @@ src/api/ folder
 Inherits the project root, plus what is listed first.
 CLI mode unrestricted ⟨approvalMode in acme/.cursor/cli.json⟩
 trust assumed trusted ⟨Project rules and hooks load when the workspace is trusted. This view assumes it is.⟩
-Instructions 0 added here · 8 inherited
-Nothing added by this folder.
+Instructions 1 added here · 7 inherited
+added by this folder
+Project ⟨loaded for this directory and its children⟩ acme/src/api/AGENTS.md AGENTS.md 23 B
 inherited
 User ⟨always applied⟩ ~/.cursor/plugins/local/review/rules/style.mdc 40 B
 Project ⟨loaded for the project⟩ acme/AGENTS.md AGENTS.md 28 B
@@ -12,7 +13,6 @@ Project ⟨only when @-mentioned in chat⟩ acme/.cursor/rules/manual.mdc 38 B
 Project ⟨Grok Build reads the description and pulls this in when it is relevant⟩ acme/.cursor/rules/migrations.mdc 71 B
 Project ⟨applied because this file matches its globs⟩ acme/.cursor/rules/py.mdc **/*.py 54 B
 Project ⟨applied because this file matches its globs⟩ acme/.cursor/rules/ts.mdc src/api/**/*.ts 60 B
-Project ⟨loaded for this directory and its children⟩ acme/src/api/AGENTS.md AGENTS.md 23 B
 Memory
 No memory files for this project.
 Permissions 2 for this folder · 2 inherited · of 7 rules
