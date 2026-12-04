@@ -581,13 +581,12 @@ const PROVIDER_NAMED = /claude|codex|antigravity|grok|gemini/i;
 /**
  * Count per file, relative to `apps/desktop/src`, of identifiers that name a
  * provider, outside a provider's own screen folder and the registry. Exact.
- * What is left is Claude's managed `claudeMd` key in the shared settings
- * viewer. Codex's TOML and hooks views live in its own screen folder
- * (`screens/codex/viewers/`), reached through the registry's `viewerFor`.
+ * None is left: the source pane's provider-specific views (Codex's TOML and
+ * hooks views, each provider's settings keys) live in the provider's own
+ * screen folder (`screens/<id>/viewers/`), reached through the registry's
+ * `viewerFor`.
  */
-const NAMED_IDENTIFIERS: Record<string, number> = {
-  "renderer/src/viewers/SettingsViewer.tsx": 8,
-};
+const NAMED_IDENTIFIERS: Record<string, number> = {};
 
 function namedIdentifiersInText(name: string, text: string): number {
   const kind = name.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;

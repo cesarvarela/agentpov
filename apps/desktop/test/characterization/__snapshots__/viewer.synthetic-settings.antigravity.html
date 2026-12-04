@@ -23,9 +23,6 @@ Bash
 <code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
 $CLAUDE_PROJECT_DIR/x.sh
 </code>
-<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
-open
-</button>
 </div>
 </div>
 <div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
@@ -33,9 +30,6 @@ open
 <code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
 ${CLAUDE_PROJECT_DIR}/x.sh
 </code>
-<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
-open
-</button>
 </div>
 <span class="text-om-muted text-[11px]">
 timeout 5s
@@ -150,39 +144,60 @@ Read(./.env)
 </code>
 </div>
 </div>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
 defaultMode
 </span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
 acceptEdits
 </span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-additionalDirectories
 </span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-../shared, /opt/data
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-disableBypassPermissionsMode
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-disable
-</span>
-</div>
-</div>
 </div>
 <div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+additionalDirectories
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+../shared
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+1
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+/opt/data
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+disableBypassPermissionsMode
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+disable
+</span>
+</span>
+</div>
 <div class="flex flex-col">
 <button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
@@ -211,83 +226,9 @@ true
 </section>
 <section class="flex flex-col gap-1.5 px-3 py-2">
 <h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Managed instructions
-</h3>
-<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
-<span class="text-om-muted text-[11px]">
-claudeMd · loaded ahead of user and project CLAUDE.md
-</span>
-<pre class="text-om-text font-mono text-[11px] leading-[16px] break-words whitespace-pre-wrap">
-Managed guidance
-for everyone
-</pre>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
 Session
 </h3>
 <div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-outputStyle
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-terse
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-autoMemoryEnabled
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-false
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-disableAllHooks
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-false
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-allowManagedHooksOnly
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-true
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-disableWorkflows
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-true
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-strictPluginOnlyCustomization
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-skills
-</span>
-</div>
-</div>
 <div class="rounded-[4px] border px-1.5 border-transparent">
 <div class="flex items-baseline gap-2 text-xs">
 <span class="text-om-muted shrink-0 truncate">
@@ -332,166 +273,6 @@ personal_customization_dir
 </section>
 <section class="flex flex-col gap-1.5 px-3 py-2">
 <h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Bash sandbox
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-enabled
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-true
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-filesystem.allowWrite
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-./build
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-network
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-{}
-</span>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Plugins
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-guard@official
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-enabled
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-old@official
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-disabled
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-odd@official
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-maybe
-</span>
-</div>
-</div>
-<div class="flex flex-col">
-<div class="flex flex-col">
-<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
-<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
-<path d="M6 4l4 4-4 4">
-</path>
-</svg>
-<span class="text-om-muted truncate">
-pluginConfigs
-</span>
-</button>
-<div class="flex flex-col pl-3">
-<div class="flex flex-col">
-<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
-<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
-<path d="M6 4l4 4-4 4">
-</path>
-</svg>
-<span class="text-om-muted truncate">
-guard@official
-</span>
-<span class="text-om-muted shrink-0">
-{1}
-</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-MCP
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-enableAllProjectMcpServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-true
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-enabledMcpjsonServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-github
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-disabledMcpjsonServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-legacy
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-allowedMcpServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-serverName github
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-deniedMcpServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-serverName evil
-</span>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
 Env
 </h3>
 <div class="flex flex-col gap-0.5">
@@ -521,6 +302,321 @@ API_TOKEN
 Other
 </h3>
 <div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+claudeMd
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Managed guidance
+for everyone
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+sandbox
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+enabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+filesystem
+</span>
+<span class="text-om-muted shrink-0">
+{1}
+</span>
+</button>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+network
+</span>
+<span class="text-om-muted shrink-0">
+{0}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+enabledPlugins
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+guard@official
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+old@official
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+odd@official
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+maybe
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+pluginConfigs
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+guard@official
+</span>
+<span class="text-om-muted shrink-0">
+{1}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+enableAllProjectMcpServers
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+enabledMcpjsonServers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+github
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+disabledMcpjsonServers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+legacy
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+allowedMcpServers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+0
+</span>
+<span class="text-om-muted shrink-0">
+{1}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+deniedMcpServers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+0
+</span>
+<span class="text-om-muted shrink-0">
+{1}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+outputStyle
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+terse
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+autoMemoryEnabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+disableAllHooks
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+allowManagedHooksOnly
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+disableWorkflows
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+strictPluginOnlyCustomization
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+skills
+</span>
+</span>
+</div>
+</div>
+</div>
 <div class="flex flex-col">
 <button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
@@ -573,9 +669,6 @@ Bash
 <code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
 $CLAUDE_PROJECT_DIR/x.sh
 </code>
-<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
-open
-</button>
 </div>
 </div>
 <div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 border-om-border bg-om-bg">
@@ -583,9 +676,6 @@ open
 <code class="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
 ${CLAUDE_PROJECT_DIR}/x.sh
 </code>
-<button type="button" class="text-om-muted hover:text-om-text shrink-0 cursor-pointer text-[11px] underline">
-open
-</button>
 </div>
 <span class="text-om-muted text-[11px]">
 timeout 5s
@@ -700,39 +790,60 @@ Read(./.env)
 </code>
 </div>
 </div>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
+<div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
 defaultMode
 </span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
 acceptEdits
 </span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-additionalDirectories
 </span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-../shared, /opt/data
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-disableBypassPermissionsMode
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-disable
-</span>
-</div>
-</div>
 </div>
 <div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+additionalDirectories
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+../shared
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+1
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+/opt/data
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+disableBypassPermissionsMode
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+disable
+</span>
+</span>
+</div>
 <div class="flex flex-col">
 <button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
@@ -761,83 +872,9 @@ true
 </section>
 <section class="flex flex-col gap-1.5 px-3 py-2">
 <h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Managed instructions
-</h3>
-<div class="flex flex-col gap-1 rounded-md border px-2 py-1.5 bg-om-amber/12 border-om-amber">
-<span class="text-om-muted text-[11px]">
-claudeMd · loaded ahead of user and project CLAUDE.md
-</span>
-<pre class="text-om-text font-mono text-[11px] leading-[16px] break-words whitespace-pre-wrap">
-Managed guidance
-for everyone
-</pre>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
 Session
 </h3>
 <div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-outputStyle
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-terse
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-autoMemoryEnabled
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-false
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-disableAllHooks
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-false
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-allowManagedHooksOnly
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-true
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-disableWorkflows
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-true
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-strictPluginOnlyCustomization
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-skills
-</span>
-</div>
-</div>
 <div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
 <div class="flex items-baseline gap-2 text-xs">
 <span class="text-om-muted shrink-0 truncate">
@@ -882,166 +919,6 @@ personal_customization_dir
 </section>
 <section class="flex flex-col gap-1.5 px-3 py-2">
 <h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Bash sandbox
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-enabled
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-true
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-filesystem.allowWrite
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-./build
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-network
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-{}
-</span>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Plugins
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-guard@official
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-enabled
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-old@official
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-disabled
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-odd@official
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-maybe
-</span>
-</div>
-</div>
-<div class="flex flex-col">
-<div class="flex flex-col">
-<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
-<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
-<path d="M6 4l4 4-4 4">
-</path>
-</svg>
-<span class="text-om-muted truncate">
-pluginConfigs
-</span>
-</button>
-<div class="flex flex-col pl-3">
-<div class="flex flex-col">
-<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
-<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
-<path d="M6 4l4 4-4 4">
-</path>
-</svg>
-<span class="text-om-muted truncate">
-guard@official
-</span>
-<span class="text-om-muted shrink-0">
-{1}
-</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-MCP
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-enableAllProjectMcpServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-true
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-enabledMcpjsonServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-github
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-disabledMcpjsonServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-legacy
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-allowedMcpServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-serverName github
-</span>
-</div>
-</div>
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-deniedMcpServers
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-serverName evil
-</span>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
 Env
 </h3>
 <div class="flex flex-col gap-0.5">
@@ -1071,6 +948,321 @@ API_TOKEN
 Other
 </h3>
 <div class="flex flex-col">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+claudeMd
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+Managed guidance
+for everyone
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+sandbox
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+enabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+filesystem
+</span>
+<span class="text-om-muted shrink-0">
+{1}
+</span>
+</button>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+network
+</span>
+<span class="text-om-muted shrink-0">
+{0}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+enabledPlugins
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+guard@official
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+old@official
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+odd@official
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+maybe
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+pluginConfigs
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+guard@official
+</span>
+<span class="text-om-muted shrink-0">
+{1}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+enableAllProjectMcpServers
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+enabledMcpjsonServers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+github
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+disabledMcpjsonServers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+legacy
+</span>
+</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+allowedMcpServers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+0
+</span>
+<span class="text-om-muted shrink-0">
+{1}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+deniedMcpServers
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform ">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+0
+</span>
+<span class="text-om-muted shrink-0">
+{1}
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+outputStyle
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+terse
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+autoMemoryEnabled
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+disableAllHooks
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+false
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+allowManagedHooksOnly
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+disableWorkflows
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+true
+</span>
+</span>
+</div>
+<div class="flex flex-col">
+<button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
+<path d="M6 4l4 4-4 4">
+</path>
+</svg>
+<span class="text-om-muted truncate">
+strictPluginOnlyCustomization
+</span>
+</button>
+<div class="flex flex-col pl-3">
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+0
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+skills
+</span>
+</span>
+</div>
+</div>
+</div>
 <div class="flex flex-col">
 <button type="button" class="flex cursor-pointer items-center gap-1 text-left font-mono text-[11px] leading-[18px]">
 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="text-om-muted size-3 shrink-0 transition-transform rotate-90">
@@ -1102,42 +1294,6 @@ nested
 <div class="divide-om-border/60 flex flex-col divide-y">
 <section class="flex flex-col gap-1.5 px-3 py-2">
 <h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Session
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 border-transparent">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-outputStyle
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-terse
-</span>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Plugins
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="flex flex-col">
-<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
-<span class="text-om-muted shrink-0">
-pluginConfigs
-</span>
-<span class="min-w-0 flex-1">
-<span class="text-om-text break-words">
-plain
-</span>
-</span>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
 Other
 </h3>
 <div class="flex flex-col">
@@ -1226,6 +1382,26 @@ guard@official
 </span>
 </div>
 </div>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+pluginConfigs
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+plain
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+outputStyle
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+terse
+</span>
+</span>
 </div>
 </div>
 </section>
@@ -1235,42 +1411,6 @@ guard@official
 <div class="divide-om-border/60 flex flex-col divide-y">
 <section class="flex flex-col gap-1.5 px-3 py-2">
 <h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Session
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="rounded-[4px] border px-1.5 bg-om-amber/12 border-om-amber">
-<div class="flex items-baseline gap-2 text-xs">
-<span class="text-om-muted shrink-0 truncate">
-outputStyle
-</span>
-<span class="text-om-text min-w-0 flex-1 font-mono text-[11px] break-words">
-terse
-</span>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
-Plugins
-</h3>
-<div class="flex flex-col gap-0.5">
-<div class="flex flex-col">
-<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
-<span class="text-om-muted shrink-0">
-pluginConfigs
-</span>
-<span class="min-w-0 flex-1">
-<span class="text-om-text break-words">
-plain
-</span>
-</span>
-</div>
-</div>
-</div>
-</section>
-<section class="flex flex-col gap-1.5 px-3 py-2">
-<h3 class="text-om-muted text-[11px] tracking-[0.06em] uppercase">
 Other
 </h3>
 <div class="flex flex-col">
@@ -1359,6 +1499,26 @@ guard@official
 </span>
 </div>
 </div>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+pluginConfigs
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+plain
+</span>
+</span>
+</div>
+<div class="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
+<span class="text-om-muted shrink-0">
+outputStyle
+</span>
+<span class="min-w-0 flex-1">
+<span class="text-om-text break-words">
+terse
+</span>
+</span>
 </div>
 </div>
 </section>

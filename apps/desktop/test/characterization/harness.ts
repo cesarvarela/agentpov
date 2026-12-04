@@ -14,7 +14,6 @@ import { CodexContextView, codexRowViewer } from "../../src/renderer/src/screens
 import { ProviderScreen as ContextView, viewerFor } from "../../src/renderer/src/screens/registry";
 import type { AgentContext as ScreenContext } from "@agentpov/core";
 import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
-import { SettingsViewer } from "../../src/renderer/src/viewers/SettingsViewer";
 import { memfs } from "../../../../packages/core/test/memfs";
 import type {
   CharacterizationFixture,
@@ -101,7 +100,10 @@ export function renderMcpViewer(
   );
 }
 
-/** Static markup of the settings viewer (hook cards) for one file, read with `readHooks`. */
+/**
+ * Static markup of the settings viewer (hook cards) for one file, read with
+ * `readHooks`: the settings view of the provider whose reader it is.
+ */
 export function renderSettingsViewer(
   readHooks: FileRoute["readHooks"],
   path: string,
@@ -109,8 +111,13 @@ export function renderSettingsViewer(
   folder: string,
   homeDir: string,
 ): string {
+  const owner = (Object.keys(providerFiles) as AgentId[]).find(
+    (id) => readHooks !== undefined && providerFiles[id].readHooks === readHooks,
+  );
+  const shown = owner ? viewerFor({ kind: "settings", owner }) : null;
+  if (!shown) throw new Error(`no provider's settings view reads hooks with this reader (${path})`);
   return renderToStaticMarkup(
-    createElement(SettingsViewer, { path, content, folder, homeDir, readHooks, onOpenPath: noop }),
+    createElement(shown.Viewer, { path, content, folder, homeDir, readHooks, onOpenPath: noop }),
   );
 }
 

@@ -50,11 +50,13 @@ snapshots alone.
     provider declares each mark.
   - `hooks.<case>.txt`: the case provider's `readHooks` and the reader the
     path's owner gives under another view (both on `{ hooks }` alone), and the
-    visible text of `SettingsViewer` with the case provider's reader, for
+    visible text of the case provider's settings view (its own keys over the
+    shared `SettingsViewer`, from `screens/<id>/viewers/` through the
+    registry's `viewerFor`) with its reader, for
     Claude grouped, Claude malformed group, Claude plugin `hooks.json`,
     Antigravity flat, Antigravity named groups, Antigravity plugin, Grok flat,
     Grok plugin; for Codex `hooks.json`, which has no settings reader, the
-    `codex-hooks` viewer's text.
+    text of the `codex-hooks` view (Codex's own, in `screens/codex/viewers/`).
   - `mcp.<provider>.<file>.txt`: visible text of `McpViewer` for each provider's
     MCP files, with the owner's reader, each fixture including a
     `disabled: true` server where the provider has one.
@@ -71,9 +73,12 @@ snapshots alone.
     row naming a rule, a hook command, setting keys, a plugin and a sandbox
     key, pinning the highlight markup;
   - `viewer.synthetic-settings.<owner>.html`: a made-up settings file holding
-    every key the settings viewer places, and one with each key in the wrong
-    shape, at a path each `settings`-owning provider claims, plain and with
-    matches.
+    every key the settings viewer placed before each provider got its own
+    settings keys, and one with each key in the wrong shape, at a path each
+    `settings`-owning provider claims, plain and with matches. A key the owner
+    does not read falls through to Other (a `permissions.*` one to the
+    Permissions tree), and a project-folder variable it does not set opens
+    nothing.
 
 `visibleText` (harness.ts): tags stripped, whitespace collapsed, one line per
 block element; text with a `line-through` class is written `~~text~~`; each
@@ -84,14 +89,14 @@ the instruction loading mode, session-chip provenance, the verdict's full
 `Tool(path)` call, sandbox reasons.
 
 No component needed a stub: the provider screens (through
-`screens/registry`), `CodexContextView`, the kit sections and rows,
-`McpViewer` and `SettingsViewer` all render with `renderToStaticMarkup` in the
+`screens/registry`), `CodexContextView`, the kit sections and rows and every
+source-pane view (shared or a provider's own) all render with `renderToStaticMarkup` in the
 node environment without `window.agentpov`.
 
 ## Not pinned here
 
 - Antigravity named hook groups: the readers are given `{ hooks }` alone, which
-  holds none, so the groups are pinned only through the `SettingsViewer` text
+  holds none, so the groups are pinned only through the settings view's text
   in `hooks.antigravity-named-groups.txt` (and in core,
   `antigravity-files.test.ts`).
 - Codex declares MCP servers in TOML, so there is no Codex `McpViewer` case.

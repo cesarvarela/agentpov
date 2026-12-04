@@ -9,10 +9,10 @@ import type { AgentContext, AgentId } from "@agentpov/core";
 import type { FileRoute } from "@agentpov/core/files";
 
 import { sharedViewers, type SourceViewer } from "../viewers";
-import { AntigravityScreen } from "./antigravity";
-import { ClaudeCodeScreen } from "./claude-code";
+import { AntigravityScreen, antigravityViewers } from "./antigravity";
+import { ClaudeCodeScreen, claudeCodeViewers } from "./claude-code";
 import { CodexScreen, codexViewers } from "./codex";
-import { GrokBuildScreen } from "./grok-build";
+import { GrokBuildScreen, grokBuildViewers } from "./grok-build";
 import type { ScreenProps } from "./types";
 
 export type { ScreenProps } from "./types";
@@ -59,16 +59,21 @@ export function ProviderScreen({
 }
 
 /** Each provider's own source-pane views, by the kind its files are routed as. */
-const OWN_VIEWERS: { readonly [Id in AgentId]?: Readonly<Partial<Record<string, SourceViewer>>> } = {
+const OWN_VIEWERS: { readonly [Id in AgentId]: Readonly<Partial<Record<string, SourceViewer>>> } = {
+  "claude-code": claudeCodeViewers,
   codex: codexViewers,
+  antigravity: antigravityViewers,
+  "grok-build": grokBuildViewers,
 };
 
 /**
  * How the source pane shows a file routed as `route`: its owner's own view
- * of the kind, else the shared one; `null` for plain text.
+ * of the kind, else the shared one; `null` for plain text. A `settings` file
+ * always has an owner, and only its owner knows which keys it reads, so
+ * there is no shared settings view.
  */
 export function viewerFor(route: Pick<FileRoute, "kind" | "owner">): SourceViewer | null {
   if (route.kind === "text") return null;
-  const own = route.owner ? OWN_VIEWERS[route.owner]?.[route.kind] : undefined;
+  const own = route.owner ? OWN_VIEWERS[route.owner][route.kind] : undefined;
   return own ?? sharedViewers[route.kind] ?? null;
 }
