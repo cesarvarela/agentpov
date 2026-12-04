@@ -91,23 +91,26 @@ function hookRows<H extends HookItem>(
 }
 
 /**
- * The file view's Hooks panel: the hooks that fire on an edit of the target,
- * with the provider's words for which hooks those are and for none.
+ * The file view's Hooks panel: the hooks that fire on an edit of the target
+ * (`firesOnEdit`), with the provider's words for which hooks those are and
+ * for none.
  */
-export function FileHooksPanel<H extends HookItem>({
+export function FileHooksPanel<H extends HookItem & { firesOnEdit: boolean }>({
   scope,
   empty,
-  hooks,
+  hooks: all,
   describe,
   env,
 }: {
   /** Which hooks are listed, e.g. `on Edit of this path`. */
   scope: string;
   empty: string;
+  /** Every hook; only those that fire on an edit of the target are listed. */
   hooks: readonly H[];
   describe: (hook: H) => HookView;
   env: RowEnv;
 }) {
+  const hooks = all.filter((hook) => hook.firesOnEdit);
   const disabled = hooks.filter((hook) => hook.disabled).length;
   return (
     <Panel

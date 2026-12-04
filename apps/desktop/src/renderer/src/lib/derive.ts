@@ -56,10 +56,44 @@ export function fileTitle(file: string, folder: string, homeDir: string) {
   };
 }
 
-/** The folder view's title: the root's own name, or the folder's path in the project. */
+/**
+ * The file view's header, as `FileScreen` takes it (the name opens the file's
+ * source), and the target as the verdict calls name it.
+ */
+export function fileHeader(
+  file: string,
+  folder: string,
+  homeDir: string,
+  activeSourceKey: string | null,
+  onOpenSource: (target: SourceTarget) => void,
+) {
+  const title = fileTitle(file, folder, homeDir);
+  const key = `file:${file}`;
+  return {
+    /** Project-relative path, as `Tool(path)` calls name the target. */
+    subject: title.rel,
+    header: {
+      dir: title.dir,
+      name: title.name,
+      nameTitle: title.rel,
+      active: activeSourceKey === key,
+      onOpen: () => onOpenSource({ key, path: file }),
+      language: title.language,
+    },
+  };
+}
+
+/**
+ * The folder view's title, as `FolderScreen` takes it: the root's own name, or
+ * the folder's path in the project, with the full path as the tooltip.
+ */
 export function folderTitle(folder: string, target: string, homeDir: string) {
   const isRoot = target === folder;
-  return { isRoot, label: isRoot ? basename(folder) : displayPath(target, folder, homeDir) };
+  return {
+    isRoot,
+    label: isRoot ? basename(folder) : displayPath(target, folder, homeDir),
+    title: target,
+  };
 }
 
 /** Short form of the folder the first memory file sits in, or null with none. */
@@ -93,6 +127,19 @@ export function splitFolderEntries<T extends ConfigSource>(
     (isOwn ? own : inherited).push(entry);
   }
   return { own, inherited };
+}
+
+/**
+ * The folder view's instruction split: the root sees one undivided list; a
+ * subfolder leads with what it adds on top of the root (`splitFolderEntries`)
+ * and shows the rest as inherited.
+ */
+export function folderInstructionSplit<T extends ConfigSource>(
+  entries: readonly T[],
+  target: string,
+  isRoot: boolean,
+): { own: T[]; inherited: T[] } {
+  return isRoot ? { own: [], inherited: [...entries] } : splitFolderEntries(entries, target);
 }
 
 /**

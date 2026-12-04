@@ -7,20 +7,23 @@ import {
   McpServersPanel,
   MemoryPanel,
   OutputStylesPanel,
+  pluginListsOf,
   PluginsPanel,
   SandboxSection,
+  serverStatus,
   SessionChipRow,
   SkillsPanel,
+  stateCounts,
   SubagentsPanel,
   WorkflowsPanel,
 } from "../../kit";
 import { FolderScreen, ScreenFooter } from "../../frame";
 import {
+  folderInstructionSplit,
   folderTitle,
   memoryDir,
   ruleTargetsFolder,
   screenEnv,
-  splitFolderEntries,
 } from "../../lib/derive";
 import type { ScreenProps } from "../types";
 import {
@@ -28,11 +31,11 @@ import {
   hookView,
   instructionEntries,
   instructionRow,
-  mcpOffParts,
-  mcpStatus,
+  MCP_NOTE_STATES,
+  MCP_OFF_STATES,
+  MCP_PLAIN_STATES,
   memoryEntries,
   outputStyleRow,
-  pluginLists,
   pluginOrigin,
   SKILL_SOURCE_LABEL,
   SKILL_SOURCE_ORDER,
@@ -57,23 +60,19 @@ export function FolderView({
   target: string;
 }) {
   const env = screenEnv(folder, homeDir, activeSourceKey, onOpenSource);
-  const { isRoot, label } = folderTitle(folder, target, homeDir);
+  const title = folderTitle(folder, target, homeDir);
+  const { isRoot } = title;
   const showEmptyMemory = context?.conclusions.showEmptyMemory ?? NO_CONTEXT_TEXT.showEmptyMemory;
 
   // Same split as the file view: CLAUDE.md and its imports here, memory files
-  // in their own panel. Root sees one undivided list; a subfolder leads with
-  // what it adds on top of the root and shows the rest as inherited.
+  // in their own panel.
   const instructions = context ? instructionEntries(context) : [];
-  const split = isRoot
-    ? { own: [], inherited: instructions }
-    : splitFolderEntries(instructions, target);
+  const split = folderInstructionSplit(instructions, target, isRoot);
   const memory = context ? memoryEntries(context) : [];
 
   return (
     <FolderScreen
-      isRoot={isRoot}
-      label={label}
-      title={target}
+      {...title}
       rootIntro={context?.conclusions.text.folderIntro ?? NO_CONTEXT_TEXT.folderIntro}
       chips={
         context ? (
@@ -96,9 +95,12 @@ export function FolderView({
         render={(entry, link) => instructionRow(entry, link, env)}
       />
 
-      {showEmptyMemory || memory.length > 0 ? (
-        <MemoryPanel dir={memoryDir(memory, homeDir)} entries={memory} env={env} />
-      ) : null}
+      <MemoryPanel
+        dir={memoryDir(memory, homeDir)}
+        entries={memory}
+        showEmpty={showEmptyMemory}
+        env={env}
+      />
 
       <FolderPermissionsPanel
         isRoot={isRoot}
@@ -128,7 +130,7 @@ export function FolderView({
           isRoot={isRoot}
           plugins={context.plugins}
           origin={pluginOrigin}
-          lists={pluginLists(context)}
+          lists={pluginListsOf(context)}
           env={env}
         />
       ) : null}
@@ -150,8 +152,8 @@ export function FolderView({
       <McpServersPanel
         isRoot={isRoot}
         servers={context?.mcpServers ?? []}
-        off={mcpOffParts(context?.mcpServers ?? [])}
-        status={mcpStatus}
+        off={stateCounts(context?.mcpServers ?? [], MCP_NOTE_STATES)}
+        status={(server) => serverStatus(server, MCP_OFF_STATES, MCP_PLAIN_STATES)}
         env={env}
       />
 

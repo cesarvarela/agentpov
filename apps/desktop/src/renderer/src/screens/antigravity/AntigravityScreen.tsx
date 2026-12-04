@@ -7,45 +7,37 @@ import {
   FolderHooksPanel,
   FolderInstructionsPanel,
   FolderPermissionsPanel,
+  layerOrPluginHookView,
   McpServersPanel,
   MemoryPanel,
   OutputStylesPanel,
+  pluginListsOf,
   PluginsPanel,
   SandboxSection,
+  serverStatus,
   SessionChipRow,
   SkillsPanel,
+  stateCounts,
   SubagentsPanel,
 } from "../../kit";
 import { FileScreen, FolderScreen, ScreenFooter, TargetViews } from "../../frame";
 import {
-  fileTitle,
+  fileHeader,
+  folderInstructionSplit,
   folderTitle,
   ruleTargetsFolder,
   screenEnv,
-  splitFolderEntries,
-  type ScreenEnv,
 } from "../../lib/derive";
 import type { ScreenProps } from "../types";
 import {
-  hookView,
   instructionRow,
   isInstructionFile,
-  mcpOffParts,
-  mcpStatus,
-  pluginLists,
+  MCP_OFF_STATES,
   pluginOrigin,
   SKILL_SOURCE_ORDER,
 } from "./entries";
 
 type ViewProps = Omit<ScreenProps<AntigravityContext>, "target">;
-
-/**
- * Antigravity has no memory files, so its Memory panel only ever shows empty,
- * and only when its conclusions ask for it.
- */
-function EmptyMemoryPanel({ context, env }: { context: AntigravityContext; env: ScreenEnv }) {
-  return context.conclusions.showEmptyMemory ? <MemoryPanel dir={null} entries={[]} env={env} /> : null;
-}
 
 /** Everything that shapes Antigravity's next tool call on one file. */
 function FileView({
@@ -59,18 +51,12 @@ function FileView({
   onOpenSource,
 }: ViewProps & { file: string }) {
   const env = screenEnv(folder, homeDir, activeSourceKey, onOpenSource);
-  const title = fileTitle(file, folder, homeDir);
+  const { header, subject } = fileHeader(file, folder, homeDir, activeSourceKey, onOpenSource);
   const { conclusions } = context;
-  const sourceKey = `file:${file}`;
 
   return (
     <FileScreen
-      dir={title.dir}
-      name={title.name}
-      nameTitle={title.rel}
-      active={activeSourceKey === sourceKey}
-      onOpen={() => onOpenSource({ key: sourceKey, path: file })}
-      language={title.language}
+      {...header}
       detail={detail}
       chips={
         <SessionChipRow conclusions={conclusions} note={context.effective.permissionMode.note} env={env} />
@@ -87,7 +73,8 @@ function FileView({
         render={(entry, link) => instructionRow(entry, link, env)}
       />
 
-      <EmptyMemoryPanel context={context} env={env} />
+      {/* No memory files: the panel shows empty, and only when the conclusions ask. */}
+      <MemoryPanel dir={null} entries={[]} showEmpty={conclusions.showEmptyMemory} env={env} />
 
       <FilePermissionsPanel
         loading={loading}
@@ -95,7 +82,7 @@ function FileView({
           conclusions,
           rules: context.permissions,
           settings: context.settings,
-          subject: title.rel,
+          subject,
         }}
         env={env}
       />
@@ -105,8 +92,8 @@ function FileView({
       <FileHooksPanel
         scope={conclusions.text.editHooks}
         empty={conclusions.text.noEditHooks}
-        hooks={context.hooks.filter((hook) => hook.firesOnEdit)}
-        describe={hookView}
+        hooks={context.hooks}
+        describe={layerOrPluginHookView}
         env={env}
       />
 
@@ -130,19 +117,14 @@ function FolderView({
   onOpenSource,
 }: Omit<ViewProps, "detail"> & { target: string }) {
   const env = screenEnv(folder, homeDir, activeSourceKey, onOpenSource);
-  const { isRoot, label } = folderTitle(folder, target, homeDir);
+  const title = folderTitle(folder, target, homeDir);
+  const { isRoot } = title;
   const { conclusions } = context;
-  // Root sees one undivided list; a subfolder leads with what it adds on top
-  // of the root and shows the rest as inherited.
-  const split = isRoot
-    ? { own: [], inherited: context.memory }
-    : splitFolderEntries(context.memory, target);
+  const split = folderInstructionSplit(context.memory, target, isRoot);
 
   return (
     <FolderScreen
-      isRoot={isRoot}
-      label={label}
-      title={target}
+      {...title}
       rootIntro={conclusions.text.folderIntro}
       chips={
         <SessionChipRow conclusions={conclusions} note={context.effective.permissionMode.note} env={env} />
@@ -159,7 +141,7 @@ function FolderView({
         render={(entry, link) => instructionRow(entry, link, env)}
       />
 
-      <EmptyMemoryPanel context={context} env={env} />
+      <MemoryPanel dir={null} entries={[]} showEmpty={conclusions.showEmptyMemory} env={env} />
 
       <FolderPermissionsPanel
         isRoot={isRoot}
@@ -172,13 +154,13 @@ function FolderView({
 
       <SandboxSection sandbox={context.sandbox} text={conclusions.sandbox} targetKind="directory" env={env} />
 
-      <FolderHooksPanel isRoot={isRoot} hooks={context.hooks} describe={hookView} env={env} />
+      <FolderHooksPanel isRoot={isRoot} hooks={context.hooks} describe={layerOrPluginHookView} env={env} />
 
       <PluginsPanel
         isRoot={isRoot}
         plugins={context.plugins}
         origin={pluginOrigin}
-        lists={pluginLists(context)}
+        lists={pluginListsOf(context)}
         env={env}
       />
 
@@ -195,8 +177,8 @@ function FolderView({
       <McpServersPanel
         isRoot={isRoot}
         servers={context.mcpServers}
-        off={mcpOffParts(context.mcpServers)}
-        status={mcpStatus}
+        off={stateCounts(context.mcpServers, MCP_OFF_STATES)}
+        status={(server) => serverStatus(server, MCP_OFF_STATES)}
         env={env}
       />
 

@@ -1,26 +1,16 @@
 /**
  * What Antigravity's screen decides about its entries before the kit draws
  * them: which instruction files count as files, an instruction's shape and
- * note, a hook's badge, an MCP state's pill, a plugin's origin, and the
- * order skill sources are grouped in.
+ * note, which MCP states keep a server out, a plugin's origin, and the order
+ * skill sources are grouped in.
  */
 import type {
-  AntigravityContext,
-  AntigravityHookEntry,
-  AntigravityMcpServerEntry,
   AntigravityMemoryEntry,
   AntigravityPluginEntry,
   AntigravitySkillSource,
 } from "@agentpov/core";
 
-import {
-  InstructionItemRow,
-  layerLabel,
-  type HookView,
-  type McpServerStatus,
-  type PluginContributionLists,
-  type RowLink,
-} from "../../kit";
+import { InstructionItemRow, type RowLink } from "../../kit";
 import type { ScreenEnv } from "../../lib/derive";
 
 /**
@@ -61,44 +51,10 @@ export function isInstructionFile(entry: AntigravityMemoryEntry): boolean {
 /** Skill sources in the order they are grouped, highest precedence first. */
 export const SKILL_SOURCE_ORDER: AntigravitySkillSource[] = ["personal", "project", "plugin"];
 
-/** A deny pill for a server turned off in its `mcp_config.json`. */
-export function mcpStatus(server: AntigravityMcpServerEntry): McpServerStatus {
-  const off = server.state === "disabled";
-  return {
-    off,
-    pill: off ? { tone: "deny", text: server.state, title: server.reason } : null,
-  };
-}
-
-/** `[count, label]` for the servers that will not start. */
-export function mcpOffParts(servers: AntigravityMcpServerEntry[]): [number, string][] {
-  return [[servers.filter((server) => server.state === "disabled").length, "disabled"]];
-}
-
-/**
- * A config folder's hook reads as its layer; a plugin's by its plugin, with
- * core's note on when it is registered.
- */
-export function hookView(hook: AntigravityHookEntry): HookView {
-  return {
-    badge: hook.source === "plugin" ? "plugin" : layerLabel(hook.layer),
-    origin: hook.source === "plugin" ? (hook.plugin ? `plugin ${hook.plugin}` : "plugin") : null,
-    scope: hook.note ?? null,
-  };
-}
+/** MCP states that keep a server from starting: turned off in its `mcp_config.json`. */
+export const MCP_OFF_STATES = ["disabled"] as const;
 
 /** A marketplace plugin by its marketplace; the rest are plugin folders. */
 export function pluginOrigin(plugin: AntigravityPluginEntry): string {
   return plugin.origin === "marketplace" ? (plugin.marketplace ?? "marketplace") : "directory";
-}
-
-/** Every list a plugin can contribute to. */
-export function pluginLists(context: AntigravityContext): PluginContributionLists {
-  return {
-    rules: context.memory,
-    skills: context.skills,
-    agents: context.agents,
-    hooks: context.hooks,
-    mcpServers: context.mcpServers,
-  };
 }

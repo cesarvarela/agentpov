@@ -1,14 +1,13 @@
 /**
  * What Claude Code's screen decides about its entries before the kit draws
  * them: which memory entries are instructions and which are memory, an
- * instruction's shape and note, a hook's badge and scope, an MCP state's
- * pill, a plugin's origin, skill source labels, and the output style and
- * workflow rows.
+ * instruction's shape and note, a hook's badge and scope, which MCP states
+ * keep a server out, a plugin's origin, skill source labels, and the output
+ * style and workflow rows.
  */
 import type {
   ContextConclusions,
   HookEntry,
-  McpServerEntry,
   MemoryEntry,
   OutputStyleEntry,
   PluginEntry,
@@ -23,11 +22,11 @@ import {
   InlineTextRow,
   InstructionItemRow,
   layerLabel,
+  layerOrPluginHookView,
   NamedEntryRow,
   offState,
+  pluginListsOf,
   type HookView,
-  type McpServerStatus,
-  type PluginContributionLists,
   type PluginContributions,
   type RowLink,
 } from "../../kit";
@@ -105,49 +104,34 @@ export const SKILL_SOURCE_ORDER: SkillSource[] = [
 ];
 
 /**
- * A deny pill for a server Claude Code would not load — `disabled` by a
- * settings list, or `blocked` by managed policy whatever the approval says —
- * and a plain badge for one it would have to ask about first.
+ * MCP states Claude Code will not start a server in: `disabled` by a
+ * settings list, or `blocked` by managed policy whatever the approval says.
+ * Each gets a deny pill.
  */
-export function mcpStatus(server: McpServerEntry): McpServerStatus {
-  return {
-    off: isMcpOff(server),
-    pill:
-      server.state === "disabled" || server.state === "blocked"
-        ? { tone: "deny", text: server.state, title: server.reason }
-        : server.state === "unapproved"
-          ? { tone: "plain", text: "needs approval" }
-          : null,
-  };
-}
+export const MCP_OFF_STATES = ["disabled", "blocked"] as const;
 
-/** `[count, label]` per MCP state that keeps a server out, in note order. */
-export function mcpOffParts(servers: McpServerEntry[]): [number, string][] {
-  return [
-    [servers.filter((server) => server.state === "disabled").length, "disabled"],
-    [servers.filter((server) => server.state === "blocked").length, "blocked"],
-    [servers.filter((server) => server.state === "unapproved").length, "unapproved"],
-  ];
-}
+/** A server it would have to ask about first gets a plain mention. */
+export const MCP_PLAIN_STATES = { unapproved: "needs approval" } as const;
 
-/** Badge text for where a hook was declared: its layer, or what declares it. */
-const HOOK_SOURCE_BADGE = {
-  plugin: "plugin",
+/** States counted in the MCP panel's note, in note order. */
+export const MCP_NOTE_STATES = ["disabled", "blocked", "unapproved"] as const;
+
+/** Badge text for a hook declared by a skill or a subagent. */
+const HOOK_OWNER_BADGE = {
   skill: "skill",
   agent: "subagent",
 } as const;
 
 /**
- * Where a hook comes from: a settings hook reads as its layer, the others by
- * what declares them (plugin, skill or subagent), with when it is registered.
+ * Where a hook comes from: a settings hook reads as its layer, a plugin's by
+ * its plugin, and a skill's or subagent's by what declares it, with when it is
+ * registered.
  */
 export function hookView(hook: HookEntry): HookView {
-  const source = hook.source ?? "settings";
-  return {
-    badge: source === "settings" ? layerLabel(hook.layer) : HOOK_SOURCE_BADGE[source],
-    origin: source === "settings" ? null : hookOrigin(hook),
-    scope: hookScope(hook),
-  };
+  if (hook.source === "skill" || hook.source === "agent") {
+    return { badge: HOOK_OWNER_BADGE[hook.source], origin: hookOrigin(hook), scope: hookScope(hook) };
+  }
+  return layerOrPluginHookView(hook);
 }
 
 /** Where a plugin was found, in a word or two. */
@@ -259,35 +243,14 @@ export function memoryEntries(ctx: ResolvedContext): MemoryEntry[] {
   );
 }
 
-export function editHooks(ctx: ResolvedContext): HookEntry[] {
-  return ctx.hooks.filter((hook) => hook.firesOnEdit);
-}
-
 /**
  * What an enabled plugin brings into the session, counted from the entries
  * that name it in their `plugin` field.
  */
 export function pluginContributions(ctx: ResolvedContext, plugin: string): PluginContributions {
-  return countContributions(plugin, pluginLists(ctx));
+  return countContributions(plugin, pluginListsOf(ctx));
 }
 
-/** Every list a plugin can contribute to. */
-export function pluginLists(ctx: ResolvedContext): PluginContributionLists {
-  return {
-    rules: ctx.memory,
-    skills: ctx.skills,
-    agents: ctx.agents,
-    hooks: ctx.hooks,
-    mcpServers: ctx.mcpServers,
-    outputStyles: ctx.outputStyles ?? [],
-    workflows: ctx.workflows ?? [],
-  };
-}
-
-/** An MCP server Claude Code will not start: disabled or blocked by policy. */
-export function isMcpOff(server: { state: string }): boolean {
-  return server.state === "disabled" || server.state === "blocked";
-}
 
 /**
  * When a hook is registered, for the ones that aren't always on. Core's `note`

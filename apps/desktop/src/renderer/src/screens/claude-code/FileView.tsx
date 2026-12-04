@@ -9,11 +9,10 @@ import {
   SessionChipRow,
 } from "../../kit";
 import { FileScreen, ScreenFooter } from "../../frame";
-import { fileTitle, memoryDir, screenEnv } from "../../lib/derive";
+import { fileHeader, memoryDir, screenEnv } from "../../lib/derive";
 import type { ScreenProps } from "../types";
 import {
   NO_CONTEXT_TEXT,
-  editHooks,
   hookView,
   instructionEntries,
   instructionRow,
@@ -36,22 +35,16 @@ export function FileView({
   file: string;
 }) {
   const env = screenEnv(folder, homeDir, activeSourceKey, onOpenSource);
-  const title = fileTitle(file, folder, homeDir);
+  const { header, subject } = fileHeader(file, folder, homeDir, activeSourceKey, onOpenSource);
   const text = context?.conclusions.text ?? NO_CONTEXT_TEXT;
   const showEmptyMemory = context?.conclusions.showEmptyMemory ?? NO_CONTEXT_TEXT.showEmptyMemory;
 
   const instructions = context ? instructionEntries(context) : [];
   const memory = context ? memoryEntries(context) : [];
-  const sourceKey = `file:${file}`;
 
   return (
     <FileScreen
-      dir={title.dir}
-      name={title.name}
-      nameTitle={title.rel}
-      active={activeSourceKey === sourceKey}
-      onOpen={() => onOpenSource({ key: sourceKey, path: file })}
-      language={title.language}
+      {...header}
       detail={detail}
       chips={
         context ? (
@@ -77,9 +70,12 @@ export function FileView({
         render={(entry, link) => instructionRow(entry, link, env)}
       />
 
-      {showEmptyMemory || memory.length > 0 ? (
-        <MemoryPanel dir={memoryDir(memory, homeDir)} entries={memory} env={env} />
-      ) : null}
+      <MemoryPanel
+        dir={memoryDir(memory, homeDir)}
+        entries={memory}
+        showEmpty={showEmptyMemory}
+        env={env}
+      />
 
       <FilePermissionsPanel
         loading={loading}
@@ -89,7 +85,7 @@ export function FileView({
                 conclusions: context.conclusions,
                 rules: context.permissions,
                 settings: context.settings,
-                subject: title.rel,
+                subject,
               }
             : null
         }
@@ -106,7 +102,7 @@ export function FileView({
       <FileHooksPanel
         scope={text.editHooks}
         empty={text.noEditHooks}
-        hooks={context ? editHooks(context) : []}
+        hooks={context?.hooks ?? []}
         describe={hookView}
         env={env}
       />

@@ -44,6 +44,14 @@ export function panelNote(total: number, noun: string, parts: [number, string][]
   ].join(" · ");
 }
 
+/** `[count, state]` for each of `states`, in that order: the parts of a panel note. */
+export function stateCounts(
+  entries: readonly { state: string }[],
+  states: readonly string[],
+): [number, string][] {
+  return states.map((state) => [entries.filter((entry) => entry.state === state).length, state]);
+}
+
 /**
  * A folder panel's note: as is at the project root; below it, marked as
  * coming from the whole project rather than the folder.
@@ -130,6 +138,30 @@ export interface PluginContributions {
 export type PluginContributionLists = {
   [K in keyof PluginContributions]?: readonly { plugin?: string }[];
 };
+
+/**
+ * The lists a package can contribute to, from a context's plain lists:
+ * instruction entries count as its rules.
+ */
+export function pluginListsOf(lists: {
+  memory: readonly { plugin?: string }[];
+  skills: readonly { plugin?: string }[];
+  agents: readonly { plugin?: string }[];
+  hooks: readonly { plugin?: string }[];
+  mcpServers: readonly { plugin?: string }[];
+  outputStyles?: readonly { plugin?: string }[];
+  workflows?: readonly { plugin?: string }[];
+}): PluginContributionLists {
+  return {
+    rules: lists.memory,
+    skills: lists.skills,
+    agents: lists.agents,
+    hooks: lists.hooks,
+    mcpServers: lists.mcpServers,
+    outputStyles: lists.outputStyles ?? [],
+    workflows: lists.workflows ?? [],
+  };
+}
 
 /**
  * Counts what a package contributes from the entries that name it in their

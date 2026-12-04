@@ -1,24 +1,11 @@
 /**
  * What Grok Build's screen decides about its entries before the kit draws
- * them: an instruction's shape and note, a hook's badge, an MCP state's
- * pill, and the order skill sources are grouped in.
+ * them: an instruction's shape and note, which MCP states keep a server out,
+ * and the order skill sources are grouped in.
  */
-import type {
-  GrokBuildContext,
-  GrokBuildHookEntry,
-  GrokBuildMcpServerEntry,
-  GrokBuildMemoryEntry,
-  GrokBuildSkillSource,
-} from "@agentpov/core";
+import type { GrokBuildMemoryEntry, GrokBuildSkillSource } from "@agentpov/core";
 
-import {
-  InstructionItemRow,
-  layerLabel,
-  type HookView,
-  type McpServerStatus,
-  type PluginContributionLists,
-  type RowLink,
-} from "../../kit";
+import { InstructionItemRow, type RowLink } from "../../kit";
 import type { ScreenEnv } from "../../lib/derive";
 
 /**
@@ -61,39 +48,5 @@ export const SKILL_SOURCE_ORDER: GrokBuildSkillSource[] = [
   "command",
 ];
 
-/** A deny pill for a server that is turned off. */
-export function mcpStatus(server: GrokBuildMcpServerEntry): McpServerStatus {
-  const off = server.state === "disabled";
-  return {
-    off,
-    pill: off ? { tone: "deny", text: server.state, title: server.reason } : null,
-  };
-}
-
-/** `[count, label]` for the servers that will not start. */
-export function mcpOffParts(servers: GrokBuildMcpServerEntry[]): [number, string][] {
-  return [[servers.filter((server) => server.state === "disabled").length, "disabled"]];
-}
-
-/**
- * A settings hook reads as its layer; a plugin's by its plugin, with core's
- * note on when it is registered.
- */
-export function hookView(hook: GrokBuildHookEntry): HookView {
-  return {
-    badge: hook.source === "plugin" ? "plugin" : layerLabel(hook.layer),
-    origin: hook.source === "plugin" ? (hook.plugin ? `plugin ${hook.plugin}` : "plugin") : null,
-    scope: hook.note ?? null,
-  };
-}
-
-/** Every list a plugin can contribute to. */
-export function pluginLists(context: GrokBuildContext): PluginContributionLists {
-  return {
-    rules: context.memory,
-    skills: context.skills,
-    agents: context.agents,
-    hooks: context.hooks,
-    mcpServers: context.mcpServers,
-  };
-}
+/** MCP states that keep a server from starting: turned off. */
+export const MCP_OFF_STATES = ["disabled"] as const;

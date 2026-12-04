@@ -172,18 +172,23 @@ export function FolderInstructionsPanel<E extends InstructionKeyFields>({
 
 /**
  * The Memory panel: the memory folder as its note, then one row per memory
- * file, or the empty sentence.
+ * file, or the empty sentence. With `showEmpty` false it is left out while
+ * there are no memory files.
  */
 export function MemoryPanel({
   dir,
   entries,
+  showEmpty = true,
   env,
 }: {
   /** Short form of the folder the memory files sit in; null with none. */
   dir: string | null;
   entries: readonly InstructionItem[];
+  /** Whether the panel shows, with its empty sentence, when there are no entries. */
+  showEmpty?: boolean;
   env: RowEnv;
 }) {
+  if (!showEmpty && entries.length === 0) return null;
   return (
     <Panel
       icon={<MemoryIcon className="text-om-muted" />}

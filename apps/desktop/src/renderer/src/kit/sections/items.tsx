@@ -249,6 +249,23 @@ export interface McpServerStatus {
 }
 
 /**
+ * A server's status from its `state`, given which states keep it from
+ * starting (`off`: a deny pill naming the state, with the server's reason)
+ * and the plain words, if any, for states that only need a mention.
+ */
+export function serverStatus(
+  server: { state: string; reason: string },
+  off: readonly string[],
+  plain: Readonly<Record<string, string>> = {},
+): McpServerStatus {
+  if (off.includes(server.state)) {
+    return { off: true, pill: { tone: "deny", text: server.state, title: server.reason } };
+  }
+  const text = Object.hasOwn(plain, server.state) ? plain[server.state] : undefined;
+  return { off: false, pill: text !== undefined ? { tone: "plain", text } : null };
+}
+
+/**
  * `PROJECT  fixture-http  http  https://…  env FIXTURE  DISABLED`.
  *
  * Never renders an env value or a header value — they hold secrets. Only the
@@ -309,6 +326,24 @@ export interface HookView {
   origin: string | null;
   /** When it is registered, for one that is not always on. */
   scope: string | null;
+}
+
+/**
+ * A hook a plugin brings reads as `plugin`, named by its plugin; any other
+ * reads as its layer. `note` says when it is registered, if anything.
+ */
+export function layerOrPluginHookView(hook: {
+  source?: string;
+  layer: ConfigSource["layer"];
+  plugin?: string;
+  note?: string;
+}): HookView {
+  const fromPlugin = hook.source === "plugin";
+  return {
+    badge: fromPlugin ? "plugin" : layerLabel(hook.layer),
+    origin: fromPlugin ? (hook.plugin ? `plugin ${hook.plugin}` : "plugin") : null,
+    scope: hook.note ?? null,
+  };
 }
 
 /**
