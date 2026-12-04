@@ -41,6 +41,13 @@ if (isDev) {
   if (process.env["AGENTPOV_DATA_DIR"]) app.setPath("userData", process.env["AGENTPOV_DATA_DIR"]);
 }
 
+// Hidden mode, for scripts/app-check.mjs: the app runs and renders without ever
+// showing a window, a Dock icon or taking focus, so the user can keep working.
+// The window is never shown and isn't throttled in the background, so timers,
+// requestAnimationFrame and layout keep running for the checks.
+const hidden = process.env["AGENTPOV_HIDDEN"] === "1";
+if (hidden) app.dock?.hide();
+
 function createWindow(): BrowserWindow {
   const window = new BrowserWindow({
     width: 1440,
@@ -56,10 +63,11 @@ function createWindow(): BrowserWindow {
       sandbox: false,
       contextIsolation: true,
       nodeIntegration: false,
+      ...(hidden ? { backgroundThrottling: false } : {}),
     },
   });
 
-  window.once("ready-to-show", () => window.show());
+  if (!hidden) window.once("ready-to-show", () => window.show());
 
   const contentsId = window.webContents.id;
   window.on("closed", () => resetToLocal(contentsId));
@@ -82,7 +90,7 @@ function createWindow(): BrowserWindow {
 app.whenReady().then(() => {
   // Packaged builds get build/icon.icns from electron-builder; dev runs inside
   // the stock Electron.app, so swap its dock icon for ours.
-  if (isDev) app.dock?.setIcon(join(__dirname, "../../build/icon.png"));
+  if (isDev && !hidden) app.dock?.setIcon(join(__dirname, "../../build/icon.png"));
 
   ipcMain.handle("app:getName", () => "agentpov");
 
@@ -199,7 +207,7 @@ app.whenReady().then(() => {
   createWindow();
 
   app.on("activate", () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (!hidden && BrowserWindow.getAllWindows().length === 0) createWindow();
   });
 });
 
