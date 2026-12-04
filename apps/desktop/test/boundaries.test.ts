@@ -15,10 +15,21 @@
  * table may have none, and when a file's count drops its number must drop
  * with it (or the line go).
  *
- * The second half holds the screen kit (`renderer/src/kit/`) and frame
+ * A provider's own screen (`renderer/src/screens/<id>/`) may compare against
+ * its own id, which decides nothing; a comparison against another provider's
+ * id counts like anywhere else (and none is allowed). The registry
+ * (`renderer/src/screens/registry.tsx`) is the one file that knows every
+ * provider: its count is exact, one case per provider.
+ *
+ * The second part holds the screen kit (`renderer/src/kit/`) and frame
  * (`renderer/src/frame/`) to stricter rules: they are shared by every
  * provider's screen, so they name no provider, take no provider's types, and
  * draw only with the `om-*` colour tokens (design/PALETTE.md).
+ *
+ * The third part keeps provider screens apart: a screen imports no other
+ * provider's screen and names no other provider's types; the kit and frame
+ * import no screen; and shared code reaches a provider screen only through
+ * the registry.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -55,9 +66,19 @@ function sourceFiles(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-const isProviderId = (node: ts.Node) => ts.isStringLiteralLike(node) && PROVIDER_IDS.has(node.text);
+/** The provider whose own screen folder holds `file` (relative to `src/`), if any. */
+function screenProvider(file: string): string | undefined {
+  const match = /^renderer\/src\/screens\/([^/]+)\//.exec(file);
+  return match && PROVIDER_IDS.has(match[1]!) ? match[1] : undefined;
+}
 
-function branchesInText(name: string, text: string): number {
+/**
+ * Branches in one file. `ownId` is the provider whose screen the file
+ * belongs to: comparing against it is not counted.
+ */
+function branchesInText(name: string, text: string, ownId?: string): number {
+  const isProviderId = (node: ts.Node) =>
+    ts.isStringLiteralLike(node) && PROVIDER_IDS.has(node.text) && node.text !== ownId;
   const kind = name.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const source = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true, kind);
   let count = 0;
@@ -79,12 +100,11 @@ function branchesInText(name: string, text: string): number {
   return count;
 }
 
-const branchesIn = (file: string) => branchesInText(file, readFileSync(file, "utf8"));
-
 const actual: Record<string, number> = {};
 for (const file of sourceFiles(SRC)) {
-  const count = branchesIn(file);
-  if (count > 0) actual[relative(SRC, file).split("\\").join("/")] = count;
+  const name = relative(SRC, file).split("\\").join("/");
+  const count = branchesInText(file, readFileSync(file, "utf8"), screenProvider(name));
+  if (count > 0) actual[name] = count;
 }
 
 describe("desktop provider branching", () => {
@@ -101,6 +121,16 @@ describe("desktop provider branching", () => {
     expect(sample(`const flat = ["codex", "claude-code"].includes(agent);`)).toBe(1);
     expect(sample(`const ids = [\n  "claude-code",\n  "codex",\n];`)).toBe(1);
     expect(sample(`const names = ["settings.json", "hooks.json"]; if (kind === "settings") f();`)).toBe(0);
+  });
+
+  it("lets a provider's own screen compare against its own id only", () => {
+    expect(screenProvider("renderer/src/screens/codex/CodexScreen.tsx")).toBe("codex");
+    expect(screenProvider("renderer/src/screens/registry.tsx")).toBeUndefined();
+    expect(screenProvider("renderer/src/screens/shared/x.tsx")).toBeUndefined();
+    const own = (code: string) => branchesInText("sample.tsx", code, "codex");
+    expect(own(`if (context.agent === "codex") f();`)).toBe(0);
+    expect(own(`if (context.agent === "grok-build") f();`)).toBe(1);
+    expect(own(`const ids = ["codex", "antigravity"];`)).toBe(1);
   });
 
   it("no file branches on a provider id more than its count", () => {
@@ -382,5 +412,161 @@ describe("screen kit and frame", () => {
         .map(([file, facts]) => [file, facts.rawColours.length]),
     );
     expect(counts).toEqual(RAW_COLOURS);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Provider screens: one per provider, kept apart.
+
+const SCREENS = "renderer/src/screens/";
+const REGISTRY = `${SCREENS}registry`;
+
+/** Each provider's type names, read from the `export interface|type` lines of its `types.ts`. */
+function providerTypeNames(): Record<string, Set<string>> {
+  const out: Record<string, Set<string>> = {};
+  for (const id of PROVIDER_IDS) {
+    const text = readFileSync(join(CORE_PROVIDERS, id, "types.ts"), "utf8");
+    out[id] = new Set([...text.matchAll(/^export (?:interface|type) ([A-Za-z_]\w*)/gm)].map((m) => m[1]!));
+  }
+  return out;
+}
+
+const PROVIDER_TYPES = providerTypeNames();
+
+/** Names a provider screen must not take whoever it belongs to: the union of every context. */
+const UNION_TYPES = new Set(["AgentContext", "ScreenContext"]);
+
+interface ScreenFacts {
+  imports: string[];
+  identifiers: Set<string>;
+  literals: string[];
+}
+
+function screenFactsInText(name: string, text: string, from: string): ScreenFacts {
+  const kind = name.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const source = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true, kind);
+  const facts: ScreenFacts = { imports: [], identifiers: new Set(), literals: [] };
+  const visit = (node: ts.Node): void => {
+    if (ts.isIdentifier(node)) facts.identifiers.add(node.text);
+    const literal =
+      ts.isStringLiteralLike(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddle(node) ||
+      ts.isTemplateTail(node);
+    // Module paths are checked as imports, not as wording.
+    if (literal && !ts.isImportDeclaration(node.parent) && !ts.isExportDeclaration(node.parent)) {
+      facts.literals.push((node as ts.LiteralLikeNode).text);
+    }
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      const spec = node.moduleSpecifier.text;
+      facts.imports.push(
+        spec.startsWith(".") ? relative(SRC, resolve(from, spec)).split("\\").join("/") : spec,
+      );
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return facts;
+}
+
+/** The provider screen an import lands in (`screens/<id>/…`), if any. */
+function importedScreen(target: string): string | undefined {
+  return screenProvider(target.endsWith("/") ? target : `${target}/`);
+}
+
+/** What a file inside `screens/<id>/` breaks: other screens, other providers' types and ids. */
+function screenViolations(owner: string, facts: ScreenFacts): string[] {
+  const found: string[] = [];
+  for (const target of facts.imports) {
+    const other = importedScreen(target);
+    if (other && other !== owner) found.push(`imports ${target}`);
+  }
+  for (const [id, names] of Object.entries(PROVIDER_TYPES)) {
+    if (id === owner) continue;
+    for (const name of names) if (facts.identifiers.has(name)) found.push(`names ${id} type ${name}`);
+  }
+  for (const name of UNION_TYPES) if (facts.identifiers.has(name)) found.push(`names ${name}`);
+  for (const literal of facts.literals) {
+    for (const id of PROVIDER_IDS) {
+      if (id !== owner && literal.includes(id)) found.push(`names provider ${JSON.stringify(literal)}`);
+    }
+  }
+  return found;
+}
+
+/** What a file outside `screens/` breaks: reaching a screen other than through the registry. */
+function sharedViolations(facts: ScreenFacts): string[] {
+  return facts.imports
+    .filter((target) => target.startsWith(SCREENS) && target !== REGISTRY)
+    .map((target) => `imports ${target}`);
+}
+
+const allFiles = sourceFiles(SRC).map((file) => relative(SRC, file).split("\\").join("/"));
+const factsOf = (file: string) =>
+  screenFactsInText(file, readFileSync(join(SRC, file), "utf8"), dirname(join(SRC, file)));
+
+describe("provider screens", () => {
+  it("finds a screen folder per provider and the registry", () => {
+    for (const id of PROVIDER_IDS) {
+      expect(allFiles.some((file) => screenProvider(file) === id), id).toBe(true);
+      expect(PROVIDER_TYPES[id]!.size, id).toBeGreaterThan(0);
+    }
+    expect(allFiles).toContain(`${REGISTRY}.tsx`);
+  });
+
+  it("detects each thing it forbids", () => {
+    const facts = (code: string, dir = `${SCREENS}antigravity`) =>
+      screenFactsInText("sample.tsx", code, join(SRC, dir));
+    const inAntigravity = (code: string) => screenViolations("antigravity", facts(code));
+    expect(inAntigravity(`import { x } from "../grok-build/entries";`)).toEqual([
+      "imports renderer/src/screens/grok-build/entries",
+    ]);
+    expect(inAntigravity(`import { x } from "../grok-build";`)).toEqual([
+      "imports renderer/src/screens/grok-build",
+    ]);
+    expect(inAntigravity(`import { x } from "./entries"; import { y } from "../types";`)).toEqual([]);
+    expect(inAntigravity(`import type { HookEntry } from "@agentpov/core";`)).toEqual([
+      "names claude-code type HookEntry",
+    ]);
+    expect(inAntigravity(`function f(c: GrokBuildContext) {}`)).toEqual(["names grok-build type GrokBuildContext"]);
+    expect(inAntigravity(`function f(c: AntigravityContext) {}`)).toEqual([]);
+    expect(inAntigravity(`function f(c: AgentContext) {}`)).toEqual(["names AgentContext"]);
+    expect(inAntigravity(`const k = \`codex:\${x}\`;`)).toEqual([`names provider "codex:"`]);
+    expect(inAntigravity(`const k = "antigravity";`)).toEqual([]);
+    expect(sharedViolations(facts(`import { X } from "../screens/codex";`, "renderer/src/components"))).toEqual([
+      "imports renderer/src/screens/codex",
+    ]);
+    expect(sharedViolations(facts(`import { P } from "./screens/registry";`, "renderer/src"))).toEqual([]);
+    expect(sharedViolations(facts(`import type { S } from "./screens/types";`, "renderer/src"))).toEqual([
+      "imports renderer/src/screens/types",
+    ]);
+    expect(importAllowed("renderer/src/screens/registry", KIT, KIT_IMPORTS)).toBe(false);
+    expect(importAllowed("renderer/src/screens/codex", FRAME, FRAME_IMPORTS)).toBe(false);
+  });
+
+  it("a provider's screen imports no other provider's screen and names none of its types or ids", () => {
+    const found = allFiles.flatMap((file) => {
+      const owner = screenProvider(file);
+      return owner ? screenViolations(owner, factsOf(file)).map((v) => `${file}: ${v}`) : [];
+    });
+    expect(found).toEqual([]);
+  });
+
+  it("the kit and frame import no screen", () => {
+    const found = [...kitFiles, ...frameFiles].flatMap((file) =>
+      layerFacts[file]!.imports.filter((target) => target.startsWith(SCREENS)).map((t) => `${file}: ${t}`),
+    );
+    expect(found).toEqual([]);
+  });
+
+  it("code outside screens/ reaches a provider screen only through the registry", () => {
+    const found = allFiles
+      .filter((file) => !file.startsWith(SCREENS))
+      .flatMap((file) => sharedViolations(factsOf(file)).map((v) => `${file}: ${v}`));
+    expect(found).toEqual([]);
   });
 });
