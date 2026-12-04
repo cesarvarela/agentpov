@@ -38,11 +38,24 @@ function marks(name: string, kind: "file" | "dir"): TreeMark[] {
 }
 
 /**
+ * Whether the path sits in a plugin under `.claude/`: the plugin cache and
+ * marketplaces (`.claude/plugins/…`) or a skills-dir plugin
+ * (`.claude/skills/<plugin>/…`). Judged from the nearest `.claude`, so a
+ * project that merely lives under `~/.claude/worktrees/` is not a plugin.
+ */
+function inClaudePlugin(segments: string[]): boolean {
+  const at = segments.lastIndexOf(".claude");
+  if (at === -1) return false;
+  const area = segments[at + 1];
+  return area === "plugins" || area === "skills";
+}
+
+/**
  * - `managed-settings.json` (any platform's managed directory) and its
  *   `managed-settings.d/*.json` drop-ins;
  * - `.claude/settings.json` and `.claude/settings.local.json`;
- * - a plugin's `hooks/hooks.json` under `.claude/` (the plugin cache,
- *   marketplaces, skills-dir plugins);
+ * - a plugin's `hooks/hooks.json` and a manifest-named `mcp.json` in a plugin
+ *   under `.claude/`;
  * - `.mcp.json` (project, its parents, plugin roots) and `~/.claude.json`.
  */
 function claim(path: string): ViewerKind | null {
@@ -50,8 +63,9 @@ function claim(path: string): ViewerKind | null {
   if (name === "managed-settings.json") return "settings";
   if (parent === "managed-settings.d" && name.endsWith(".json")) return "settings";
   if (SETTINGS_NAMES.has(name) && parent === ".claude") return "settings";
-  if (name === "hooks.json" && parent === "hooks" && segments.includes(".claude")) return "settings";
+  if (name === "hooks.json" && parent === "hooks" && inClaudePlugin(segments)) return "settings";
   if (name === ".mcp.json" || name === ".claude.json") return "mcp";
+  if (name === "mcp.json" && inClaudePlugin(segments)) return "mcp";
   return null;
 }
 

@@ -28,8 +28,19 @@ function marks(name: string, kind: "file" | "dir"): TreeMark[] {
 const ENTERPRISE_DIRS = new Set(["Cursor", "cursor"]);
 
 /**
- * - `hooks.json` and `mcp.json` under `.cursor/`: the project's and
- *   `~/.cursor/`, and plugins in `~/.cursor/plugins/local/`;
+ * Whether the file is one Grok Build reads from `.cursor/`: directly in it
+ * (the project's and `~/.cursor/`), or in a plugin (`~/.cursor/plugins/…`).
+ * Judged from the nearest `.cursor`.
+ */
+function inCursorDir(segments: string[]): boolean {
+  const at = segments.lastIndexOf(".cursor");
+  if (at === -1) return false;
+  return at === segments.length - 2 || segments[at + 1] === "plugins";
+}
+
+/**
+ * - `hooks.json` and `mcp.json` in `.cursor/` (the project's and `~/.cursor/`)
+ *   and in plugins under `~/.cursor/plugins/`;
  * - the enterprise `hooks.json` (`/Library/Application Support/Cursor/`,
  *   `/etc/cursor/`).
  */
@@ -37,10 +48,10 @@ function claim(path: string): ViewerKind | null {
   const segments = path.split("/");
   const name = (segments[segments.length - 1] ?? "").toLowerCase();
   const parent = segments[segments.length - 2] ?? "";
-  if (name === "hooks.json" && (segments.includes(".cursor") || ENTERPRISE_DIRS.has(parent))) {
+  if (name === "hooks.json" && (inCursorDir(segments) || ENTERPRISE_DIRS.has(parent))) {
     return "settings";
   }
-  if (name === "mcp.json" && segments.includes(".cursor")) return "mcp";
+  if (name === "mcp.json" && inCursorDir(segments)) return "mcp";
   return null;
 }
 

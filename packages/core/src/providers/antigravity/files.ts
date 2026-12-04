@@ -39,18 +39,31 @@ function nameAndParent(path: string): { name: string; parent: string; segments: 
 }
 
 /**
+ * Whether a `hooks.json` is one Antigravity reads from a fixed place:
+ * `~/.gemini/config/` and its plugins, or a workspace dot-dir
+ * (`.agents/hooks.json`) and its plugins (`.agents/plugins/<p>/hooks.json`).
+ * Judged from the nearest such directory.
+ */
+function inAgyConfig(segments: string[]): boolean {
+  for (let at = segments.length - 2; at >= 0; at -= 1) {
+    const segment = segments[at]!;
+    if (DOT_DIRS.has(segment)) return at === segments.length - 2 || segments[at + 1] === "plugins";
+    if (segment === ".gemini") return segments[at + 1] === "config";
+  }
+  return false;
+}
+
+/**
  * - `mcp_config.json`, wherever it sits (global, workspace dot-dirs, plugins);
  * - `antigravity-cli/settings.json`;
- * - `hooks.json` under `~/.gemini/` (global and its plugins) or under a
- *   workspace dot-dir (`.agents/hooks.json`, `.agents/plugins/<p>/hooks.json`).
+ * - `hooks.json` in `~/.gemini/config/` or a workspace dot-dir, and in their
+ *   plugins.
  */
 function claim(path: string): ViewerKind | null {
   const { name, parent, segments } = nameAndParent(path);
   if (name === "mcp_config.json") return "mcp";
   if (name === "settings.json" && parent === "antigravity-cli") return "settings";
-  if (name === "hooks.json" && segments.some((segment) => segment === ".gemini" || DOT_DIRS.has(segment))) {
-    return "settings";
-  }
+  if (name === "hooks.json" && inAgyConfig(segments)) return "settings";
   return null;
 }
 

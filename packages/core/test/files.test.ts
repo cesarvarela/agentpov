@@ -54,9 +54,21 @@ describe("@agentpov/core/files", () => {
     expect(routeFile("/cfg/claude/settings.json", "codex")).toEqual({ kind: "json", owner: null });
   });
 
+  it("anchors a claim at the nearest provider directory, not any ancestor", () => {
+    // A project that lives under ~/.claude/worktrees/ is not a Claude Code plugin.
+    const grokPlugin = "/u/.claude/worktrees/app/.cursor/plugins/local/r/hooks/hooks.json";
+    for (const active of AGENTS) expect(routeFile(grokPlugin, active).owner).toBe("grok-build");
+    expect(routeFile("/u/.claude/worktrees/app/hooks/hooks.json", "codex").owner).not.toBe("claude-code");
+    expect(routeFile("/u/.claude/plugins/cache/m/p/1.0.0/hooks/hooks.json", "codex").owner).toBe("claude-code");
+    expect(routeFile("/u/.claude/plugins/cache/m/p/1.0.0/mcp.json", "codex").owner).toBe("claude-code");
+    expect(routeFile("/u/.cursor/worktrees/app/hooks.json", "codex").owner).not.toBe("grok-build");
+    expect(routeFile("/p/.agents/plugins/x/hooks.json", "codex").owner).toBe("antigravity");
+    expect(routeFile("/p/.agents/skills/x/hooks.json", "codex").owner).not.toBe("antigravity");
+  });
+
   it("falls back to the extension for a path nobody claims", () => {
     for (const active of AGENTS) {
-      expect(routeFile("/p/.vscode/mcp.json", "grok-build").kind).toBe("json");
+      expect(routeFile("/p/.vscode/mcp.json", active).kind).toBe("json");
       expect(routeFile("/p/README.md", active)).toEqual({ kind: "markdown", owner: null });
       expect(routeFile("/p/.cursor/rules/a.mdc", active).kind).toBe("markdown");
       expect(routeFile("/p/x.toml", active).kind).toBe("toml");
