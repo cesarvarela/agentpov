@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import type { AgentId } from "@agentpov/core";
+import type { McpFileServer, McpReading } from "@agentpov/core/files";
 import { Badge } from "@agentpov/ui";
 
 import { ChevronRightIcon } from "../components/Icons";
-import { basename, displayPath } from "../lib/paths";
+import { displayPath } from "../lib/paths";
 import { JsonTree } from "./JsonViewer";
 import {
   Card,
@@ -17,8 +17,9 @@ import {
 import type { ViewerProps } from "./types";
 
 /**
- * Rendered view of a file that declares MCP servers: `<folder>/.mcp.json` or
- * `~/.claude.json` (root `mcpServers` plus `projects.<folder>.mcpServers`).
+ * Rendered view of a file that declares MCP servers. The file's owner reads
+ * the servers (`readMcp`, from `@agentpov/core/files`): which sections hold
+ * them, how each is reached, whether it is disabled; this view only draws them.
  *
  * When the row that opened the file names one server, that server is the view:
  * its card sits expanded at the top and the rest collapse into a muted list.
@@ -26,92 +27,8 @@ import type { ViewerProps } from "./types";
  * credential — see `MaskedValue`.
  */
 
-/** Fields the card spells out; anything else falls through to the tree. */
-const SERVER_FIELDS = new Set([
-  "type",
-  "url",
-  "serverUrl",
-  "command",
-  "args",
-  "env",
-  "headers",
-  "disabled",
-]);
-
-/**
- * Agents whose MCP readers skip a server marked `"disabled": true`. Claude
- * Code does not read the key, so for it the server still starts.
- */
-const DISABLED_KEY_AGENTS = new Set<AgentId>(["antigravity", "grok-build"]);
-
 /** A scope label longer than this is worse than no label at all in ~380px. */
 const MAX_SCOPE_LABEL = 40;
-
-interface Server {
-  /** Unique across the file, so two projects can declare the same name. */
-  id: string;
-  name: string;
-  config: Record<string, unknown>;
-  /** Which `projects` key declared it; absent for the root `mcpServers`. */
-  scope: string | null;
-}
-
-/**
- * Transport, read the way core's discovery does: an explicit `type` wins, then
- * a `url` means http, then a `command` means stdio.
- */
-function transportOf(config: Record<string, unknown>): string | null {
-  const type = config["type"];
-  if (type === "http" || type === "sse" || type === "stdio") return type;
-  if (typeof config["url"] === "string" || typeof config["serverUrl"] === "string") {
-    return "http";
-  }
-  if (typeof config["command"] === "string") return "stdio";
-  return null;
-}
-
-/** The command line or the endpoint — whichever this server is reached by. */
-function targetOf(config: Record<string, unknown>): string | null {
-  const url = config["serverUrl"] ?? config["url"];
-  if (typeof url === "string") return url;
-  const command = config["command"];
-  if (typeof command !== "string") return null;
-  const args = Array.isArray(config["args"])
-    ? config["args"].filter((arg): arg is string => typeof arg === "string")
-    : [];
-  return [command, ...args].join(" ");
-}
-
-/** Servers under `root.mcpServers`, then under each `root.projects.*`. */
-function collectServers(
-  root: Record<string, unknown>,
-  folder: string,
-  homeDir: string,
-): Server[] {
-  const out: Server[] = [];
-  const push = (map: unknown, scope: string | null) => {
-    if (!isRecord(map)) return;
-    for (const [name, raw] of Object.entries(map)) {
-      out.push({
-        id: `${out.length}:${name}`,
-        name,
-        config: isRecord(raw) ? raw : {},
-        scope,
-      });
-    }
-  };
-
-  push(root["mcpServers"], null);
-
-  const projects = root["projects"];
-  if (isRecord(projects)) {
-    for (const [key, value] of Object.entries(projects)) {
-      if (!isRecord(value)) continue;
-      push(value["mcpServers"], scopeLabel(key, folder, homeDir));
-    }
-  }
-  return out;
-}
 
 /** A project key as a short human path, falling back to the key itself. */
 function scopeLabel(key: string, folder: string, homeDir: string): string {
@@ -128,23 +45,16 @@ function ScopeLabel({ scope }: { scope: string | null }) {
 
 function ServerCard({
   server,
+  scope,
   innerRef,
-  honoursDisabled,
 }: {
-  server: Server;
+  server: McpFileServer;
+  /** The server's scope as a short label, or null. */
+  scope: string | null;
   innerRef?: (node: HTMLDivElement | null) => void;
-  /** The agent skips a server marked `"disabled": true`. */
-  honoursDisabled: boolean;
 }) {
-  const { config } = server;
-  const transport = transportOf(config);
-  const target = targetOf(config);
-  const disabled = honoursDisabled && config["disabled"] === true;
-  const env = isRecord(config["env"]) ? config["env"] : undefined;
-  const headers = isRecord(config["headers"]) ? config["headers"] : undefined;
-  const unknown = Object.fromEntries(
-    Object.entries(config).filter(([key]) => !SERVER_FIELDS.has(key)),
-  );
+  const { transport, target, disabled, env, headers } = server;
+  const unknown = server.other;
 
   return (
     <Card innerRef={innerRef}>
@@ -157,7 +67,7 @@ function ServerCard({
           {server.name}
         </span>
         {disabled ? <Badge variant="deny">disabled</Badge> : null}
-        <ScopeLabel scope={server.scope} />
+        <ScopeLabel scope={scope} />
         {transport ? (
           <span className="text-om-muted shrink-0 text-[11px]">
             {transport}
@@ -215,7 +125,7 @@ export function McpViewer({
   folder,
   homeDir,
   matches,
-  agent,
+  readMcp,
 }: ViewerProps) {
   const highlightRef = useRef<HTMLDivElement | null>(null);
   const matchKey = matches?.join("\n") ?? "";
@@ -236,14 +146,10 @@ export function McpViewer({
   }
 
   const root = parsed.value;
-  const servers = collectServers(root, folder, homeDir);
-  const rest = Object.fromEntries(
-    Object.entries(root).filter(([key]) => key !== "mcpServers"),
-  );
-  // `~/.claude.json` keeps conversation history and caches next to the servers;
-  // rendering those by default would bury the one server the user clicked.
-  const isUserConfig = basename(path) === ".claude.json";
-  const honoursDisabled = agent !== undefined && DISABLED_KEY_AGENTS.has(agent);
+  const reading: McpReading = readMcp
+    ? readMcp(root, path)
+    : { servers: [], other: root, collapseOther: false };
+  const { servers, other: rest } = reading;
 
   const matched = servers.filter((server) => hitsExactly(server.name, matches));
   const expanded = matched.length > 0 ? matched : servers;
@@ -271,8 +177,8 @@ export function McpViewer({
                 <ServerCard
                   key={server.id}
                   server={server}
+                  scope={server.scope === null ? null : scopeLabel(server.scope, folder, homeDir)}
                   innerRef={claim(matched.includes(server))}
-                  honoursDisabled={honoursDisabled}
                 />
               );
             })}
@@ -284,7 +190,7 @@ export function McpViewer({
       <OtherKeys
         keys={Object.keys(rest)}
         value={rest}
-        collapsed={isUserConfig}
+        collapsed={reading.collapseOther}
       />
     </div>
   );

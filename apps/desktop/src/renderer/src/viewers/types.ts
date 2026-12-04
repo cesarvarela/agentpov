@@ -1,11 +1,11 @@
 import type { ComponentType } from "react";
-import type { AgentId } from "@agentpov/core";
+import type { FileRoute } from "@agentpov/core/files";
 
 /**
- * Which rendered view a file gets in the source pane. `text` means the plain
- * numbered-line view only; every other kind also offers a rendered view.
+ * Which rendered view a file gets in the source pane, as the file's owner
+ * decides it (`routeFile` in `@agentpov/core/files`).
  */
-export type ViewerKind = "markdown" | "settings" | "mcp" | "json" | "toml" | "codex-hooks" | "text";
+export type { ViewerKind } from "@agentpov/core/files";
 
 /** Props every rendered viewer receives from the source pane. */
 export interface ViewerProps {
@@ -25,8 +25,10 @@ export interface ViewerProps {
   matches?: string[];
   tomlKey?: string;
   codex?: boolean;
-  /** The agent whose point of view is open, for file shapes only it reads. */
-  agent?: AgentId;
+  /** The file owner's hooks reader, for a `settings` file. */
+  readHooks?: FileRoute["readHooks"];
+  /** The file owner's MCP reader, for an `mcp` file. */
+  readMcp?: FileRoute["readMcp"];
   /** 1-based line the opener asked for, when known. */
   line?: number;
   /** Open another file in the pane, e.g. an `@import` or a hook script. */

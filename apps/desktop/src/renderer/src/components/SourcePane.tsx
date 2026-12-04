@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AgentId } from "@agentpov/core";
+import { routeFile } from "@agentpov/core/files";
 import { Badge } from "@agentpov/ui";
 
 import type { SourceTarget } from "../hooks/useSource";
 import { layerLabel } from "../lib/derive";
 import { basename, displayPath, formatBytes } from "../lib/paths";
-import { VIEWERS, viewerKindFor, type ViewerKind } from "../viewers";
+import { VIEWERS, type ViewerKind } from "../viewers";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -67,7 +68,7 @@ interface SourcePaneProps {
   homeDir: string;
   /** True when the folder is on an SSH host, where there is no local editor to open. */
   remote: boolean;
-  /** The agent whose point of view is open. */
+  /** The agent whose point of view is open: asked first who owns a file. */
   agent: AgentId;
   /** Opens another file in the pane: an `@import`, a hook script, a parent. */
   onOpenPath: (path: string, line?: number) => void;
@@ -147,7 +148,9 @@ export function SourcePane({
   const renderedRef = useRef<HTMLDivElement | null>(null);
 
   const { path } = source;
-  const kind = source.codex && basename(path).toLowerCase() === "hooks.json" ? "codex-hooks" : viewerKindFor(path);
+  // The provider that owns the path picks the viewer and reads the file.
+  const route = useMemo(() => routeFile(path, agent), [path, agent]);
+  const { kind } = route;
   const Viewer = kind === "text" ? null : VIEWERS[kind];
 
   // A new target resets the hand-picked mode, so the rules below apply again.
@@ -317,7 +320,8 @@ export function SourcePane({
             matches={source.matches}
             tomlKey={source.tomlKey}
             codex={source.codex}
-            agent={agent}
+            readHooks={route.readHooks}
+            readMcp={route.readMcp}
             line={source.line}
             onOpenPath={onOpenPath}
           />

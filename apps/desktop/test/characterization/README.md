@@ -24,17 +24,26 @@ snapshots alone.
   counts, per-row state labels (overridden, shadowed, disabled, ignored,
   matches this file/folder, needs approval), empty-state sentences and
   diagnostics.
-- `file-knowledge.test.ts`:
-  - `viewer-kind.txt`: `viewerKindFor` for every fixture path plus extras.
-  - `tree-marks.txt`: `marksForName` for every file and directory name.
-  - `hooks.<case>.txt`: `readHooks(root.hooks, agent)`, `readHooks(root.hooks)`
-    and the visible text of `SettingsViewer` for Claude grouped, Claude
-    malformed group, Claude plugin `hooks.json`, Antigravity flat, Antigravity
-    named groups, Antigravity plugin, Grok flat, Grok plugin and Codex
-    `hooks.json`.
+- `file-knowledge.test.ts`, through `@agentpov/core/files` (each provider's
+  `files.ts`; a file is read by the provider that owns its path). The older
+  files keep section titles naming the functions this replaced; the test's
+  header comment maps each title to the call it now makes.
+  - `viewer-kind.txt`: `routeFile(path, <the path's provider>).kind` for every
+    fixture path plus extras.
+  - `viewer-route.txt`: `kind@owner` for every path under each provider's view.
+  - `tree-marks.txt`: `marksForName` (every provider's marks, merged) for
+    every file and directory name; `tree-marks-by-provider.txt`: which
+    provider declares each mark.
+  - `hooks.<case>.txt`: the case provider's `readHooks` and the reader the
+    path's owner gives under another view (both on `{ hooks }` alone), and the
+    visible text of `SettingsViewer` with the case provider's reader, for
+    Claude grouped, Claude malformed group, Claude plugin `hooks.json`,
+    Antigravity flat, Antigravity named groups, Antigravity plugin, Grok flat,
+    Grok plugin; for Codex `hooks.json`, which has no settings reader, the
+    `codex-hooks` viewer's text.
   - `mcp.<provider>.<file>.txt`: visible text of `McpViewer` for each provider's
-    MCP files, each fixture including a `disabled: true` server where the
-    provider has one.
+    MCP files, with the owner's reader, each fixture including a
+    `disabled: true` server where the provider has one.
 
 `visibleText` (harness.ts): tags stripped, whitespace collapsed, one line per
 block element; text with a `line-through` class is written `~~text~~`; each
@@ -51,12 +60,10 @@ node environment without `window.agentpov`.
 
 ## Not pinned here
 
-- Antigravity named hook groups are read by the non-exported
-  `readAgyNamedHooks`; `readHooks` returns `[]` for them, so they are pinned
-  only through the `SettingsViewer` text in `hooks.antigravity-named-groups.txt`.
-- Codex `hooks.json` routing to the `codex-hooks` viewer happens inline in
-  `SourcePane` (`source.codex && basename === "hooks.json"`), not in
-  `viewerKindFor`; `viewer-kind.txt` shows the non-Codex routing (`settings`).
+- Antigravity named hook groups: the readers are given `{ hooks }` alone, which
+  holds none, so the groups are pinned only through the `SettingsViewer` text
+  in `hooks.antigravity-named-groups.txt` (and in core,
+  `antigravity-files.test.ts`).
 - Codex declares MCP servers in TOML, so there is no Codex `McpViewer` case.
 
 ## Known-wrong behaviour frozen on purpose

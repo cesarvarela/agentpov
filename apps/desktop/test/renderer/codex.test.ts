@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 import { resolveCodexContext } from "@agentpov/core";
 import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText, codexDisplayValue, codexKey } from "../../src/renderer/src/lib/codex";
 import { tomlKeyLine } from "../../src/renderer/src/lib/toml-source";
-import { viewerKindFor } from "../../src/renderer/src/viewers";
+import { routeFile } from "@agentpov/core/files";
+
+const viewerKindFor = (path: string) => routeFile(path, "codex").kind;
 
 describe("Codex presentation", () => {
   it("routes TOML to a structured viewer and rules to source text", () => {
@@ -17,6 +19,7 @@ describe("Codex presentation", () => {
     expect(viewerKindFor("/repo/.claude/settings.json")).toBe("settings");
     expect(viewerKindFor("/repo/.cursor/mcp.json")).toBe("mcp");
     expect(viewerKindFor("/repo/.cursor/rules/style.mdc")).toBe("markdown");
+    expect(viewerKindFor("/home/.codex/hooks.json")).toBe("codex-hooks");
   });
   it("masks secrets without hiding token budgets or environment variable names", () => {
     expect(codexDisplayValue("mcp_servers.foo.http_headers.Authorization", "secret")).toBe("••••••");

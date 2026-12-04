@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { AgentId } from "@agentpov/core";
+import type { HooksReading } from "@agentpov/core/files";
 import { Badge } from "@agentpov/ui";
 
 import { JsonTree } from "./JsonViewer";
@@ -99,114 +99,9 @@ const HOOK_FIELDS = new Set(["type", "command", "prompt", "agent", "timeout"]);
 
 const DECISIONS = ["allow", "ask", "deny"] as const;
 
+const NO_HOOKS: HooksReading = { events: [], consumedKeys: [] };
+
 type Decision = (typeof DECISIONS)[number];
-
-interface HookGroup {
-  matcher?: string;
-  entries: Record<string, unknown>[];
-}
-
-interface HookEvent {
-  event: string;
-  groups: HookGroup[];
-  /** The event's value was not the array of matcher groups it should be. */
-  malformed?: true;
-}
-
-const AGY_HOOK_EVENTS = new Set([
-  "SessionStart",
-  "PreToolUse",
-  "PostToolUse",
-  "PreInvocation",
-  "PostInvocation",
-  "Stop",
-]);
-
-/**
- * Reads Antigravity's top-level named-group `hooks.json` shape:
- * `{ [groupName]: { enabled?, PreToolUse?: [...], Stop?: [{ command }] } }`.
- */
-function readAgyNamedHooks(
-  root: Record<string, unknown>,
-): { events: HookEvent[]; groupKeys: Set<string> } {
-  const out: HookEvent[] = [];
-  const groupKeys = new Set<string>();
-  for (const [groupName, rawGroup] of Object.entries(root)) {
-    if (!isRecord(rawGroup)) continue;
-    let found = false;
-    for (const [event, rawItems] of Object.entries(rawGroup)) {
-      if (!AGY_HOOK_EVENTS.has(event) || !Array.isArray(rawItems)) continue;
-      const groups: HookGroup[] = [];
-      for (const item of rawItems) {
-        if (!isRecord(item)) continue;
-        if (Array.isArray(item["hooks"])) {
-          const entries = item["hooks"].filter(isRecord);
-          const matcher = item["matcher"];
-          groups.push(
-            typeof matcher === "string" ? { matcher, entries } : { entries },
-          );
-        } else if (typeof item["command"] === "string") {
-          groups.push({ entries: [item] });
-        }
-      }
-      if (groups.length > 0) {
-        found = true;
-        const suffix = rawGroup["enabled"] === false ? " (disabled)" : "";
-        out.push({ event: `${event} · ${groupName}${suffix}`, groups });
-      }
-    }
-    if (found) groupKeys.add(groupName);
-  }
-  return { events: out, groupKeys };
-}
-
-/** Agents whose hook files may list a handler flat, without a `hooks` array. */
-const FLAT_HOOK_AGENTS = new Set<AgentId>(["grok-build", "antigravity"]);
-
-/**
- * `hooks` as events in file order, each with its matcher groups. Nothing
- * shaped unexpectedly is guessed at — it is flagged instead, so a malformed
- * file never makes the pane lie about what runs, and never hides it either.
- * The flat handler form is read only for the agents that use it; for Claude
- * Code a group without `hooks` runs nothing, so it shows no handlers.
- */
-export function readHooks(value: unknown, agent?: AgentId): HookEvent[] {
-  const allowFlat = agent !== undefined && FLAT_HOOK_AGENTS.has(agent);
-  if (!isRecord(value)) return [];
-
-  const out: HookEvent[] = [];
-  for (const [event, rawGroups] of Object.entries(value)) {
-    if (!Array.isArray(rawGroups)) {
-      out.push({ event, groups: [], malformed: true });
-      continue;
-    }
-    const groups: HookGroup[] = [];
-    for (const rawGroup of rawGroups) {
-      if (!isRecord(rawGroup)) continue;
-      const rawEntries = rawGroup["hooks"];
-      // Claude groups handlers under `{ matcher, hooks: [...] }`. Grok Build
-      // lists handlers flat: `{ command | prompt, matcher? }`, and Antigravity
-      // may too (with `agent` as the body as well).
-      const flat =
-        allowFlat &&
-        !Array.isArray(rawEntries) &&
-        (typeof rawGroup["command"] === "string" ||
-          typeof rawGroup["prompt"] === "string" ||
-          hookBody(rawGroup) !== "");
-      const entries = flat
-        ? [rawGroup]
-        : Array.isArray(rawEntries)
-          ? rawEntries.filter(isRecord)
-          : [];
-      const matcher = rawGroup["matcher"];
-      groups.push(
-        typeof matcher === "string" ? { matcher, entries } : { entries },
-      );
-    }
-    out.push({ event, groups });
-  }
-  return out;
-}
 
 /** What the card shows as the hook's body: a command, a prompt or an agent. */
 function hookBody(entry: Record<string, unknown>): string {
@@ -228,7 +123,7 @@ export function SettingsViewer({
   folder,
   homeDir,
   matches,
-  agent,
+  readHooks,
   onOpenPath,
 }: ViewerProps) {
   const highlightRef = useRef<HTMLDivElement | null>(null);
@@ -270,12 +165,10 @@ export function SettingsViewer({
     };
   };
 
-  const claudeEvents = readHooks(root["hooks"], agent);
-  const agyParsed =
-    claudeEvents.length === 0
-      ? readAgyNamedHooks(root)
-      : { events: [], groupKeys: new Set<string>() };
-  const events = claudeEvents.length > 0 ? claudeEvents : agyParsed.events;
+  // The file's owner reads its hooks; the cards below only draw them.
+  const hooks: HooksReading = readHooks ? readHooks(root) : NO_HOOKS;
+  const { events } = hooks;
+  const consumed = new Set(hooks.consumedKeys);
 
   const permissions = isRecord(root["permissions"]) ? root["permissions"] : {};
   const ruleLists = DECISIONS.map((decision) => ({
@@ -359,7 +252,7 @@ export function SettingsViewer({
   const rest = Object.fromEntries(
     Object.entries(root).filter(
       ([key]) =>
-        (!HANDLED.has(key) && !agyParsed.groupKeys.has(key)) || unusable.has(key),
+        (!HANDLED.has(key) && !consumed.has(key)) || unusable.has(key),
     ),
   );
 

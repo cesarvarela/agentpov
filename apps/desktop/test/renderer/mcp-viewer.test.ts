@@ -2,9 +2,13 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { AgentId } from "@agentpov/core";
+import { routeFile } from "@agentpov/core/files";
 
 import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
 
+// The readers' own assertions (which servers are disabled) moved to
+// packages/core/test/<provider>-files.test.ts; this file keeps what the
+// viewer draws for them, with the reader the source pane would pass.
 function render(agent: AgentId, path: string): string {
   return renderToStaticMarkup(
     createElement(McpViewer, {
@@ -12,7 +16,7 @@ function render(agent: AgentId, path: string): string {
       content: JSON.stringify({ mcpServers: { db: { command: "db-mcp", disabled: true } } }),
       folder: "/Users/me/app",
       homeDir: "/Users/me",
-      agent,
+      readMcp: routeFile(path, agent).readMcp,
       onOpenPath: () => {},
     }),
   );

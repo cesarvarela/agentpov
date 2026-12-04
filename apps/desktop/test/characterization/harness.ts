@@ -8,14 +8,14 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { resolveAgentContext, type AgentContext, type AgentId, type CodexContext } from "@agentpov/core";
+import { marksForName, providerFiles, routeFile, type FileRoute } from "@agentpov/core/files";
 
 import { CodexContextView } from "../../src/renderer/src/components/CodexContextView";
 import { ContextView } from "../../src/renderer/src/components/ContextView";
 import type { ScreenContext } from "../../src/renderer/src/lib/derive";
 import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
-import { SettingsViewer, readHooks } from "../../src/renderer/src/viewers/SettingsViewer";
-import { viewerKindFor } from "../../src/renderer/src/viewers";
-import { marksForName } from "../../src/main/tree";
+import { SettingsViewer } from "../../src/renderer/src/viewers/SettingsViewer";
+import { VIEWERS } from "../../src/renderer/src/viewers";
 import { memfs } from "../../../../packages/core/test/memfs";
 import type {
   CharacterizationFixture,
@@ -24,7 +24,7 @@ import type {
 
 export { EMPTY_FIXTURES, FIXTURES } from "../../../../packages/core/test/characterization/fixtures";
 export type { CharacterizationFixture, CharacterizationTarget };
-export { readHooks, viewerKindFor, marksForName };
+export { marksForName, providerFiles, routeFile };
 
 /** Fixed file detail, so the header line never depends on the machine. */
 const DETAIL = { lines: 1, bytes: 33, truncated: false };
@@ -85,7 +85,10 @@ export function renderScreen(
   );
 }
 
-/** Static markup of the MCP viewer for one file, as the source pane shows it. */
+/**
+ * Static markup of the MCP viewer for one file, as the source pane shows it
+ * while `agent`'s view is open: with the reader of the path's owner.
+ */
 export function renderMcpViewer(
   agent: AgentId,
   path: string,
@@ -93,21 +96,45 @@ export function renderMcpViewer(
   folder: string,
   homeDir: string,
 ): string {
+  const { readMcp } = routeFile(path, agent);
   return renderToStaticMarkup(
-    createElement(McpViewer, { path, content, folder, homeDir, agent, onOpenPath: noop }),
+    createElement(McpViewer, { path, content, folder, homeDir, readMcp, onOpenPath: noop }),
   );
 }
 
-/** Static markup of the settings viewer (hook cards) for one file. */
+/** Static markup of the settings viewer (hook cards) for one file, read with `readHooks`. */
 export function renderSettingsViewer(
-  agent: AgentId,
+  readHooks: FileRoute["readHooks"],
   path: string,
   content: string,
   folder: string,
   homeDir: string,
 ): string {
   return renderToStaticMarkup(
-    createElement(SettingsViewer, { path, content, folder, homeDir, agent, onOpenPath: noop }),
+    createElement(SettingsViewer, { path, content, folder, homeDir, readHooks, onOpenPath: noop }),
+  );
+}
+
+/** Static markup of whichever viewer the source pane picks for `path` under `agent`'s view. */
+export function renderRoutedViewer(
+  agent: AgentId,
+  path: string,
+  content: string,
+  folder: string,
+  homeDir: string,
+): string {
+  const route = routeFile(path, agent);
+  if (route.kind === "text") return "";
+  return renderToStaticMarkup(
+    createElement(VIEWERS[route.kind], {
+      path,
+      content,
+      folder,
+      homeDir,
+      readHooks: route.readHooks,
+      readMcp: route.readMcp,
+      onOpenPath: noop,
+    }),
   );
 }
 

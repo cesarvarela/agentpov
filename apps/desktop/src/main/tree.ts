@@ -1,6 +1,8 @@
 import { readdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 
+import { marksForName as providerMarks } from "@agentpov/core/files";
+
 import type { FileMark, FileNode } from "../shared/ipc";
 
 /** Directories that never carry agent context and only add noise. */
@@ -17,41 +19,12 @@ export const SKIP_DIRS = new Set([
 /** How deep below the project root we walk. */
 export const MAX_DEPTH = 6;
 
-/** Marks a node carries purely from its name. */
+/**
+ * Marks a node carries purely from its name: every provider's own marks
+ * (`providers/<id>/files.ts`), merged.
+ */
 export function marksForName(name: string, kind: "file" | "dir"): FileMark[] {
-  const marks: FileMark[] = [];
-
-  if (kind === "dir") {
-    if ([".claude", ".codex", ".agents", ".agent", ".cursor", ".grok"].includes(name)) {
-      marks.push("instructions");
-    }
-    return marks;
-  }
-
-  if (
-    [
-      "CLAUDE.md",
-      "CLAUDE.local.md",
-      "AGENTS.md",
-      "AGENTS.override.md",
-      "GEMINI.md",
-      "hooks.json",
-      "cli.json",
-      "config.toml",
-      "requirements.toml",
-    ].includes(name) ||
-    name.endsWith(".config.toml") ||
-    name.endsWith(".rules") ||
-    name.endsWith(".mdc")
-  ) {
-    marks.push("instructions");
-  } else if (name.startsWith("settings") && name.endsWith(".json")) {
-    marks.push("instructions");
-  } else if (name === ".mcp.json" || name === "mcp_config.json" || name === "mcp.json") {
-    marks.push("mcp");
-  }
-
-  return marks;
+  return providerMarks(name, kind);
 }
 
 function compareNodes(a: FileNode, b: FileNode): number {

@@ -3,19 +3,39 @@
  * name and shape: which viewer opens a path, which tree marks a name gets,
  * how each provider's hooks file is read, and what the MCP viewer shows for
  * each provider's MCP file (a `disabled: true` server included).
+ *
+ * The knowledge lives in each provider's `files.ts`, reached through
+ * `@agentpov/core/files`; a file is read by the provider that owns its path,
+ * asked with the active view's provider first. The older snapshot files keep
+ * their section titles, which name the functions this replaced:
+ *
+ * - `viewer-kind.txt`: `routeFile(path, <the fixture's provider>)`;
+ * - `## readHooks(root.hooks, "<id>")`: that provider's own `readHooks`, given
+ *   the file's `hooks` value alone (`{ hooks }`);
+ * - `## readHooks(root.hooks) — no agent`: the reader `routeFile` picks for
+ *   the path while another provider's view is open (the first in registry
+ *   order that is not the case's), given `{ hooks }`;
+ * - `## SettingsViewer (agent <id>)`: the settings viewer with that
+ *   provider's own `readHooks`.
+ *
+ * `viewer-route.txt` adds the active-view dimension: every path under every
+ * provider's view, with the owner that reads it.
  */
 import { describe, expect, it } from "vitest";
 
 import {
   FIXTURES,
   marksForName,
-  readHooks,
+  providerFiles,
   renderMcpViewer,
+  renderRoutedViewer,
   renderSettingsViewer,
-  viewerKindFor,
+  routeFile,
   visibleText,
 } from "./harness";
 import type { AgentId } from "@agentpov/core";
+
+const AGENTS = Object.keys(providerFiles) as AgentId[];
 
 const fixture = (provider: string) => {
   const found = FIXTURES.find((item) => item.provider === provider);
@@ -27,45 +47,60 @@ const codex = fixture("codex");
 const antigravity = fixture("antigravity");
 const grok = fixture("grok-build");
 
-/** Paths the fixtures do not carry but the app routes specially. */
-const EXTRA_PATHS = [
-  "/Library/Application Support/ClaudeCode/managed-settings.d/10-team.json",
-  "/Users/dev/projects/acme/.claude/settings.local.json",
-  "/Users/dev/.claude/plugins/installed_plugins.json",
-  "/Users/dev/.claude/plugins/known_marketplaces.json",
-  "/Users/dev/projects/acme/.cursor/cli.json",
-  "/Users/dev/.codex/requirements.toml",
-  "/Users/dev/projects/acme/AGENTS.override.md",
-  "/Users/dev/projects/acme/.cursor/rules/README.markdown",
-  "/Users/dev/projects/acme/.env",
+/** Paths the fixtures do not carry but the app routes specially, with the provider whose file each is. */
+const EXTRA_PATHS: [string, AgentId][] = [
+  ["/Library/Application Support/ClaudeCode/managed-settings.d/10-team.json", "claude-code"],
+  ["/Users/dev/projects/acme/.claude/settings.local.json", "claude-code"],
+  ["/Users/dev/.claude/plugins/installed_plugins.json", "claude-code"],
+  ["/Users/dev/.claude/plugins/known_marketplaces.json", "claude-code"],
+  ["/Users/dev/projects/acme/.cursor/cli.json", "grok-build"],
+  ["/Users/dev/.codex/requirements.toml", "codex"],
+  ["/Users/dev/projects/acme/AGENTS.override.md", "codex"],
+  ["/Users/dev/projects/acme/.cursor/rules/README.markdown", "grok-build"],
+  ["/Users/dev/projects/acme/.env", "claude-code"],
 ];
 
-/** Every fixture path once, in fixture order, then the extras. */
-function allPaths(): string[] {
+/** Every fixture path once per provider, in fixture order, then the extras. */
+function allPaths(): { path: string; agent: AgentId }[] {
   const seen = new Set<string>();
-  const out: string[] = [];
+  const out: { path: string; agent: AgentId }[] = [];
   for (const item of FIXTURES) {
     for (const path of Object.keys(item.files)) {
       const key = `${item.provider}:${path}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      out.push(path);
+      out.push({ path, agent: item.agent });
     }
   }
-  for (const path of EXTRA_PATHS) out.push(path);
+  for (const [path, agent] of EXTRA_PATHS) out.push({ path, agent });
   return out;
 }
 
 describe("file knowledge characterization", () => {
   it("viewerKindFor routes every provider's config file", async () => {
-    const lines = allPaths().map((path) => `${viewerKindFor(path)}\t${path}`);
+    const lines = allPaths().map(({ path, agent }) => `${routeFile(path, agent).kind}\t${path}`);
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("__snapshots__/viewer-kind.txt");
+  });
+
+  it("routeFile routes every path under every provider's view, to its owner", async () => {
+    const paths = [...new Set(allPaths().map(({ path }) => path))];
+    const lines = [
+      `# kind@owner under each view: ${AGENTS.join(" | ")}`,
+      ...paths.map((path) => {
+        const cells = AGENTS.map((agent) => {
+          const route = routeFile(path, agent);
+          return `${route.kind}@${route.owner ?? "-"}`;
+        });
+        return `${cells.join("\t")}\t${path}`;
+      }),
+    ];
+    await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("__snapshots__/viewer-route.txt");
   });
 
   it("marksForName marks every config file and directory name", async () => {
     const files: string[] = [];
     const dirs: string[] = [];
-    for (const path of allPaths()) {
+    for (const { path } of allPaths()) {
       const parts = path.split("/").filter(Boolean);
       const name = parts.pop()!;
       if (!files.includes(name)) files.push(name);
@@ -79,6 +114,15 @@ describe("file knowledge characterization", () => {
       ...dirs.map((name) => `dir\t${name}\t${JSON.stringify(marksForName(name, "dir"))}`),
     ];
     await expect(`${lines.join("\n")}\n`).toMatchFileSnapshot("__snapshots__/tree-marks.txt");
+
+    const byProvider = [...files.map((name) => ["file", name] as const), ...dirs.map((name) => ["dir", name] as const)]
+      .flatMap(([kind, name]) =>
+        AGENTS.flatMap((agent) => {
+          const marks = providerFiles[agent].marks(name, kind);
+          return marks.length > 0 ? [`${kind}\t${name}\t${agent}\t${JSON.stringify(marks)}`] : [];
+        }),
+      );
+    await expect(`${byProvider.join("\n")}\n`).toMatchFileSnapshot("__snapshots__/tree-marks-by-provider.txt");
   });
 
   describe("hooks files", () => {
@@ -159,20 +203,42 @@ describe("file knowledge characterization", () => {
       },
     ];
 
+    /** A provider's hooks reader given the file's `hooks` value alone, or why there is none. */
+    const readWith = (
+      reader: ((root: Record<string, unknown>) => { events: unknown }) | undefined,
+      hooks: unknown,
+      why: string,
+    ) => (reader ? JSON.stringify(reader({ hooks }).events, null, 2) : why);
+
     for (const item of cases) {
       it(item.name, async () => {
         const root = JSON.parse(item.content) as Record<string, unknown>;
+        const own = providerFiles[item.agent].readHooks;
+        const other = AGENTS.find((agent) => agent !== item.agent)!;
+        const otherRoute = routeFile(item.path, other);
+        const ownRoute = routeFile(item.path, item.agent);
         const out = [
           `# ${item.path}`,
           "",
           `## readHooks(root.hooks, "${item.agent}")`,
-          JSON.stringify(readHooks(root["hooks"], item.agent), null, 2),
+          readWith(own, root["hooks"], `(${item.agent} has no settings hooks reader: under its view this file opens in the ${ownRoute.kind} viewer)`),
           "",
           "## readHooks(root.hooks) — no agent",
-          JSON.stringify(readHooks(root["hooks"]), null, 2),
+          readWith(
+            otherRoute.readHooks,
+            root["hooks"],
+            `(under the ${other} view this file opens in the ${otherRoute.kind} viewer, owner ${otherRoute.owner ?? "none"}: no hooks reader)`,
+          ),
           "",
-          `## SettingsViewer (agent ${item.agent}), visible text`,
-          visibleText(renderSettingsViewer(item.agent, item.path, item.content, folder, home)),
+          ...(own
+            ? [
+                `## SettingsViewer (agent ${item.agent}), visible text`,
+                visibleText(renderSettingsViewer(own, item.path, item.content, folder, home)),
+              ]
+            : [
+                `## ${ownRoute.kind} viewer (agent ${item.agent}), visible text`,
+                visibleText(renderRoutedViewer(item.agent, item.path, item.content, folder, home)),
+              ]),
         ];
         await expect(out.join("\n")).toMatchFileSnapshot(`__snapshots__/hooks.${item.name}.txt`);
       });
