@@ -179,8 +179,16 @@ export function renderSourceViewer(
 const USE_ID = /_R_[0-9a-v]+_/g;
 
 /**
- * Static markup with one tag or text run per line and `useId` values replaced
- * by stable placeholders, as `markup.test.ts` normalizes it.
+ * The JS engine's own `JSON.parse` message after the viewer's "Not valid JSON"
+ * prefix (e.g. "Expected property name or '}' in JSON at position 2 …"). Its
+ * wording changes between Node versions, so it is pinned as a placeholder.
+ */
+const JSON_PARSE_ERROR = /^(Not valid JSON — ).+$/;
+
+/**
+ * Static markup with one tag or text run per line, `useId` values replaced
+ * by stable placeholders (as `markup.test.ts` normalizes it) and the engine's
+ * `JSON.parse` message replaced by `«JSON.parse error»`.
  */
 export function markupLines(html: string): string {
   const ids = new Map<string, string>();
@@ -193,7 +201,8 @@ export function markupLines(html: string): string {
     return placeholder;
   });
   const tokens = stable.match(/<!--[\s\S]*?-->|<(?:"[^"]*"|'[^']*'|[^'">])*>|[^<]+/g) ?? [];
-  return `${tokens.join("\n")}\n`;
+  const engineFree = tokens.map((token) => token.replace(JSON_PARSE_ERROR, "$1«JSON.parse error»"));
+  return `${engineFree.join("\n")}\n`;
 }
 
 // ---------------------------------------------------------------------------

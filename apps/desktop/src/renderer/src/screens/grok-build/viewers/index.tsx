@@ -5,12 +5,17 @@
 import type { SourceViewer, ViewerProps } from "../../../viewers";
 import { SettingsViewer, type SettingsKeys } from "../../../viewers/SettingsViewer";
 
-/** The settings keys Grok Build's resolver reads (`packages/core/src/providers/grok-build/`). */
+/**
+ * The settings keys Grok Build's resolver reads from the files routed here
+ * (`settings` kind: its `hooks.json` files, `grok-build/files.ts`), which hold
+ * only `hooks`.
+ */
 const SETTINGS_KEYS: SettingsKeys = {
   session: [],
   mcp: [],
   permissionFacts: [],
-  sandbox: { key: "sandbox", label: "Bash sandbox" },
+  // No sandbox section: Grok Build reads `sandbox` from `cli-config.json` and
+  // `.cursor/cli.json` (`grok-build/settings.ts`), files routed as plain JSON.
   projectDirVariables: [],
 };
 

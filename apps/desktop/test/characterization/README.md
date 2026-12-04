@@ -61,8 +61,10 @@ snapshots alone.
     MCP files, with the owner's reader, each fixture including a
     `disabled: true` server where the provider has one.
 
-- `viewer-markup.test.ts` → the full markup (normalized like `markup.test.ts`)
-  of the rendered viewer the source pane shows, through `renderSourceViewer`:
+- `viewer-markup.test.ts` → the full markup (normalized like `markup.test.ts`,
+  plus the JS engine's `JSON.parse` message after "Not valid JSON —", whose
+  wording changes between Node versions, written `«JSON.parse error»`) of the
+  rendered viewer the source pane shows, through `renderSourceViewer`:
   - `viewer.<view>.html`: every fixture file with a rendered view, under each
     provider's view, opened from the file tree, one section per fixture and
     path headed with its route (`kind@owner`);
