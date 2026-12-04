@@ -45,8 +45,21 @@ Grouped by how much each one changes what the app shows.
 - Hook `if` conditions; `allowedHttpHookUrls` / `httpHookAllowedEnvVars`
   gating `http` hooks.
 - `@imports` inside the managed `claudeMd` text.
-- A `CLAUDE.md` that symlinks to `AGENTS.md` shows twice: `FileSystemReader`
-  can't see symlinks.
+- Symlinks over SSH: that reader can't resolve links, so under
+  `claude-md-and-agents-md` a `CLAUDE.md` that symlinks to `AGENTS.md` shows
+  twice (once on a local folder; the default mode reads `AGENTS.md` only when
+  no `CLAUDE.md` exists, so it shows once either way), a file reached through
+  two links is listed twice, and a `.claude/rules` link loop is cut 16 folders
+  down with a diagnostic.
+- A relative `@import` inside a `CLAUDE.md` or imported file that is a symlink
+  resolves next to the link's target in Claude Code; the resolver resolves it
+  next to the link. (A linked rule is listed under its real path, so its
+  imports already resolve next to the target.)
+- A symlinked rule file or rules folder whose target is outside the project is
+  skipped by Claude Code until external includes are approved; the resolver
+  lists it.
+- Under `claude-md-and-agents-md`, Claude Code drops an `AGENTS.md` whose text
+  is the same as the `CLAUDE.md` it already loaded; the resolver lists both.
 - No-rule verdicts (`defaultVerdicts`): auto mode's classifier and plan
   approval are named, not predicted; a write inside the working directory
   that a symlink resolves outside it still prompts in Claude Code, but the

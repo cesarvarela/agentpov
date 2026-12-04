@@ -105,6 +105,27 @@ function looksLikePath(token: string): boolean {
   return true;
 }
 
+/**
+ * `path` with its symbolic links resolved, or `path` itself when the reader
+ * can't resolve links or nothing is there.
+ */
+async function realOf(run: ResolveRun, path: string): Promise<string> {
+  return (await run.fs.realPath?.(path)) ?? path;
+}
+
+/**
+ * The keys a file takes in a processed-paths set: its path and, when that
+ * goes through a symlink, its real path. Checked against Claude Code 2.1.329:
+ * one such set covers the whole instruction load (CLAUDE.md files, rules,
+ * imports), so a file reached twice loads once. Docs (/memory): "Claude Code
+ * skips an `AGENTS.md` it has already loaded, so one that your `CLAUDE.md`
+ * imports or symlinks to isn't read twice".
+ */
+async function seenKeys(run: ResolveRun, path: string): Promise<string[]> {
+  const real = await realOf(run, path);
+  return real === path ? [path] : [path, real];
+}
+
 function resolveImport(run: ResolveRun, fromDir: string, raw: string): string {
   if (raw.startsWith("~/")) return toAbsolute(run.p, run.homeDir, raw.slice(2));
   return toAbsolute(run.p, fromDir, raw);
@@ -168,8 +189,9 @@ async function collectImports(
 
   for (const reference of findImports(content)) {
     const target = resolveImport(run, parentDir, reference.raw);
-    if (seen.has(target)) continue;
-    seen.add(target);
+    const keys = await seenKeys(run, target);
+    if (keys.some((key) => seen.has(key))) continue;
+    for (const key of keys) seen.add(key);
     const entry = await readMemoryFile(
       run,
       {
@@ -289,25 +311,61 @@ async function collectMemoryDirectory(run: ResolveRun, dir: string): Promise<Mem
 }
 
 /**
- * How deep `listRuleFiles` descends. The real reader follows directory
- * symlinks, so a symlink loop would otherwise recurse until the OS gives up.
+ * How deep `listRuleFiles` descends when the reader can't resolve links (the
+ * SSH one): it follows directory symlinks without seeing them, so a symlink
+ * loop would otherwise recurse until the OS gives up.
  */
 const MAX_RULE_DEPTH = 16;
 
-/** Every `.md` file under `root`, recursively, in stable path order. */
-async function listRuleFiles(run: ResolveRun, root: string): Promise<string[]> {
-  const out: string[] = [];
+/**
+ * A rule file: where it is reported (`path`), where the walk found it
+ * (`given`) and its real path (`real`).
+ */
+interface RuleFile {
+  path: string;
+  given: string;
+  real: string;
+}
+
+/**
+ * Every `.md` file under `root`, recursively, in stable path order.
+ *
+ * Docs (/memory): "The `.claude/rules/` directory supports symlinks…
+ * Circular symlinks are detected and handled gracefully." Checked against
+ * Claude Code 2.1.329: the walk skips a directory whose path or real path it
+ * has already visited, with no depth limit, and reports a rule reached
+ * through a link under its real path, so a rule reached through two links is
+ * listed once. A rule with no link between `root` and itself keeps the path
+ * it was found at: the opened folder may itself sit under a link (`/tmp`),
+ * which Claude Code never sees because its working directory is already
+ * resolved. A reader without `realPath` can't see a loop, so the walk stops
+ * `MAX_RULE_DEPTH` folders down and says so.
+ */
+async function listRuleFiles(run: ResolveRun, root: string): Promise<RuleFile[]> {
+  const resolvesLinks = run.fs.realPath !== undefined;
+  const realRoot = await realOf(run, root);
+  /** Real path → the rule, as first found. */
+  const files = new Map<string, RuleFile>();
+  const visited = new Set<string>();
   let capped = false;
   const walk = async (dir: string, depth: number): Promise<void> => {
+    const keys = await seenKeys(run, dir);
+    if (keys.some((key) => visited.has(key))) return;
+    for (const key of keys) visited.add(key);
     const entries = [...(await listDir(run, dir))].sort((a, b) =>
       a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
     );
     for (const entry of entries) {
       const path = run.p.join(dir, entry.name);
       if (entry.isDirectory) {
-        if (depth >= MAX_RULE_DEPTH) capped = true;
+        if (!resolvesLinks && depth >= MAX_RULE_DEPTH) capped = true;
         else await walk(path, depth + 1);
-      } else if (entry.name.toLowerCase().endsWith(".md")) out.push(path);
+      } else if (entry.name.toLowerCase().endsWith(".md")) {
+        const real = await realOf(run, path);
+        if (files.has(real)) continue;
+        const direct = run.p.join(realRoot, run.p.relative(root, path));
+        files.set(real, { path: real === direct ? path : real, given: path, real });
+      }
     }
   };
   await walk(root, 0);
@@ -316,7 +374,7 @@ async function listRuleFiles(run: ResolveRun, root: string): Promise<string[]> {
       `${root}: rules nested more than ${MAX_RULE_DEPTH} folders deep were not read (a symlink loop?)`,
     );
   }
-  return out.sort();
+  return [...files.values()].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
 /** Does a rule's `paths:` glob, relative to `base`, reach the resolved target? */
@@ -363,8 +421,14 @@ async function collectRules(
   const out: MemoryEntry[] = [];
   const imports: MemoryEntry[] = [];
 
-  for (const path of await listRuleFiles(run, root)) {
-    if (seen.has(path) || excluded(path)) continue;
+  for (const { path, given, real } of await listRuleFiles(run, root)) {
+    // Keyed by the reported path and the real path, like every other file.
+    // A linked rule is dropped when `claudeMdExcludes` matches the path it is
+    // reported under or the one it was found at (checked against Claude Code
+    // 2.1.329).
+    const keys = real === path ? [path] : [path, real];
+    if (keys.some((key) => seen.has(key))) continue;
+    if (excluded(path) || (given !== path && excluded(given))) continue;
     const content = await readText(run, path);
     if (content === null) continue;
     const globs = frontmatterList(parseFrontmatterFields(content), "paths");
@@ -382,7 +446,7 @@ async function collectRules(
     const entry = await readMemoryFile(run, candidate, "rule", reason, loading);
     if (!entry) continue;
     if (matches) {
-      seen.add(path);
+      for (const key of keys) seen.add(key);
       out.push(entry);
     }
     if (conditionalOnly) {
@@ -477,9 +541,9 @@ function managedInlineEntry(run: ResolveRun, settings: SettingsEntry[]): MemoryE
  *   CLAUDE.md files of its own (and, as above, the project has none either).
  * - `claude-md-and-agents-md`: both, each directory's CLAUDE.md files (and
  *   rules) first and its AGENTS.md after them. An AGENTS.md already pulled in
- *   by an `@import` is not read twice. Claude Code also skips one a CLAUDE.md
- *   symlinks to, but `FileSystemReader` can't see symlinks, so that pair shows
- *   up twice here.
+ *   by an `@import`, or one a CLAUDE.md symlinks to, is not read twice (see
+ *   `seenKeys`; a reader without `realPath` can't see the link, so there that
+ *   pair shows up twice).
  * - `claude-md`: CLAUDE.md files only.
  * - `managed-only`: only the managed CLAUDE.md, the managed `claudeMd` text and
  *   auto memory at launch. A subdirectory's CLAUDE.md files and `paths:`-scoped
@@ -517,8 +581,9 @@ export async function collectMemory(
     agentsMd?: AgentsMdPlacement,
   ): Promise<void> => {
     for (const candidate of list) {
-      if (seen.has(candidate.path) || isExcluded(candidate.path, candidate.layer)) continue;
-      seen.add(candidate.path);
+      const keys = await seenKeys(run, candidate.path);
+      if (keys.some((key) => seen.has(key)) || isExcluded(candidate.path, candidate.layer)) continue;
+      for (const key of keys) seen.add(key);
       const reason = reasonOverride ?? (candidate.scopedToFile ? scopedReason : REASON_ALWAYS);
       const loading: MemoryLoading = candidate.scopedToFile ? "on-read" : "always";
       const entry = await readMemoryFile(run, candidate, kind, reason, loading, undefined, agentsMd);
