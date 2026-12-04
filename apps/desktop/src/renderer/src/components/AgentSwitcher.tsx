@@ -1,29 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { AgentId } from "@agentpov/core";
+import { isProviderId, providerFiles, providerIds } from "@agentpov/core/files";
 import { AGENTS } from "@agentpov/ui";
 
 import { CheckIcon, ChevronsUpDownIcon } from "./Icons";
 
 const NO_DRAG = { WebkitAppRegion: "no-drag" } as CSSProperties;
-
-/** Ordered supported agent IDs, matching Cmd/Ctrl+1..N shortcuts. */
-export const SUPPORTED_AGENT_IDS: readonly AgentId[] = [
-  "claude-code",
-  "codex",
-  "antigravity",
-  "grok-build",
-];
-
-const AGENT_HINT: Record<AgentId, string> = {
-  "claude-code": "CLAUDE.md · .claude/",
-  codex: "AGENTS.md · .codex/",
-  antigravity: "GEMINI.md · .agents/",
-  "grok-build": "AGENTS.md · .cursor/",
-};
-
-function isSupportedAgentId(id: string): id is AgentId {
-  return (SUPPORTED_AGENT_IDS as readonly string[]).includes(id);
-}
 
 interface AgentSwitcherProps {
   agent: AgentId;
@@ -49,8 +31,9 @@ export function AgentSwitcher({
   const active =
     AGENTS.find((entry) => entry.id === selectedAgent) ?? AGENTS[0]!;
   const ActiveLogo = active.Logo;
+  // Agents with a provider; Cmd/Ctrl+1..N follow the providers' order.
   const supported = AGENTS.filter(
-    (entry) => entry.supported && isSupportedAgentId(entry.id),
+    (entry) => entry.supported && isProviderId(entry.id),
   );
   const upcoming = AGENTS.filter((entry) => !entry.supported);
 
@@ -135,8 +118,8 @@ export function AgentSwitcher({
               const id = entry.id as AgentId;
               const isActive = id === selectedAgent;
               const Logo = entry.Logo;
-              const shortcutIndex = SUPPORTED_AGENT_IDS.indexOf(id);
-              const hint = AGENT_HINT[id];
+              const shortcutIndex = providerIds.indexOf(id);
+              const hint = providerFiles[id].hint;
               return (
                 <button
                   key={id}

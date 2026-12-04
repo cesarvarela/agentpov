@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { AgentContext, AgentId, CodexSessionOptions, FileNode, TargetKind } from "../../../shared/ipc";
+import { isProviderId, providerIds } from "@agentpov/core/files";
+
+import type { AgentContext, AgentId, FileNode, TargetKind } from "../../../shared/ipc";
 import { errorMessage } from "../lib/errors";
 import { ancestorDirs } from "../lib/paths";
 import { loadRecents, rememberRecent, type RecentProject } from "../lib/recents";
@@ -10,11 +12,11 @@ const AGENT_STORAGE_KEY = "agentpov:agent";
 function loadAgent(): AgentId {
   try {
     const raw = window.localStorage.getItem(AGENT_STORAGE_KEY);
-    if (raw === "claude-code" || raw === "codex" || raw === "antigravity" || raw === "grok-build") return raw;
+    if (isProviderId(raw)) return raw;
   } catch {
     // ignore storage errors
   }
-  return "claude-code";
+  return providerIds[0]!;
 }
 
 export interface FileDetail {
@@ -33,8 +35,14 @@ export interface SelectedTarget {
 export interface Project {
   agent: AgentId;
   setAgent: (agent: AgentId) => void;
-  codexSession: CodexSessionOptions;
-  setCodexSession: (session: CodexSessionOptions) => void;
+  /**
+   * What the current agent's screen set for this session (a profile to
+   * preview, …), or undefined. Opaque here: the screen and the agent's
+   * provider read it. Kept per agent while the folder stays open.
+   */
+  session: unknown;
+  /** Replaces the current agent's session and resolves again. */
+  setSession: (session: unknown) => void;
   refresh: () => void;
   folder: string | null;
   /** SSH host the folder lives on, or null for a local folder. */
@@ -69,7 +77,8 @@ export interface Project {
 export function useProject(): Project {
   const api = window.agentpov;
   const [agent, setAgentState] = useState<AgentId>(loadAgent);
-  const [codexSession, setCodexSessionState] = useState<CodexSessionOptions>({});
+  const [sessions, setSessions] = useState<Partial<Record<AgentId, unknown>>>({});
+  const session = sessions[agent];
   const [revision, setRevision] = useState(0);
 
   const [folder, setFolder] = useState<string | null>(null);
@@ -95,12 +104,12 @@ export function useProject(): Project {
     setAgentState(next);
     try { localStorage.setItem("agentpov:agent", next); } catch { /* Storage is optional. */ }
   }, [agent]);
-  const setCodexSession = useCallback((session: CodexSessionOptions) => {
+  const setSession = useCallback((next: unknown) => {
     ++requestId.current;
     setContext(null);
     setLoading(true);
-    setCodexSessionState(session);
-  }, []);
+    setSessions((previous) => ({ ...previous, [agent]: next }));
+  }, [agent]);
   const refreshRequested = useRef(false);
   const refresh = useCallback(() => {
     refreshRequested.current = true;
@@ -112,7 +121,7 @@ export function useProject(): Project {
     async (root: string) => {
       if (!api) return;
       ++requestId.current;
-      setCodexSessionState({});
+      setSessions({});
       setError(null);
       setFolder(root);
       // Nothing is selected yet, so the project root is the target.
@@ -139,7 +148,7 @@ export function useProject(): Project {
     setContext(null);
     setDetail(null);
     setExpanded(new Set());
-    setCodexSessionState({});
+    setSessions({});
     setLoading(false);
     setError(null);
   }, [api]);
@@ -241,7 +250,7 @@ export function useProject(): Project {
     void (async () => {
       try {
         const [resolved, file] = await Promise.all([
-          api.resolveContext(folder, target.path, target.kind, agent, codexSession, readFresh),
+          api.resolveContext(folder, target.path, target.kind, agent, session, readFresh),
           target.kind === "file"
             ? api.readFile(target.path).catch(() => null)
             : null,
@@ -268,13 +277,13 @@ export function useProject(): Project {
       }
     })();
     return () => { ++requestId.current; };
-  }, [api, folder, target, agent, codexSession, revision]);
+  }, [api, folder, target, agent, session, revision]);
 
   return {
     agent,
     setAgent,
-    codexSession,
-    setCodexSession,
+    session,
+    setSession,
     refresh,
     folder,
     host,

@@ -3,9 +3,13 @@ import type { CodexContext, CodexSessionOptions } from "@agentpov/core";
 import type { ScreenProps } from "../types";
 import { CodexContextView } from "./CodexContextView";
 
-/** The session preview Codex's screen drives: profile, trust, startup directory. */
+/**
+ * The session preview Codex's screen drives: profile, trust, startup
+ * directory. The shell keeps it opaque and hands back only what this screen
+ * set; core's Codex provider reads it again, checking each field.
+ */
 export interface CodexSessionProps {
-  session?: CodexSessionOptions;
+  session?: unknown;
   onSessionChange?: (session: CodexSessionOptions) => void;
   /** Re-resolve the context. */
   onRefresh?: () => void;
@@ -31,7 +35,7 @@ export function CodexScreen({
       detail={detail}
       homeDir={homeDir}
       loading={loading}
-      session={session}
+      session={session as CodexSessionOptions}
       onSessionChange={onSessionChange}
       onRefresh={onRefresh}
       activeSourceKey={activeSourceKey}

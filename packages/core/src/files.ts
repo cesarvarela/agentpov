@@ -39,12 +39,18 @@ export const providerFiles = {
   "grok-build": grokBuildFiles,
 } as const satisfies { readonly [Id in AgentId]: ProviderFiles<Id> };
 
-const PROVIDER_ORDER = Object.keys(providerFiles) as AgentId[];
+/** Every provider's id, in registry order: the order the app lists them in. */
+export const providerIds: readonly AgentId[] = Object.keys(providerFiles) as AgentId[];
+
+/** True when `value` names a provider. */
+export function isProviderId(value: unknown): value is AgentId {
+  return typeof value === "string" && Object.hasOwn(providerFiles, value);
+}
 
 /** Marks a file-tree node carries from its name: every provider's, once each. */
 export function marksForName(name: string, kind: "file" | "dir"): TreeMark[] {
   const out: TreeMark[] = [];
-  for (const id of PROVIDER_ORDER) {
+  for (const id of providerIds) {
     for (const mark of providerFiles[id].marks(name, kind)) {
       if (!out.includes(mark)) out.push(mark);
     }
@@ -93,7 +99,7 @@ function kindByExtension(path: string): ViewerKind {
  * 4. no owner: the view the extension implies.
  */
 export function routeFile(path: string, active: AgentId): FileRoute {
-  const order = [active, ...PROVIDER_ORDER.filter((id) => id !== active)];
+  const order = [active, ...providerIds.filter((id) => id !== active)];
   for (const id of order) {
     const kind = providerFiles[id].claim(path);
     if (kind) return routed(id, kind);

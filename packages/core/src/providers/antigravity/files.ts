@@ -251,6 +251,7 @@ function readMcp(root: Record<string, unknown>): McpReading {
 
 export const antigravityFiles: ProviderFiles<"antigravity"> = {
   id: "antigravity",
+  hint: "GEMINI.md · .agents/",
   marks,
   claim,
   claimWhenActive,

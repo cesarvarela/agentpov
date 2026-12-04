@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Allotment, LayoutPriority } from "allotment";
+import { providerIds } from "@agentpov/core/files";
 import { AGENTS } from "@agentpov/ui";
 
-import { SUPPORTED_AGENT_IDS } from "./components/AgentSwitcher";
 import { FileTree } from "./components/FileTree";
 import { RemoteDialog } from "./components/RemoteDialog";
 import { SourcePane, SourcePaneEmpty } from "./components/SourcePane";
@@ -143,8 +143,8 @@ export default function App() {
       if (!(isMac ? event.metaKey : event.ctrlKey)) return;
       if (typingInField()) return;
       const index = Number(event.key) - 1;
-      if (!Number.isInteger(index) || index < 0 || index >= SUPPORTED_AGENT_IDS.length) return;
-      const next = SUPPORTED_AGENT_IDS[index];
+      if (!Number.isInteger(index) || index < 0 || index >= providerIds.length) return;
+      const next = providerIds[index];
       if (!next) return;
       event.preventDefault();
       setAgent(next);
@@ -246,8 +246,8 @@ export default function App() {
                       loading={project.loading}
                       activeSourceKey={source?.key ?? null}
                       onOpenSource={openSource}
-                      codexSession={project.codexSession}
-                      onCodexSessionChange={project.setCodexSession}
+                      session={project.session}
+                      onSessionChange={project.setSession}
                       onRefresh={project.refresh}
                     />
                   )}

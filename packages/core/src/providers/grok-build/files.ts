@@ -230,6 +230,7 @@ function readMcp(root: Record<string, unknown>): McpReading {
 
 export const grokBuildFiles: ProviderFiles<"grok-build"> = {
   id: "grok-build",
+  hint: "AGENTS.md · .cursor/",
   marks,
   claim,
   readHooks,

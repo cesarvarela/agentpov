@@ -6,7 +6,6 @@ import {
   resolveAgentContext,
   type AgentContext,
   type AgentId,
-  type CodexSessionOptions,
 } from "@agentpov/core";
 
 import type {
@@ -167,21 +166,23 @@ app.whenReady().then(() => {
       folder: string,
       target: string,
       targetKind: TargetKind = "file",
-      agent: AgentId = "claude-code",
-      session: CodexSessionOptions = {},
+      agent: AgentId,
+      session: unknown = undefined,
       refresh = false,
     ): Promise<AgentContext> => {
       const backend = backendFor(event.sender.id);
+      const provider = providerFor(agent as string);
       // Each provider picks the environment variables it honours.
       // Only this machine's env is known, so a remote host gets none.
-      const fromEnv = providerFor(agent as string)?.optionsFromEnv(process.env, {
+      const fromEnv = provider?.optionsFromEnv(process.env, {
         remote: Boolean(backend.host),
       });
+      // What the provider's own screen set for this session, read by the
+      // provider: the shell passes it on without looking inside.
+      const fromSession = provider?.optionsFromSession?.(session);
       if (refresh) backend.clearCache?.();
       return resolveAgentContext(agent, folder, target, {
-        workingDirectory: session.workingDirectory,
-        profile: session.profile,
-        trustOverride: session.trustOverride,
+        ...fromSession,
         fs: backend.fs,
         homeDir: backend.homeDir,
         platform: backend.platform,

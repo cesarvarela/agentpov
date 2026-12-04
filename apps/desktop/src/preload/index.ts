@@ -4,7 +4,6 @@ import { contextBridge, ipcRenderer } from "electron";
 import type {
   AgentContext,
   AgentId,
-  CodexSessionOptions,
   FileNode,
   ReadFileResult,
   RemoteInfo,
@@ -49,13 +48,17 @@ const api = {
   /** Recursive tree of `folder`, noise directories skipped, depth-capped. */
   listTree: (folder: string): Promise<FileNode> =>
     ipcRenderer.invoke("fs:listTree", folder),
-  /** Everything an agent sees for `target` (a file or a folder) inside `folder`. */
+  /**
+   * Everything an agent sees for `target` (a file or a folder) inside
+   * `folder`. `session` is what the agent's screen set (opaque here; the
+   * agent's provider reads it).
+   */
   resolveContext: (
     folder: string,
     target: string,
     targetKind: TargetKind,
-    agent: AgentId = "claude-code",
-    session: CodexSessionOptions = {},
+    agent: AgentId,
+    session: unknown = undefined,
     refresh = false,
   ): Promise<AgentContext> =>
     ipcRenderer.invoke("context:resolve", folder, target, targetKind, agent, session, refresh),

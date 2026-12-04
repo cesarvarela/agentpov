@@ -7,7 +7,6 @@
 export type {
   AgentContext,
   AgentId,
-  CodexSessionOptions,
   ResolvedContext,
   TargetKind,
 } from "@agentpov/core";

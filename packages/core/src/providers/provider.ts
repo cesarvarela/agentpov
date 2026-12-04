@@ -40,6 +40,14 @@ export interface Provider<
    * directory override), to merge into the options passed to `resolve`.
    */
   optionsFromEnv(env: ProviderEnv, host: ProviderHost): Partial<Options>;
+  /**
+   * The options this agent takes from its screen's session (state the user
+   * set on the provider's own screen, e.g. a profile to preview), to merge
+   * into the options passed to `resolve`. The session reaches the resolver
+   * opaque, so the provider checks its shape. Absent when the screen keeps
+   * no session.
+   */
+  optionsFromSession?(session: unknown): Partial<Options>;
 }
 
 /**
@@ -50,6 +58,8 @@ export interface Provider<
  */
 export interface ProviderFiles<Id extends AgentId = AgentId> {
   readonly id: Id;
+  /** The files it reads, in a few words, for the agent picker (`CLAUDE.md · .claude/`). */
+  readonly hint: string;
   /** Marks a file-tree node with this name gets from this provider. */
   marks(name: string, kind: "file" | "dir"): TreeMark[];
   /**

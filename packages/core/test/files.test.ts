@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { marksForName, providerFiles, routeFile } from "../src/files.js";
+import { isProviderId, marksForName, providerFiles, providerIds, routeFile } from "../src/files.js";
 import type { AgentId } from "../src/kernel/types.js";
 
 const AGENTS = Object.keys(providerFiles) as AgentId[];
@@ -9,6 +9,17 @@ describe("@agentpov/core/files", () => {
   it("lists the providers in registry order", async () => {
     const { providers } = await import("../src/providers/registry.js");
     expect(AGENTS).toEqual(Object.keys(providers));
+  });
+
+  it("names the providers, in that order, each with a picker hint", () => {
+    expect(providerIds).toEqual(AGENTS);
+    for (const id of providerIds) {
+      expect(isProviderId(id)).toBe(true);
+      expect(providerFiles[id].hint.length, id).toBeGreaterThan(0);
+    }
+    expect(isProviderId("cursor")).toBe(false);
+    expect(isProviderId("toString")).toBe(false);
+    expect(isProviderId(null)).toBe(false);
   });
 
   it("gives every settings or mcp claim a reader from its owner", () => {

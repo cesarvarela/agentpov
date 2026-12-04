@@ -30,6 +30,10 @@
  * provider's screen and names no other provider's types; the kit and frame
  * import no screen; and shared code reaches a provider screen only through
  * the registry.
+ *
+ * The fourth part is a ratchet on provider-named identifiers (`codexSession`,
+ * `parseCodexToml`, …) in shared code, everything outside a provider's own
+ * screen folder and the registry: exact per file, like BRANCHING.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
@@ -42,11 +46,8 @@ const PROVIDER_IDS = new Set(["claude-code", "codex", "antigravity", "grok-build
 
 /** Count per file, relative to `apps/desktop/src`. */
 const BRANCHING: Record<string, number> = {
-  // The picker's list of every provider, in menu order (measured since the
-  // array rule was added; not a new branch).
-  "renderer/src/components/AgentSwitcher.tsx": 1,
-  "renderer/src/hooks/useProject.ts": 4,
-  // The screen registry: one case per provider, nothing else.
+  // The screen registry: one case per provider, nothing else. Provider ids
+  // and their order come from `@agentpov/core/files` (`providerIds`).
   "renderer/src/screens/registry.tsx": 4,
 };
 
@@ -568,5 +569,60 @@ describe("provider screens", () => {
       .filter((file) => !file.startsWith(SCREENS))
       .flatMap((file) => sharedViolations(factsOf(file)).map((v) => `${file}: ${v}`));
     expect(found).toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Provider-named identifiers in shared code.
+
+/** A name that says which provider it is about. */
+const PROVIDER_NAMED = /claude|codex|antigravity|grok|gemini/i;
+
+/**
+ * Count per file, relative to `apps/desktop/src`, of identifiers that name a
+ * provider, outside a provider's own screen folder and the registry. Exact.
+ * What is left is the source pane's Codex TOML and hooks viewers and Claude's
+ * managed `claudeMd` key in the settings viewer, outside the screens' scope.
+ */
+const NAMED_IDENTIFIERS: Record<string, number> = {
+  "renderer/src/components/SourcePane.tsx": 3,
+  "renderer/src/hooks/useSource.ts": 3,
+  "renderer/src/lib/codex.ts": 12,
+  "renderer/src/lib/toml-source.ts": 4,
+  "renderer/src/viewers/SettingsViewer.tsx": 8,
+  "renderer/src/viewers/TomlViewer.tsx": 13,
+  "renderer/src/viewers/index.ts": 2,
+  "renderer/src/viewers/types.ts": 1,
+};
+
+function namedIdentifiersInText(name: string, text: string): number {
+  const kind = name.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const source = ts.createSourceFile(name, text, ts.ScriptTarget.Latest, true, kind);
+  let count = 0;
+  const visit = (node: ts.Node): void => {
+    if (ts.isIdentifier(node) && PROVIDER_NAMED.test(node.text)) count += 1;
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return count;
+}
+
+const namedActual: Record<string, number> = {};
+for (const file of allFiles) {
+  if (screenProvider(file) || file === `${REGISTRY}.tsx`) continue;
+  const count = namedIdentifiersInText(file, readFileSync(join(SRC, file), "utf8"));
+  if (count > 0) namedActual[file] = count;
+}
+
+describe("provider-named identifiers in shared code", () => {
+  it("counts identifiers, not wording", () => {
+    const sample = (code: string) => namedIdentifiersInText("sample.tsx", code);
+    expect(sample(`const codexSession = {}; setCodexSession(codexSession);`)).toBe(3);
+    expect(sample(`function f(c: ClaudeCodeContext) { return c.geminiMd; }`)).toBe(2);
+    expect(sample(`// codex\nconst label = "Grok Build"; const session = {};`)).toBe(0);
+  });
+
+  it("the counts are exact (a ratchet: lower them as names go)", () => {
+    expect(namedActual).toEqual(NAMED_IDENTIFIERS);
   });
 });

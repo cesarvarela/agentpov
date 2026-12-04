@@ -1,4 +1,5 @@
 import { ancestorsOf, locateRepository } from "../../kernel/run.js";
+import { isRecord } from "../../kernel/json.js";
 import { pathFor, toAbsolute, tidy } from "../../kernel/paths.js";
 import { type Provider } from "../provider.js";
 import { mergeCodexSettings, PROJECT_IGNORED_KEYS, record, string, strings } from "./config.js";
@@ -8,7 +9,12 @@ import { createCodexReader } from "./reader.js";
 import { collectConfiguredServices } from "./services.js";
 import { collectSkills } from "./skills.js";
 import { validateCodexStartup } from "./validation.js";
-import type { CodexContext, CodexResolveOptions, CodexSettingsLayer } from "./types.js";
+import type {
+  CodexContext,
+  CodexResolveOptions,
+  CodexSessionOptions,
+  CodexSettingsLayer,
+} from "./types.js";
 
 export * from "./types.js";
 
@@ -155,4 +161,17 @@ export const codexProvider: Provider<"codex", CodexResolveOptions, CodexContext>
     const codexHome = remote ? undefined : env["CODEX_HOME"];
     return codexHome ? { codexHome } : {};
   },
+  // The screen's session preview: startup directory, profile, trust.
+  optionsFromSession: (session) => codexSessionOptions(session),
 };
+
+/** The session preview fields `session` carries, each only when well-typed. */
+export function codexSessionOptions(session: unknown): CodexSessionOptions {
+  if (!isRecord(session)) return {};
+  const { workingDirectory, profile, trustOverride } = session;
+  return {
+    ...(typeof workingDirectory === "string" ? { workingDirectory } : {}),
+    ...(typeof profile === "string" ? { profile } : {}),
+    ...(typeof trustOverride === "boolean" ? { trustOverride } : {}),
+  };
+}

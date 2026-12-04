@@ -3,7 +3,7 @@
  * from the context's `agent`, and each screen sees only its own provider's
  * context. Shared desktop code reaches provider screens through here.
  */
-import type { AgentContext, CodexSessionOptions } from "@agentpov/core";
+import type { AgentContext } from "@agentpov/core";
 
 import { AntigravityScreen } from "./antigravity";
 import { ClaudeCodeScreen } from "./claude-code";
@@ -14,16 +14,19 @@ import type { ScreenProps } from "./types";
 export type { ScreenProps } from "./types";
 
 export interface ProviderScreenProps extends ScreenProps<AgentContext | null> {
-  /** Codex's session preview; the other screens have none. */
-  codexSession?: CodexSessionOptions;
-  onCodexSessionChange?: (session: CodexSessionOptions) => void;
+  /**
+   * What the provider's screen set for this session, kept by the shell
+   * without looking inside; a screen that keeps one gets it back here.
+   */
+  session?: unknown;
+  onSessionChange?: (session: unknown) => void;
   onRefresh?: () => void;
 }
 
 /** The screen for whichever provider resolved `context`. */
 export function ProviderScreen({
-  codexSession,
-  onCodexSessionChange,
+  session,
+  onSessionChange,
   onRefresh,
   ...props
 }: ProviderScreenProps) {
@@ -43,8 +46,8 @@ export function ProviderScreen({
         <CodexScreen
           {...props}
           context={context}
-          session={codexSession}
-          onSessionChange={onCodexSessionChange}
+          session={session}
+          onSessionChange={onSessionChange}
           onRefresh={onRefresh}
         />
       );

@@ -244,6 +244,7 @@ function readMcp(root: Record<string, unknown>, path: string): McpReading {
 
 export const claudeCodeFiles: ProviderFiles<"claude-code"> = {
   id: "claude-code",
+  hint: "CLAUDE.md · .claude/",
   marks,
   claim,
   claimWhenActive,

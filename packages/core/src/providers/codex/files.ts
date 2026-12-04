@@ -49,6 +49,7 @@ function claimWhenActive(path: string): ViewerKind | null {
 
 export const codexFiles: ProviderFiles<"codex"> = {
   id: "codex",
+  hint: "AGENTS.md · .codex/",
   marks,
   claim,
   claimWhenActive,

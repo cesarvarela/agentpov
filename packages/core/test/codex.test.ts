@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { resolveAgentContext, resolveCodexContext, type CodexResolveOptions } from "../src/index.js";
+import {
+  codexProvider,
+  resolveAgentContext,
+  resolveCodexContext,
+  type CodexResolveOptions,
+} from "../src/index.js";
 import { mergeCodexSettings, parseCodexToml } from "../src/providers/codex/config.js";
 import { memfs } from "./memfs.js";
 
@@ -262,5 +267,19 @@ describe("Codex capabilities", () => {
     expect(codex.agent).toBe("codex");
     if (codex.agent === "codex") expect(codex.instructions.map(item => item.content)).toEqual(["Codex"]);
     if (claude.agent !== "codex") expect(claude.memory.some(item => item.content === "Claude")).toBe(true);
+  });
+});
+
+describe("Codex session options", () => {
+  it("takes the screen's session preview fields, each only when well-typed", () => {
+    const fromSession = codexProvider.optionsFromSession!;
+    expect(fromSession(undefined)).toEqual({});
+    expect(fromSession("work")).toEqual({});
+    expect(fromSession({ workingDirectory: "/p/app", profile: "work", trustOverride: false })).toEqual({
+      workingDirectory: "/p/app",
+      profile: "work",
+      trustOverride: false,
+    });
+    expect(fromSession({ workingDirectory: 1, profile: undefined, trustOverride: "yes", other: "x" })).toEqual({});
   });
 });
