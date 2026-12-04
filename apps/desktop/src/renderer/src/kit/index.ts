@@ -39,5 +39,6 @@ export {
 export { EmptyRow, Panel, SectionDivider } from "./Panel";
 export { RefreshButton } from "./RefreshButton";
 export { BadgedRow, InertRow, RowButton } from "./RowButton";
+export * from "./sections";
 export { ChipRow, SettingChip } from "./SettingChip";
 export { VerdictRow } from "./VerdictRow";

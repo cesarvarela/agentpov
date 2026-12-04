@@ -1,52 +1,27 @@
-import type { SettingsEntry } from "@agentpov/core";
-
+import {
+  FileHooksPanel,
+  FileInstructionsPanel,
+  FilePermissionsPanel,
+  MemoryPanel,
+  SandboxSection,
+  SessionChipRow,
+} from "../kit";
+import { FileScreen, ScreenFooter, TargetViews } from "../frame";
 import {
   NO_CONTEXT_TEXT,
   editHooks,
+  fileTitle,
   instructionEntries,
   isInstructionFile,
-  layerLabel,
+  memoryDir,
   memoryEntries,
-  plural,
+  screenEnv,
   type ScreenContext,
 } from "../lib/derive";
-import { basename, dirname, displayPath, languageOf, relativeTo, rowPath } from "../lib/paths";
 import type { FileDetail, SelectedTarget } from "../hooks/useProject";
 import type { SourceTarget } from "../hooks/useSource";
-import {
-  CountedFileRow,
-  Diagnostics,
-  EmptyRow,
-  LoadingLegend,
-  Panel,
-  SectionDivider,
-  VerdictRow,
-} from "../kit";
-import {
-  FileTitleButton,
-  NoTargetState,
-  ScreenBody,
-  ScreenHeader,
-  ScreenScroll,
-  TitleLine,
-  TitleMeta,
-} from "../frame";
-import {
-  HookRow,
-  InstructionFilesRow,
-  InstructionRow,
-  MemoryRow,
-  PermissionRow,
-  SessionSettingsRow,
-  hookSource,
-  instructionKey,
-  instructionSource,
-  layerRank,
-  ruleSourceMatches,
-} from "./ContextPanels";
+import { hookView, instructionRow } from "./ContextPanels";
 import { FolderContextView } from "./FolderContextView";
-import { SandboxPanel } from "./SandboxPanel";
-import { DocIcon, HookIcon, MemoryIcon, ShieldIcon } from "./Icons";
 
 interface FileContextViewProps {
   context: ScreenContext | null;
@@ -71,341 +46,84 @@ function FileContextView({
   activeSourceKey,
   onOpenSource,
 }: FileContextViewProps) {
-  const rel = relativeTo(file, folder) ?? file;
-  const dirLabel = `${displayPath(dirname(file), null, homeDir)}/`;
-  const name = basename(file);
+  const env = screenEnv(folder, homeDir, activeSourceKey, onOpenSource);
+  const title = fileTitle(file, folder, homeDir);
+  const text = context?.conclusions.text ?? NO_CONTEXT_TEXT;
+  const showEmptyMemory = context?.conclusions.showEmptyMemory ?? NO_CONTEXT_TEXT.showEmptyMemory;
 
   const instructions = context ? instructionEntries(context) : [];
-  // CLAUDE.md, AGENTS.md, `.claude/rules` files and the managed `claudeMd`
-  // text; imports are counted inside the file that pulls them in.
-  const instructionFiles = instructions.filter(isInstructionFile).length;
-  const ruleFiles = instructions.filter((entry) => entry.kind === "rule").length;
   const memory = context ? memoryEntries(context) : [];
-  const hooks = context ? editHooks(context) : [];
-  // The provider's verdicts, each with the `Tool(path)` call it judges.
-  const verdicts = (context?.conclusions.verdicts ?? []).map((verdict) => ({
-    ...verdict,
-    call: `${verdict.tool}(${rel})`,
-  }));
-  // Deny rules that hit this file (or something it imports) and were not
-  // overridden, minus any already shown as a resolved verdict above.
-  const denyRules = (context?.conclusions.denyRules ?? []).filter(
-    (rule) => !verdicts.some((verdict) => verdict.call === rule.rule),
-  );
-  // Rules whose specifier hits this file, overridden ones included.
-  const matching = context
-    ? context.permissions.filter((rule) => rule.matchesFile)
-    : [];
-  const ignored = context
-    ? context.permissions.filter((rule) => rule.ignored).length
-    : 0;
-  const disabledHooks = hooks.filter((hook) => hook.disabled).length;
-  const settingsFiles: SettingsEntry[] = context
-    ? [...context.settings].sort(
-        (a, b) => layerRank(a.layer) - layerRank(b.layer),
-      )
-    : [];
+  const sourceKey = `file:${file}`;
 
   return (
-    <ScreenScroll>
-      <ScreenHeader>
-        <TitleLine>
-          <FileTitleButton
-            dir={dirLabel}
-            onOpen={() => onOpenSource({ key: `file:${file}`, path: file })}
-          >
-            <span
-              className={`font-mono text-[17px] font-medium underline-offset-4 group-hover:underline ${
-                activeSourceKey === `file:${file}`
-                  ? "text-om-amber"
-                  : "group-hover:text-om-amber"
-              }`}
-              title={rel}
-            >
-              {name}
-            </span>
-          </FileTitleButton>
-          <TitleMeta>
-            {languageOf(name)}
-            {detail ? ` · ${detail.lines} lines` : ""}
-            {detail?.truncated ? " (truncated)" : ""}
-          </TitleMeta>
-        </TitleLine>
-        {context ? (
-          <SessionSettingsRow
-            context={context}
-            folder={folder}
-            homeDir={homeDir}
-            activeSourceKey={activeSourceKey}
-            onOpenSource={onOpenSource}
+    <FileScreen
+      dir={title.dir}
+      name={title.name}
+      nameTitle={title.rel}
+      active={activeSourceKey === sourceKey}
+      onOpen={() => onOpenSource({ key: sourceKey, path: file })}
+      language={title.language}
+      detail={detail}
+      chips={
+        context ? (
+          <SessionChipRow
+            conclusions={context.conclusions}
+            note={context.effective?.permissionMode.note}
+            env={env}
           />
-        ) : null}
-      </ScreenHeader>
+        ) : null
+      }
+    >
+      <FileInstructionsPanel
+        setting={context?.conclusions.instructionFiles}
+        entries={instructions}
+        // CLAUDE.md, AGENTS.md, `.claude/rules` files and the managed
+        // `claudeMd` text; imports are counted inside the file that pulls
+        // them in.
+        files={instructions.filter(isInstructionFile).length}
+        rules={instructions.filter((entry) => entry.kind === "rule").length}
+        loading={loading}
+        empty={text.noInstructions.file}
+        env={env}
+        render={(entry, link) => instructionRow(entry, link, env)}
+      />
 
-      <ScreenBody>
-        <Panel
-          icon={<DocIcon className="text-om-muted" />}
-          title="Instructions"
-          note={
-            instructions.length > 0
-              ? `${instructionFiles} files${
-                  ruleFiles > 0
-                    ? ` · ${ruleFiles} rule${ruleFiles === 1 ? "" : "s"}`
-                    : ""
-                } · ordered by precedence, lowest first`
-              : undefined
-          }
-        >
-          {context ? (
-            <InstructionFilesRow
-              context={context}
-              folder={folder}
-              homeDir={homeDir}
-              activeSourceKey={activeSourceKey}
-              onOpenSource={onOpenSource}
-            />
-          ) : null}
-          {instructions.length === 0 ? (
-            <EmptyRow
-              text={
-                loading
-                  ? "Resolving…"
-                  : (context?.conclusions.text.noInstructions.file ??
-                    NO_CONTEXT_TEXT.noInstructions.file)
+      {showEmptyMemory || memory.length > 0 ? (
+        <MemoryPanel dir={memoryDir(memory, homeDir)} entries={memory} env={env} />
+      ) : null}
+
+      <FilePermissionsPanel
+        loading={loading}
+        resolved={
+          context
+            ? {
+                conclusions: context.conclusions,
+                rules: context.permissions,
+                settings: context.settings,
+                subject: title.rel,
               }
-            />
-          ) : (
-            instructions.map((entry) => {
-              const key = instructionKey(entry);
-              return (
-                <InstructionRow
-                  key={key}
-                  entry={entry}
-                  folder={folder}
-                  homeDir={homeDir}
-                  active={activeSourceKey === key}
-                  onOpen={() => onOpenSource(instructionSource(entry, key))}
-                />
-              );
-            })
-          )}
-        </Panel>
+            : null
+        }
+        env={env}
+      />
 
-        {(context?.conclusions.showEmptyMemory ?? NO_CONTEXT_TEXT.showEmptyMemory) ||
-        memory.length > 0 ? (
-          <Panel
-            icon={<MemoryIcon className="text-om-muted" />}
-            title="Memory"
-            note={
-              memory[0] ? (
-                <span className="font-mono">
-                  {displayPath(dirname(memory[0].path), null, homeDir)}/
-                </span>
-              ) : undefined
-            }
-          >
-            {memory.length === 0 ? (
-              <EmptyRow text="No memory files for this project." />
-            ) : (
-              memory.map((entry) => (
-                <MemoryRow
-                  key={entry.path}
-                  entry={entry}
-                  active={activeSourceKey === `memory:${entry.path}`}
-                  onOpen={() =>
-                    onOpenSource({
-                      key: `memory:${entry.path}`,
-                      path: entry.path,
-                      layer: entry.layer,
-                    })
-                  }
-                />
-              ))
-            )}
-          </Panel>
-        ) : null}
+      <SandboxSection
+        sandbox={context?.sandbox}
+        text={context?.conclusions.sandbox}
+        targetKind="file"
+        env={env}
+      />
 
-        <Panel
-          icon={<ShieldIcon className="text-om-muted" />}
-          title="Permissions"
-          note={
-            context
-              ? `${matching.length} matching of ${plural(context.permissions.length, "rule")}${
-                  ignored > 0 ? ` · ${ignored} ignored` : ""
-                }`
-              : undefined
-          }
-        >
-          {!context ? (
-            <EmptyRow text={loading ? "Resolving…" : "No verdicts resolved."} />
-          ) : (
-            <>
-              {verdicts.map((verdict) => {
-                const rule = verdict.rule;
-                const key = `verdict:${verdict.tool}`;
-                return (
-                  <VerdictRow
-                    key={key}
-                    decision={verdict.decision}
-                    call={verdict.tool}
-                    callTitle={verdict.call}
-                    explanation={
-                      rule
-                        ? `from ${rule.rule} · ${layerLabel(rule.layer)} · ${rowPath(
-                            rule.path,
-                            folder,
-                            homeDir,
-                          )}`
-                        : (verdict.reason ?? "")
-                    }
-                    active={activeSourceKey === key}
-                    onOpen={
-                      rule
-                        ? () =>
-                            onOpenSource({
-                              key,
-                              path: rule.path,
-                              layer: rule.layer,
-                              matches: ruleSourceMatches(rule),
-                            })
-                        : undefined
-                    }
-                  />
-                );
-              })}
-              {denyRules.map((rule, index) => {
-                const key = `verdict:deny:${rule.path}:${rule.rule}:${index}`;
-                return (
-                  <VerdictRow
-                    key={key}
-                    decision="deny"
-                    call={rule.rule}
-                    explanation={`from ${rule.rule} · ${layerLabel(rule.layer)} · ${rowPath(
-                      rule.path,
-                      folder,
-                      homeDir,
-                    )}`}
-                    active={activeSourceKey === key}
-                    onOpen={() =>
-                      onOpenSource({
-                        key,
-                        path: rule.path,
-                        layer: rule.layer,
-                        matches: ruleSourceMatches(rule),
-                      })
-                    }
-                  />
-                );
-              })}
+      <FileHooksPanel
+        scope={text.editHooks}
+        empty={text.noEditHooks}
+        hooks={context ? editHooks(context) : []}
+        describe={hookView}
+        env={env}
+      />
 
-              <SectionDivider label="Matching rules" />
-              {matching.length === 0 ? (
-                <EmptyRow text="No rule matches this file." />
-              ) : (
-                matching.map((rule, index) => {
-                  const key = `permission:${rule.path}:${rule.rule}:${index}`;
-                  return (
-                    <PermissionRow
-                      key={key}
-                      rule={rule}
-                      targetKind="file"
-                      note={
-                        context.conclusions.ruleNotes[
-                          (context.permissions as ReadonlyArray<typeof rule>).indexOf(rule)
-                        ]
-                      }
-                      folder={folder}
-                      homeDir={homeDir}
-                      active={activeSourceKey === key}
-                      onOpen={() =>
-                        onOpenSource({
-                          key,
-                          path: rule.path,
-                          layer: rule.layer,
-                          matches: ruleSourceMatches(rule),
-                        })
-                      }
-                    />
-                  );
-                })
-              )}
-
-              <SectionDivider label="Settings files" />
-              {settingsFiles.length === 0 ? (
-                <EmptyRow text="No settings files found." />
-              ) : (
-                settingsFiles.map((entry) => {
-                  const key = `settings:${entry.path}`;
-                  const count = context.permissions.filter(
-                    (rule) => rule.path === entry.path,
-                  ).length;
-                  return (
-                    <CountedFileRow
-                      key={key}
-                      badge={layerLabel(entry.layer)}
-                      path={rowPath(entry.path, folder, homeDir)}
-                      count={`${count} rule${count === 1 ? "" : "s"}`}
-                      title={entry.path}
-                      active={activeSourceKey === key}
-                      onOpen={() =>
-                        onOpenSource({
-                          key,
-                          path: entry.path,
-                          layer: entry.layer,
-                        })
-                      }
-                    />
-                  );
-                })
-              )}
-            </>
-          )}
-        </Panel>
-
-        <SandboxPanel
-          sandbox={context?.sandbox}
-          text={context?.conclusions.sandbox}
-          targetKind="file"
-          folder={folder}
-          homeDir={homeDir}
-          activeSourceKey={activeSourceKey}
-          onOpenSource={onOpenSource}
-        />
-
-        <Panel
-          icon={<HookIcon className="text-om-muted" />}
-          title="Hooks"
-          note={`${
-            context?.conclusions.text.editHooks ?? NO_CONTEXT_TEXT.editHooks
-          }${disabledHooks > 0 ? ` · ${disabledHooks} disabled` : ""}`}
-        >
-          {hooks.length === 0 ? (
-            <EmptyRow
-              text={
-                context?.conclusions.text.noEditHooks ?? NO_CONTEXT_TEXT.noEditHooks
-              }
-            />
-          ) : (
-            hooks.map((hook, index) => {
-              const key = `hook:${hook.path}:${hook.event}:${index}`;
-              return (
-                <HookRow
-                  key={key}
-                  hook={hook}
-                  showTimeout
-                  active={activeSourceKey === key}
-                  onOpen={() => onOpenSource(hookSource(hook, key))}
-                />
-              );
-            })
-          )}
-        </Panel>
-
-        <Diagnostics diagnostics={context?.diagnostics ?? []} />
-
-        {context ? <LoadingLegend /> : null}
-      </ScreenBody>
-    </ScreenScroll>
+      <ScreenFooter diagnostics={context?.diagnostics ?? []} legend={context !== null} />
+    </FileScreen>
   );
 }
 
@@ -423,44 +141,12 @@ interface ContextViewProps {
 }
 
 /** Picks the file or the folder view for whatever the tree has selected. */
-export function ContextView({
-  context,
-  detail,
-  folder,
-  target,
-  homeDir,
-  loading,
-  activeSourceKey,
-  onOpenSource,
-}: ContextViewProps) {
-  if (!target) {
-    return <NoTargetState />;
-  }
-
-  if (target.kind === "directory") {
-    return (
-      <FolderContextView
-        context={context}
-        folder={folder}
-        target={target.path}
-        homeDir={homeDir}
-        loading={loading}
-        activeSourceKey={activeSourceKey}
-        onOpenSource={onOpenSource}
-      />
-    );
-  }
-
+export function ContextView({ target, ...props }: ContextViewProps) {
   return (
-    <FileContextView
-      context={context}
-      detail={detail}
-      folder={folder}
-      file={target.path}
-      homeDir={homeDir}
-      loading={loading}
-      activeSourceKey={activeSourceKey}
-      onOpenSource={onOpenSource}
+    <TargetViews
+      target={target}
+      folder={(path) => <FolderContextView {...props} target={path} />}
+      file={(path) => <FileContextView {...props} file={path} />}
     />
   );
 }

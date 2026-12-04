@@ -1,120 +1,102 @@
+/**
+ * Shared screen helpers that need the renderer's path functions, so cannot
+ * live in the kit: how a screen shortens paths and words provenance, its
+ * title, and the folder view's own-versus-inherited splits. Provider-neutral.
+ */
 import type {
   AgentContext,
   CodexContext,
-  ConfigLayer,
+  ConfigSource,
   ContextConclusions,
   HookEntry,
   MemoryEntry,
-  PermissionRule,
   ResolvedContext,
   SettingOrigin,
 } from "@agentpov/core";
 
-import { projectPath, relativeTo } from "./paths";
+import type { SourceTarget } from "../hooks/useSource";
+import { countContributions, layerLabel, type PluginContributions, type RowEnv } from "../kit";
+import {
+  basename,
+  dirname,
+  displayPath,
+  formatBytes,
+  languageOf,
+  projectPath,
+  relativeTo,
+  rowPath,
+} from "./paths";
 
-/**
- * A context the shared `ContextView` screen shows: every agent's but Codex's,
- * which has its own screen. Each carries its provider's `conclusions`, which
- * the screen displays without deciding anything itself.
- */
-export type ScreenContext = Exclude<AgentContext, CodexContext>;
+/** What every screen's rows read: the env the kit sections take, plus where the screen is. */
+export interface ScreenEnv extends RowEnv {
+  /** Project root. */
+  folder: string;
+  homeDir: string;
+}
 
-/**
- * What the screens say while there is no context at all (a failed
- * resolution), where no provider has spoken. Kept as the screens worded it
- * before the provider sentences moved into core.
- */
-export const NO_CONTEXT_TEXT = {
-  noInstructions: {
-    file: "No CLAUDE.md or AGENTS.md applies to this file.",
-    folder: "No CLAUDE.md or AGENTS.md applies to this folder.",
-  },
-  folderIntro: "What Claude Code sees before it touches any file here.",
-  editHooks: "on Edit of this path",
-  noEditHooks: "No hooks fire on an Edit of this file.",
-  showEmptyMemory: true,
-} as const satisfies Omit<ContextConclusions["text"], "trust"> & { showEmptyMemory: boolean };
+export function screenEnv(
+  folder: string,
+  homeDir: string,
+  activeSourceKey: string | null,
+  onOpenSource: (target: SourceTarget) => void,
+): ScreenEnv {
+  return {
+    folder,
+    homeDir,
+    activeSourceKey,
+    onOpenSource,
+    rowPath: (path) => rowPath(path, folder, homeDir),
+    projectPath: (path) => relativeTo(path, folder) ?? path,
+    fileName: basename,
+    size: formatBytes,
+    provenance: (setting) => settingProvenance(setting, folder, homeDir),
+  };
+}
 
-export function layerLabel(layer: ConfigLayer): string {
-  return layer.charAt(0).toUpperCase() + layer.slice(1);
+/** The file view's title parts: directory, name, path in the project, language. */
+export function fileTitle(file: string, folder: string, homeDir: string) {
+  const name = basename(file);
+  return {
+    /** Project-relative path, for the name's tooltip and the verdict calls. */
+    rel: relativeTo(file, folder) ?? file,
+    dir: `${displayPath(dirname(file), null, homeDir)}/`,
+    name,
+    language: languageOf(name),
+  };
+}
+
+/** The folder view's title: the root's own name, or the folder's path in the project. */
+export function folderTitle(folder: string, target: string, homeDir: string) {
+  const isRoot = target === folder;
+  return { isRoot, label: isRoot ? basename(folder) : displayPath(target, folder, homeDir) };
+}
+
+/** Short form of the folder the first memory file sits in, or null with none. */
+export function memoryDir(entries: readonly { path: string }[], homeDir: string): string | null {
+  return entries[0] ? displayPath(dirname(entries[0].path), null, homeDir) : null;
 }
 
 /**
- * Instruction files: every CLAUDE.md and AGENTS.md, every `.claude/rules`
- * file, the `@imports` they pull in, and the managed `claudeMd` text. Rules sit
- * here rather than in the Memory panel — they are authored instructions that
- * load at launch (or on read, when they declare `paths:`), not recalled memory.
- */
-export function instructionEntries(ctx: ResolvedContext): MemoryEntry[] {
-  return ctx.memory.filter(
-    (entry) =>
-      entry.kind === "claude-md" ||
-      entry.kind === "gemini-md" ||
-      entry.kind === "agents-md" ||
-      entry.kind === "inline" ||
-      entry.kind === "rule" ||
-      entry.kind === "import",
-  );
-}
-
-/**
- * Instruction files counted as files in panel notes: CLAUDE.md, GEMINI.md,
- * AGENTS.md, rules and the managed `claudeMd` text. Imports are counted inside
- * the file that pulls them in.
- */
-export function isInstructionFile(entry: MemoryEntry): boolean {
-  return (
-    entry.kind === "claude-md" ||
-    entry.kind === "gemini-md" ||
-    entry.kind === "agents-md" ||
-    entry.kind === "inline" ||
-    entry.kind === "rule"
-  );
-}
-
-/** Just the `.claude/rules` files, in precedence order. */
-export function ruleEntries(ctx: ResolvedContext): MemoryEntry[] {
-  return ctx.memory.filter((entry) => entry.kind === "rule");
-}
-
-export function memoryEntries(ctx: ResolvedContext): MemoryEntry[] {
-  return ctx.memory.filter(
-    (entry) => entry.kind === "memory-index" || entry.kind === "memory-file",
-  );
-}
-
-export function editHooks(ctx: ResolvedContext): HookEntry[] {
-  return ctx.hooks.filter((hook) => hook.firesOnEdit);
-}
-
-/** Instruction entries split into "this folder owns them" and "inherited". */
-export interface FolderMemorySplit {
-  /** CLAUDE.md files living at or under the selected folder. */
-  own: MemoryEntry[];
-  /** Everything the folder inherits: user/project layers and ancestor dirs. */
-  inherited: MemoryEntry[];
-}
-
-/**
- * Splits `memory` for a folder view. An entry is folder-owned when it is a
- * `directory`-layer file (a CLAUDE.md picked up because of where the target
- * sits) that lives at or under `folder`. A directory CLAUDE.md between the
- * project root and `folder` is an ancestor's, so it counts as inherited.
+ * Splits instruction entries for a folder view into "this folder owns them"
+ * and "inherited". An entry is folder-owned when it is a `directory`-layer
+ * file (picked up because of where the target sits) that lives at or under
+ * `folder`. A directory file between the project root and `folder` is an
+ * ancestor's, so it counts as inherited.
  *
- * The test is the layer, so it holds for `.claude/rules` files too: a project-
- * layer rule loads for the whole project and is inherited here, however
- * narrowly its `paths:` globs happen to point at this folder.
+ * The test is the layer, so it holds for rule files too: a project-layer rule
+ * loads for the whole project and is inherited here, however narrowly its
+ * globs happen to point at this folder.
  *
- * @param memory entries from the resolved context, in precedence order.
+ * @param entries instruction entries, in precedence order.
  * @param folder absolute path of the selected folder.
  */
-export function splitFolderMemory(
-  memory: MemoryEntry[],
+export function splitFolderEntries<T extends ConfigSource>(
+  entries: readonly T[],
   folder: string,
-): FolderMemorySplit {
-  const own: MemoryEntry[] = [];
-  const inherited: MemoryEntry[] = [];
-  for (const entry of memory) {
+): { own: T[]; inherited: T[] } {
+  const own: T[] = [];
+  const inherited: T[] = [];
+  for (const entry of entries) {
     const isOwn =
       entry.layer === "directory" && relativeTo(entry.path, folder) !== null;
     (isOwn ? own : inherited).push(entry);
@@ -172,7 +154,7 @@ function literalPrefix(pattern: string): string {
  * @param homeDir absolute home directory, for `~/` specifiers.
  */
 export function ruleTargetsFolder(
-  rule: PermissionRule,
+  rule: { specifier?: string },
   root: string,
   folder: string,
   homeDir: string,
@@ -195,61 +177,102 @@ export function ruleTargetsFolder(
   return literal === folderPath || literal.startsWith(`${folderPath}/`);
 }
 
-/** `3 skills` / `1 skill`. */
-export function plural(total: number, noun: string): string {
-  return `${total} ${noun}${total === 1 ? "" : "s"}`;
+/** `<key> in <project>/settings.json · note`, for tooltips. */
+export function settingProvenance(
+  setting: SettingOrigin,
+  folder: string,
+  homeDir: string,
+): string {
+  const where = setting.source
+    ? `${setting.key} in ${projectPath(setting.source.path, folder, homeDir)}`
+    : `${setting.key} not set, default`;
+  return setting.note ? `${where} · ${setting.note}` : where;
+}
+
+// ---------------------------------------------------------------------------
+// The shared screen's helpers typed on Claude Code's entries (which
+// Antigravity and Grok Build still reach through `ScreenContext`).
+
+/**
+ * A context the shared `ContextView` screen shows: every agent's but Codex's,
+ * which has its own screen. Each carries its provider's `conclusions`, which
+ * the screen displays without deciding anything itself.
+ */
+export type ScreenContext = Exclude<AgentContext, CodexContext>;
+
+/**
+ * What the screens say while there is no context at all (a failed
+ * resolution), where no provider has spoken. Kept as the screens worded it
+ * before the provider sentences moved into core.
+ */
+export const NO_CONTEXT_TEXT = {
+  noInstructions: {
+    file: "No CLAUDE.md or AGENTS.md applies to this file.",
+    folder: "No CLAUDE.md or AGENTS.md applies to this folder.",
+  },
+  folderIntro: "What Claude Code sees before it touches any file here.",
+  editHooks: "on Edit of this path",
+  noEditHooks: "No hooks fire on an Edit of this file.",
+  showEmptyMemory: true,
+} as const satisfies Omit<ContextConclusions["text"], "trust"> & { showEmptyMemory: boolean };
+
+/**
+ * Instruction files: every CLAUDE.md and AGENTS.md, every `.claude/rules`
+ * file, the `@imports` they pull in, and the managed `claudeMd` text. Rules sit
+ * here rather than in the Memory panel — they are authored instructions that
+ * load at launch (or on read, when they declare `paths:`), not recalled memory.
+ */
+export function instructionEntries(ctx: ResolvedContext): MemoryEntry[] {
+  return ctx.memory.filter(
+    (entry) =>
+      entry.kind === "claude-md" ||
+      entry.kind === "gemini-md" ||
+      entry.kind === "agents-md" ||
+      entry.kind === "inline" ||
+      entry.kind === "rule" ||
+      entry.kind === "import",
+  );
+}
+
+/**
+ * Instruction files counted as files in panel notes: CLAUDE.md, GEMINI.md,
+ * AGENTS.md, rules and the managed `claudeMd` text. Imports are counted inside
+ * the file that pulls them in.
+ */
+export function isInstructionFile(entry: MemoryEntry): boolean {
+  return (
+    entry.kind === "claude-md" ||
+    entry.kind === "gemini-md" ||
+    entry.kind === "agents-md" ||
+    entry.kind === "inline" ||
+    entry.kind === "rule"
+  );
+}
+
+export function memoryEntries(ctx: ResolvedContext): MemoryEntry[] {
+  return ctx.memory.filter(
+    (entry) => entry.kind === "memory-index" || entry.kind === "memory-file",
+  );
+}
+
+export function editHooks(ctx: ResolvedContext): HookEntry[] {
+  return ctx.hooks.filter((hook) => hook.firesOnEdit);
 }
 
 /**
  * What an enabled plugin brings into the session, counted from the entries
  * that name it in their `plugin` field.
  */
-export interface PluginContributions {
-  rules: number;
-  skills: number;
-  agents: number;
-  hooks: number;
-  mcpServers: number;
-  outputStyles: number;
-  workflows: number;
-}
-
-export function pluginContributions(
-  ctx: ResolvedContext,
-  plugin: string,
-): PluginContributions {
-  const mine = (entry: { plugin?: string }) => entry.plugin === plugin;
-  return {
-    rules: ctx.memory.filter(mine).length,
-    skills: ctx.skills.filter(mine).length,
-    agents: ctx.agents.filter(mine).length,
-    hooks: ctx.hooks.filter(mine).length,
-    mcpServers: ctx.mcpServers.filter(mine).length,
-    outputStyles: (ctx.outputStyles ?? []).filter(mine).length,
-    workflows: (ctx.workflows ?? []).filter(mine).length,
-  };
-}
-
-/** `2 skills · 1 subagent · 3 hooks`, or null when it brings nothing. */
-export function contributionSummary(c: PluginContributions): string | null {
-  const parts = [
-    c.rules > 0 ? plural(c.rules, "rule") : null,
-    c.skills > 0 ? plural(c.skills, "skill") : null,
-    c.agents > 0 ? plural(c.agents, "subagent") : null,
-    c.hooks > 0 ? plural(c.hooks, "hook") : null,
-    c.mcpServers > 0 ? `${c.mcpServers} MCP` : null,
-    c.outputStyles > 0 ? plural(c.outputStyles, "output style") : null,
-    c.workflows > 0 ? plural(c.workflows, "workflow") : null,
-  ].filter((part): part is string => part !== null);
-  return parts.length > 0 ? parts.join(" · ") : null;
-}
-
-/** On disk but out of play: shadowed by a same-named entry, or turned off. */
-export function isOff(entry: {
-  shadowedBy?: unknown;
-  disabled?: string;
-}): boolean {
-  return entry.shadowedBy !== undefined || entry.disabled !== undefined;
+export function pluginContributions(ctx: ResolvedContext, plugin: string): PluginContributions {
+  return countContributions(plugin, {
+    rules: ctx.memory,
+    skills: ctx.skills,
+    agents: ctx.agents,
+    hooks: ctx.hooks,
+    mcpServers: ctx.mcpServers,
+    outputStyles: ctx.outputStyles ?? [],
+    workflows: ctx.workflows ?? [],
+  });
 }
 
 /** An MCP server Claude Code will not start: disabled or blocked by policy. */
@@ -284,22 +307,4 @@ export function hookOrigin(hook: HookEntry): string {
     default:
       return `${layerLabel(hook.layer)} settings`;
   }
-}
-
-/** Last segment of a settings key path: `permissions.defaultMode` → `defaultMode`. */
-export function settingKeyName(key: string): string {
-  const match = key.match(/([^.[\]"]+)["\]]*$/);
-  return match?.[1] ?? key;
-}
-
-/** `from ~/.claude/settings.json · note`, for tooltips. */
-export function settingProvenance(
-  setting: SettingOrigin,
-  folder: string,
-  homeDir: string,
-): string {
-  const where = setting.source
-    ? `${setting.key} in ${projectPath(setting.source.path, folder, homeDir)}`
-    : `${setting.key} not set, default`;
-  return setting.note ? `${where} · ${setting.note}` : where;
 }

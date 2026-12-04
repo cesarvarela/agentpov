@@ -1,216 +1,41 @@
-import type {
-  ConfigLayer,
-  MemoryEntry,
-  PermissionRule,
-  RuleNote,
-  SkillEntry,
-} from "@agentpov/core";
-
-import type { FolderMemorySplit, ScreenContext } from "../lib/derive";
+import {
+  FolderHooksPanel,
+  FolderInstructionsPanel,
+  FolderPermissionsPanel,
+  McpServersPanel,
+  MemoryPanel,
+  OutputStylesPanel,
+  PluginsPanel,
+  SandboxSection,
+  SessionChipRow,
+  SkillsPanel,
+  SubagentsPanel,
+  WorkflowsPanel,
+} from "../kit";
+import { FolderScreen, ScreenFooter } from "../frame";
 import {
   NO_CONTEXT_TEXT,
+  folderTitle,
   instructionEntries,
-  isOff,
-  layerLabel,
+  memoryDir,
   memoryEntries,
   ruleTargetsFolder,
-  splitFolderMemory,
+  screenEnv,
+  splitFolderEntries,
+  type ScreenContext,
 } from "../lib/derive";
-import { basename, dirname, displayPath } from "../lib/paths";
 import type { SourceTarget } from "../hooks/useSource";
 import {
-  Diagnostics,
-  EmptyRow,
-  LoadingLegend,
-  Panel,
-  SectionDivider,
-  SKILL_GROUP_THRESHOLD,
-} from "../kit";
-import {
-  FolderTitle,
-  ScreenBody,
-  ScreenHeader,
-  ScreenIntro,
-  ScreenScroll,
-  TitleLine,
-} from "../frame";
-import {
-  AgentRow,
-  HookRow,
-  InstructionFilesRow,
-  InstructionRow,
-  McpServerRow,
-  MemoryRow,
-  OutputStyleRow,
-  PermissionRow,
-  PluginRow,
-  SessionSettingsRow,
-  SettingRow,
-  SETTINGS_LAYER_ORDER,
+  hookView,
+  instructionRow,
+  mcpOffParts,
+  mcpStatus,
+  outputStyleRow,
+  pluginOrigin,
   SKILL_SOURCE_LABEL,
-  SkillRow,
-  WorkflowRow,
-  groupSkillsBySource,
-  hookSource,
-  instructionKey,
-  instructionSource,
-  ruleSourceMatches,
-  settingSource,
+  SKILL_SOURCE_ORDER,
+  workflowRow,
 } from "./ContextPanels";
-import {
-  CubeIcon,
-  DocIcon,
-  ExternalLinkIcon,
-  FlowIcon,
-  HookIcon,
-  MemoryIcon,
-  PlayIcon,
-  PluginIcon,
-  ShieldIcon,
-  StyleIcon,
-} from "./Icons";
-import { SandboxPanel } from "./SandboxPanel";
-
-/** `3 rules` / `1 rule`. */
-function count(total: number, noun: string): string {
-  return `${total} ${noun}${total === 1 ? "" : "s"}`;
-}
-
-/** Everything below the folder-specific panel comes from the project. */
-function projectWide(note: string): string {
-  return `project-wide · ${note}`;
-}
-
-/** `12 skills · 2 shadowed · 1 disabled`: the total, then what is out of play. */
-function panelNote(
-  total: number,
-  noun: string,
-  parts: [number, string][],
-): string {
-  return [
-    count(total, noun),
-    ...parts.filter(([n]) => n > 0).map(([n, label]) => `${n} ${label}`),
-  ].join(" · ");
-}
-
-/** Rules that hit this folder, bucketed by layer in precedence order. */
-function groupByLayer(
-  rules: PermissionRule[],
-): { layer: ConfigLayer; rules: PermissionRule[] }[] {
-  return SETTINGS_LAYER_ORDER.map((layer) => ({
-    layer,
-    rules: rules.filter((rule) => rule.layer === layer),
-  })).filter((group) => group.rules.length > 0);
-}
-
-interface RowListProps {
-  folder: string;
-  homeDir: string;
-  activeSourceKey: string | null;
-  onOpenSource: (target: SourceTarget) => void;
-}
-
-/** Instruction rows, each wired to open its file in the source pane. */
-function InstructionRows({
-  entries,
-  folder,
-  homeDir,
-  activeSourceKey,
-  onOpenSource,
-}: RowListProps & { entries: MemoryEntry[] }) {
-  return (
-    <>
-      {entries.map((entry) => {
-        const key = instructionKey(entry);
-        return (
-          <InstructionRow
-            key={key}
-            entry={entry}
-            folder={folder}
-            homeDir={homeDir}
-            active={activeSourceKey === key}
-            onOpen={() => onOpenSource(instructionSource(entry, key))}
-          />
-        );
-      })}
-    </>
-  );
-}
-
-/** Skill rows, each wired to open its SKILL.md in the source pane. */
-function SkillRows({
-  skills,
-  folder,
-  homeDir,
-  activeSourceKey,
-  onOpenSource,
-}: RowListProps & { skills: SkillEntry[] }) {
-  return (
-    <>
-      {skills.map((skill) => {
-        const key = `skill:${skill.path}`;
-        return (
-          <SkillRow
-            key={key}
-            skill={skill}
-            folder={folder}
-            homeDir={homeDir}
-            active={activeSourceKey === key}
-            onOpen={() =>
-              onOpenSource({ key, path: skill.path, layer: skill.layer })
-            }
-          />
-        );
-      })}
-    </>
-  );
-}
-
-/** Permission rows, each wired to open its settings file in the source pane. */
-function PermissionRows({
-  rules,
-  allRules,
-  notes,
-  keyPrefix,
-  folder,
-  homeDir,
-  activeSourceKey,
-  onOpenSource,
-}: RowListProps & {
-  rules: PermissionRule[];
-  /** Every rule in the context; `notes` follows its order. */
-  allRules: PermissionRule[];
-  /** The provider's note on each of `allRules`, same order. */
-  notes: RuleNote[];
-  keyPrefix: string;
-}) {
-  return (
-    <>
-      {rules.map((rule, index) => {
-        const key = `${keyPrefix}:${rule.layer}:${rule.path}:${rule.rule}:${index}`;
-        return (
-          <PermissionRow
-            key={key}
-            rule={rule}
-            note={notes[allRules.indexOf(rule)]}
-            targetKind="directory"
-            folder={folder}
-            homeDir={homeDir}
-            active={activeSourceKey === key}
-            onOpen={() =>
-              onOpenSource({
-                key,
-                path: rule.path,
-                layer: rule.layer,
-                matches: ruleSourceMatches(rule),
-              })
-            }
-          />
-        );
-      })}
-    </>
-  );
-}
 
 interface FolderContextViewProps {
   context: ScreenContext | null;
@@ -228,8 +53,6 @@ interface FolderContextViewProps {
  * What an agent already carries when it walks into a folder: the instructions
  * loaded for it, every permission rule that could cover something inside it,
  * and the hooks, skills, subagents and MCP servers available there.
- *
- * Deliberately has no verdict rows — there is no tool call to judge yet.
  */
 export function FolderContextView({
   context,
@@ -240,428 +63,128 @@ export function FolderContextView({
   activeSourceKey,
   onOpenSource,
 }: FolderContextViewProps) {
-  const isRoot = target === folder;
-  const label = isRoot ? basename(folder) : displayPath(target, folder, homeDir);
+  const env = screenEnv(folder, homeDir, activeSourceKey, onOpenSource);
+  const { isRoot, label } = folderTitle(folder, target, homeDir);
+  const showEmptyMemory = context?.conclusions.showEmptyMemory ?? NO_CONTEXT_TEXT.showEmptyMemory;
 
   // Same split as the file view: CLAUDE.md and its imports here, memory files
-  // in their own panel.
+  // in their own panel. Root sees one undivided list; a subfolder leads with
+  // what it adds on top of the root and shows the rest as inherited.
   const instructions = context ? instructionEntries(context) : [];
-  const memoryFiles = context ? memoryEntries(context) : [];
-  const allRules = context?.permissions ?? [];
-  const matching = allRules.filter((rule) => rule.matchesFile);
-
-  // Root sees one undivided list per panel; a subfolder leads with what it adds
-  // on top of the root and shows the rest as inherited.
-  const split: FolderMemorySplit = isRoot
+  const split = isRoot
     ? { own: [], inherited: instructions }
-    : splitFolderMemory(instructions, target);
-  const folderRules = isRoot
-    ? []
-    : matching.filter((rule) =>
-        ruleTargetsFolder(rule, folder, target, homeDir),
-      );
-  const inheritedRules = matching.filter((rule) => !folderRules.includes(rule));
-  const groups = groupByLayer(isRoot ? matching : inheritedRules);
-  const rowProps = { folder, homeDir, activeSourceKey, onOpenSource };
-  const hooks = context?.hooks ?? [];
-  const skills = context?.skills ?? [];
-  const agents = context?.agents ?? [];
-  const servers = context?.mcpServers ?? [];
-  const skillGroups = groupSkillsBySource(skills);
-
-  const plugins = [...(context?.plugins ?? [])].sort(
-    (a, b) => Number(b.enabled) - Number(a.enabled),
-  );
-  const outputStyles = context?.outputStyles ?? [];
-  const workflows = context?.workflows ?? [];
-  const styleSetting = context?.effective?.outputStyle;
-  // A built-in style (Default, Explanatory, Learning) has no file to list.
-  const builtInStyle =
-    styleSetting && !outputStyles.some((style) => style.active)
-      ? styleSetting.value
-      : null;
-  const ignoredRules = allRules.filter((rule) => rule.ignored).length;
-
-  // Panel notes lead with the total, then what is not actually in play.
-  const skillNote = panelNote(skills.length, "skill", [
-    [skills.filter((skill) => skill.shadowedBy).length, "shadowed"],
-    [skills.filter((skill) => skill.disabled).length, "disabled"],
-  ]);
-  const agentNote = panelNote(agents.length, "subagent", [
-    [agents.filter((agent) => agent.shadowedBy).length, "shadowed"],
-    [agents.filter((agent) => agent.disabled).length, "disabled"],
-  ]);
-  const serverNote = panelNote(servers.length, "server", [
-    [servers.filter((server) => server.state === "disabled").length, "disabled"],
-    [servers.filter((server) => server.state === "blocked").length, "blocked"],
-    [servers.filter((server) => server.state === "unapproved").length, "unapproved"],
-  ]);
-  const hookNote = panelNote(hooks.length, "hook", [
-    [hooks.filter((hook) => hook.disabled).length, "disabled"],
-  ]);
-  const pluginNote = panelNote(plugins.length, "plugin", [
-    [plugins.filter((plugin) => !plugin.enabled).length, "off"],
-  ]);
-  const workflowNote = panelNote(workflows.length, "workflow", [
-    [workflows.filter(isOff).length, "off"],
-  ]);
-  const activeStyle =
-    outputStyles.find((style) => style.active)?.name ?? builtInStyle ?? "Default";
+    : splitFolderEntries(instructions, target);
+  const memory = context ? memoryEntries(context) : [];
 
   return (
-    <ScreenScroll>
-      <ScreenHeader tight>
-        <TitleLine>
-          <FolderTitle label={label} title={target} trailingSlash={!isRoot} />
-        </TitleLine>
-        <ScreenIntro>
-          {isRoot
-            ? (context?.conclusions.text.folderIntro ?? NO_CONTEXT_TEXT.folderIntro)
-            : "Inherits the project root, plus what is listed first."}
-        </ScreenIntro>
-        {context ? <SessionSettingsRow context={context} {...rowProps} /> : null}
-      </ScreenHeader>
+    <FolderScreen
+      isRoot={isRoot}
+      label={label}
+      title={target}
+      rootIntro={context?.conclusions.text.folderIntro ?? NO_CONTEXT_TEXT.folderIntro}
+      chips={
+        context ? (
+          <SessionChipRow
+            conclusions={context.conclusions}
+            note={context.effective?.permissionMode.note}
+            env={env}
+          />
+        ) : null
+      }
+    >
+      <FolderInstructionsPanel
+        isRoot={isRoot}
+        setting={context?.conclusions.instructionFiles}
+        own={split.own}
+        inherited={split.inherited}
+        loading={loading}
+        empty={context?.conclusions.text.noInstructions.folder ?? NO_CONTEXT_TEXT.noInstructions.folder}
+        env={env}
+        render={(entry, link) => instructionRow(entry, link, env)}
+      />
 
-      <ScreenBody>
-        <Panel
-          icon={<DocIcon className="text-om-muted" />}
-          title="Instructions"
-          note={
-            isRoot
-              ? instructions.length > 0
-                ? `${instructions.length} ${instructions.length === 1 ? "entry" : "entries"} · ordered by precedence, lowest first`
-                : undefined
-              : `${split.own.length} added here · ${split.inherited.length} inherited`
-          }
-        >
-          {context ? <InstructionFilesRow context={context} {...rowProps} /> : null}
-          {isRoot ? (
-            instructions.length === 0 ? (
-              <EmptyRow
-                text={loading ? "Resolving…" : (context?.conclusions.text.noInstructions.folder ?? NO_CONTEXT_TEXT.noInstructions.folder)}
-              />
-            ) : (
-              <InstructionRows entries={instructions} {...rowProps} />
-            )
-          ) : (
-            <>
-              {split.own.length === 0 ? (
-                <EmptyRow
-                  text={
-                    loading ? "Resolving…" : "Nothing added by this folder."
-                  }
-                />
-              ) : (
-                <>
-                  <SectionDivider label="added by this folder" />
-                  <InstructionRows entries={split.own} {...rowProps} />
-                </>
-              )}
-              <SectionDivider label="inherited" />
-              {split.inherited.length === 0 ? (
-                <EmptyRow
-                  text={loading ? "Resolving…" : (context?.conclusions.text.noInstructions.folder ?? NO_CONTEXT_TEXT.noInstructions.folder)}
-                />
-              ) : (
-                <InstructionRows entries={split.inherited} {...rowProps} />
-              )}
-            </>
-          )}
-        </Panel>
+      {showEmptyMemory || memory.length > 0 ? (
+        <MemoryPanel dir={memoryDir(memory, homeDir)} entries={memory} env={env} />
+      ) : null}
 
-        {(context?.conclusions.showEmptyMemory ?? NO_CONTEXT_TEXT.showEmptyMemory) ||
-        memoryFiles.length > 0 ? (
-          <Panel
-            icon={<MemoryIcon className="text-om-muted" />}
-            title="Memory"
-            note={
-              memoryFiles[0] ? (
-                <span className="font-mono">
-                  {displayPath(dirname(memoryFiles[0].path), null, homeDir)}/
-                </span>
-              ) : undefined
-            }
-          >
-            {memoryFiles.length === 0 ? (
-              <EmptyRow text="No memory files for this project." />
-            ) : (
-              memoryFiles.map((entry) => (
-                <MemoryRow
-                  key={entry.path}
-                  entry={entry}
-                  active={activeSourceKey === `memory:${entry.path}`}
-                  onOpen={() =>
-                    onOpenSource({
-                      key: `memory:${entry.path}`,
-                      path: entry.path,
-                      layer: entry.layer,
-                    })
-                  }
-                />
-              ))
-            )}
-          </Panel>
-        ) : null}
+      <FolderPermissionsPanel
+        isRoot={isRoot}
+        loading={loading}
+        rules={context?.permissions ?? null}
+        notes={context?.conclusions.ruleNotes ?? []}
+        targetsFolder={(rule) => ruleTargetsFolder(rule, folder, target, homeDir)}
+        env={env}
+      />
 
-        <Panel
-          icon={<ShieldIcon className="text-om-muted" />}
-          title="Permissions"
-          note={
-            context
-              ? `${
-                  isRoot
-                    ? `${matching.length} of ${count(context.permissions.length, "rule")} could apply here`
-                    : `${folderRules.length} for this folder · ${inheritedRules.length} inherited · of ${count(context.permissions.length, "rule")}`
-                }${ignoredRules > 0 ? ` · ${ignoredRules} ignored` : ""}`
-              : undefined
-          }
-        >
-          {matching.length === 0 ? (
-            <EmptyRow
-              text={loading ? "Resolving…" : "No rule reaches into this folder."}
-            />
-          ) : (
-            <>
-              {isRoot || folderRules.length === 0 ? null : (
-                <>
-                  <SectionDivider label="this folder" />
-                  <PermissionRows
-                    rules={folderRules}
-                    allRules={allRules}
-                    notes={context?.conclusions.ruleNotes ?? []}
-                    keyPrefix="folder-permission"
-                    {...rowProps}
-                  />
-                </>
-              )}
-              {isRoot ? null : <SectionDivider label="inherited" />}
-              {!isRoot && inheritedRules.length === 0 ? (
-                <EmptyRow text="No inherited rule reaches into this folder." />
-              ) : null}
-              {groups.map((group) => (
-                <div key={group.layer} className="flex flex-col">
-                  <SectionDivider label={layerLabel(group.layer).toLowerCase()} />
-                  <PermissionRows
-                    rules={group.rules}
-                    allRules={allRules}
-                    notes={context?.conclusions.ruleNotes ?? []}
-                    keyPrefix="permission"
-                    {...rowProps}
-                  />
-                </div>
-              ))}
-            </>
-          )}
-        </Panel>
+      <SandboxSection
+        sandbox={context?.sandbox}
+        text={context?.conclusions.sandbox}
+        targetKind="directory"
+        env={env}
+      />
 
-        <SandboxPanel
-          sandbox={context?.sandbox}
-          text={context?.conclusions.sandbox}
-          targetKind="directory"
-          {...rowProps}
+      <FolderHooksPanel
+        isRoot={isRoot}
+        hooks={context?.hooks ?? []}
+        describe={hookView}
+        env={env}
+      />
+
+      {context ? (
+        <PluginsPanel
+          isRoot={isRoot}
+          plugins={context.plugins}
+          origin={pluginOrigin}
+          lists={{
+            rules: context.memory,
+            skills: context.skills,
+            agents: context.agents,
+            hooks: context.hooks,
+            mcpServers: context.mcpServers,
+            outputStyles: context.outputStyles ?? [],
+            workflows: context.workflows ?? [],
+          }}
+          env={env}
         />
+      ) : null}
 
-        <Panel
-          icon={<HookIcon className="text-om-muted" />}
-          title="Hooks"
-          note={isRoot ? hookNote : projectWide(hookNote)}
-        >
-          {hooks.length === 0 ? (
-            <EmptyRow text="No hooks are registered." />
-          ) : (
-            hooks.map((hook, index) => {
-              const key = `hook:${hook.path}:${hook.event}:${index}`;
-              return (
-                <HookRow
-                  key={key}
-                  hook={hook}
-                  active={activeSourceKey === key}
-                  onOpen={() => onOpenSource(hookSource(hook, key))}
-                />
-              );
-            })
-          )}
-        </Panel>
+      <SkillsPanel
+        isRoot={isRoot}
+        skills={context?.skills ?? []}
+        order={SKILL_SOURCE_ORDER}
+        label={(source) => SKILL_SOURCE_LABEL[source]}
+        env={env}
+      />
 
-        {context ? (
-          <Panel
-            icon={<PluginIcon className="text-om-muted" />}
-            title="Plugins"
-            note={isRoot ? pluginNote : projectWide(pluginNote)}
-          >
-            {plugins.length === 0 ? (
-              <EmptyRow text="No plugins are installed." />
-            ) : (
-              plugins.map((plugin) => {
-                const key = `plugin:${plugin.id}`;
-                return (
-                  <PluginRow
-                    key={key}
-                    plugin={plugin}
-                    context={context}
-                    active={activeSourceKey === key}
-                    onOpen={() =>
-                      onOpenSource({
-                        key,
-                        path: plugin.stateSource ?? plugin.path,
-                        layer: plugin.layer,
-                        matches: [`"${plugin.id}"`, `"${plugin.name}"`],
-                      })
-                    }
-                  />
-                );
-              })
-            )}
-          </Panel>
-        ) : null}
+      <SubagentsPanel
+        isRoot={isRoot}
+        agents={context?.agents ?? []}
+        env={env}
+      />
 
-        <Panel
-          icon={<PlayIcon className="text-om-muted" />}
-          title="Skills"
-          note={isRoot ? skillNote : projectWide(skillNote)}
-        >
-          {skills.length === 0 ? (
-            <EmptyRow text="No skills are available here." />
-          ) : skills.length > SKILL_GROUP_THRESHOLD ? (
-            // Plugins alone can bring dozens; grouped by where they come from
-            // the list stays readable and precedence reads top to bottom.
-            skillGroups.map((group) => (
-              <div key={group.source} className="flex flex-col">
-                <SectionDivider
-                  label={`${SKILL_SOURCE_LABEL[group.source]} · ${count(group.skills.length, "skill")}`}
-                />
-                <SkillRows skills={group.skills} {...rowProps} />
-              </div>
-            ))
-          ) : (
-            <SkillRows skills={skills} {...rowProps} />
-          )}
-        </Panel>
+      <McpServersPanel
+        isRoot={isRoot}
+        servers={context?.mcpServers ?? []}
+        off={mcpOffParts(context?.mcpServers ?? [])}
+        status={mcpStatus}
+        env={env}
+      />
 
-        <Panel
-          icon={<CubeIcon className="text-om-muted" />}
-          title="Subagents"
-          note={isRoot ? agentNote : projectWide(agentNote)}
-        >
-          {agents.length === 0 ? (
-            <EmptyRow text="No subagents are defined." />
-          ) : (
-            agents.map((agent) => {
-              const key = `agent:${agent.path}`;
-              return (
-                <AgentRow
-                  key={key}
-                  agent={agent}
-                  folder={folder}
-                  homeDir={homeDir}
-                  active={activeSourceKey === key}
-                  onOpen={() =>
-                    onOpenSource({
-                      key,
-                      path: agent.path,
-                      layer: agent.layer,
-                    })
-                  }
-                />
-              );
-            })
-          )}
-        </Panel>
+      <OutputStylesPanel
+        setting={context?.effective?.outputStyle}
+        styles={context?.outputStyles ?? []}
+        env={env}
+        render={outputStyleRow}
+      />
 
-        <Panel
-          icon={<ExternalLinkIcon className="text-om-muted" />}
-          title="MCP servers"
-          note={isRoot ? serverNote : projectWide(serverNote)}
-        >
-          {servers.length === 0 ? (
-            <EmptyRow text="No MCP servers are configured." />
-          ) : (
-            servers.map((server) => {
-              const key = `mcp:${server.path}:${server.name}`;
-              return (
-                <McpServerRow
-                  key={key}
-                  server={server}
-                  folder={folder}
-                  homeDir={homeDir}
-                  active={activeSourceKey === key}
-                  onOpen={() =>
-                    onOpenSource({
-                      key,
-                      path: server.path,
-                      layer: server.layer,
-                      matches: [`"${server.name}"`],
-                    })
-                  }
-                />
-              );
-            })
-          )}
-        </Panel>
+      <WorkflowsPanel
+        isRoot={isRoot}
+        workflows={context?.workflows ?? []}
+        env={env}
+        render={(workflow, link) => workflowRow(workflow, link, env)}
+      />
 
-        {outputStyles.length > 0 || (builtInStyle && styleSetting?.source) ? (
-          <Panel
-            icon={<StyleIcon className="text-om-muted" />}
-            title="Output styles"
-            note={`active: ${activeStyle}`}
-          >
-            {styleSetting?.source ? (
-              <SettingRow
-                setting={styleSetting}
-                value={styleSetting.value}
-                folder={folder}
-                homeDir={homeDir}
-                active={activeSourceKey === "setting:outputStyle"}
-                onOpen={() => {
-                  const target = settingSource(styleSetting, "setting:outputStyle");
-                  if (target) onOpenSource(target);
-                }}
-              />
-            ) : null}
-            {outputStyles.map((style) => {
-              const key = `style:${style.path}`;
-              return (
-                <OutputStyleRow
-                  key={key}
-                  style={style}
-                  active={activeSourceKey === key}
-                  onOpen={() =>
-                    onOpenSource({ key, path: style.path, layer: style.layer })
-                  }
-                />
-              );
-            })}
-          </Panel>
-        ) : null}
-
-        {workflows.length > 0 ? (
-          <Panel
-            icon={<FlowIcon className="text-om-muted" />}
-            title="Workflows"
-            note={isRoot ? workflowNote : projectWide(workflowNote)}
-          >
-            {workflows.map((workflow) => {
-              const key = `workflow:${workflow.path}`;
-              return (
-                <WorkflowRow
-                  key={key}
-                  workflow={workflow}
-                  folder={folder}
-                  homeDir={homeDir}
-                  active={activeSourceKey === key}
-                  onOpen={() =>
-                    onOpenSource({ key, path: workflow.path, layer: workflow.layer })
-                  }
-                />
-              );
-            })}
-          </Panel>
-        ) : null}
-
-        <Diagnostics diagnostics={context?.diagnostics ?? []} />
-
-        {context ? <LoadingLegend /> : null}
-      </ScreenBody>
-    </ScreenScroll>
+      <ScreenFooter diagnostics={context?.diagnostics ?? []} legend={context !== null} />
+    </FolderScreen>
   );
 }

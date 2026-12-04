@@ -4,7 +4,7 @@ import { routeFile } from "@agentpov/core/files";
 import { Badge } from "@agentpov/ui";
 
 import type { SourceTarget } from "../hooks/useSource";
-import { layerLabel } from "../lib/derive";
+import { layerLabel } from "../kit";
 import { basename, displayPath, formatBytes } from "../lib/paths";
 import { VIEWERS, type ViewerKind } from "../viewers";
 import {
