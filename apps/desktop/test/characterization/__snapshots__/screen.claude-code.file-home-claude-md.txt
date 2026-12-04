@@ -14,7 +14,7 @@ User ⟨always loaded⟩ MEMORY.md - [Ports](ports.md) — dev ports
 User ⟨recalled on demand⟩ ports.md Dev ports for acme
 Permissions 0 matching of 9 rules · 1 ignored
 ASK Edit ⟨Edit(/Users/dev/.claude/CLAUDE.md)⟩ no rule matches · protected path, so acceptEdits still prompts
-DENY Read ⟨Read(/Users/dev/.claude/CLAUDE.md)⟩ no rule matches · the file tools refuse reads outside the working directories (/Users/dev/.claude/settings.json)
+ASK Read ⟨Read(/Users/dev/.claude/CLAUDE.md)⟩ no rule matches · outside the working directories, so Claude Code will prompt; blockReadsOutsideWorkingDirectories exempts Claude Code's own files
 ASK Write ⟨Write(/Users/dev/.claude/CLAUDE.md)⟩ no rule matches · protected path, so acceptEdits still prompts
 Matching rules
 No rule matches this file.

@@ -1,4 +1,4 @@
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readdir, readFile, realpath, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 import { type FileSystemReader } from "./types.js";
@@ -51,6 +51,15 @@ export function createNodeFileSystem(): FileSystemReader {
       try {
         const info = await stat(path);
         return info.isFile() ? info.size : null;
+      } catch (error) {
+        if (isMissing(error)) return null;
+        throw error;
+      }
+    },
+
+    async realPath(path: string): Promise<string | null> {
+      try {
+        return await realpath(path);
       } catch (error) {
         if (isMissing(error)) return null;
         throw error;

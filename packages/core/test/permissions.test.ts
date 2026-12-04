@@ -612,6 +612,101 @@ describe("a Read deny also blocks Edit and Write", () => {
   });
 });
 
+describe("overrides on a directory target need the stronger rule to cover the weaker one", () => {
+  /** One project settings file; `target` is a folder. */
+  const folder = (permissions: Record<string, string[]>, target = ".") =>
+    resolve(
+      { [`${FOLDER}/.claude/settings.json`]: JSON.stringify({ permissions }) },
+      target,
+      "directory",
+    );
+
+  it("leaves an allow or ask live when the deny covers a different path", async () => {
+    const ctx = await folder({
+      allow: ["Read(./src/**)"],
+      ask: ["Edit(./src/api/**)"],
+      deny: ["Read(./secrets/**)", "Edit(./.env)"],
+    });
+    expect(view(ctx, "Read(./src/**)")).toMatchObject({ matchesFile: true, overridden: false });
+    expect(view(ctx, "Edit(./src/api/**)")).toMatchObject({ matchesFile: true, overridden: false });
+  });
+
+  it("leaves a rule live when the stronger one covers only part of it", async () => {
+    const ctx = await folder({ allow: ["Edit(./src/**)"], ask: ["Edit(./src/api/**)"] });
+    expect(view(ctx, "Edit(./src/**)")).toMatchObject({ overridden: false });
+  });
+
+  it("overrides when the stronger rule covers the whole folder", async () => {
+    const ctx = await folder({ allow: ["Edit(./src/**)"], ask: ["Edit(./src/api/**)"] }, "src/api");
+    const allow = ctx.permissions.find((rule) => rule.rule === "Edit(./src/**)");
+    expect(allow).toMatchObject({
+      overridden: true,
+      overriddenBy: "project",
+      overriddenByDecision: "ask",
+    });
+  });
+
+  it("overrides when the stronger rule's paths contain the weaker one's", async () => {
+    const ctx = await folder({ allow: ["Read(./src/api/**)"], deny: ["Read(./src/**)"] });
+    expect(view(ctx, "Read(./src/api/**)")).toMatchObject({ overridden: true, overriddenBy: "project" });
+
+    // A bare name stands for two patterns (`**/x` and `**/x/**`); both are covered.
+    const named = await folder({ allow: ["Read(config)"], deny: ["Read(**/config**)"] });
+    expect(view(named, "Read(config)")).toMatchObject({ overridden: true });
+    // Only the contents are denied, not a file named `config`: the allow stays.
+    const partial = await folder({ allow: ["Read(config)"], deny: ["Read(**/config/**)"] });
+    expect(view(partial, "Read(config)")).toMatchObject({ overridden: false });
+    // A wildcard-free path also covers what is underneath it, so a deny that
+    // matches the path but not its contents leaves the allow live.
+    const literal = await folder({ allow: ["Read(./src/api)"], deny: ["Read(./src/ap?)"] });
+    expect(view(literal, "Read(./src/api)")).toMatchObject({ overridden: false });
+    const parent = await folder({ allow: ["Read(./src/api)"], deny: ["Read(./src)"] });
+    expect(view(parent, "Read(./src/api)")).toMatchObject({ overridden: true });
+  });
+
+  it("lets a bare tool deny override any rule for the tool, and not the other way round", async () => {
+    const ctx = await folder({ allow: ["Read(./src/**)"], deny: ["Read"] });
+    expect(view(ctx, "Read(./src/**)")).toMatchObject({ overridden: true, overriddenBy: "project" });
+
+    const bareAllow = await folder({ allow: ["Read"], deny: ["Read(./secrets/**)"] });
+    expect(view(bareAllow, "Read")).toMatchObject({ matchesFile: true, overridden: false });
+    const bareAllowInSecrets = await folder({ allow: ["Read"], deny: ["Read(./secrets/**)"] }, "secrets");
+    expect(view(bareAllowInSecrets, "Read")).toMatchObject({ overridden: true });
+  });
+
+  it("applies the same containment to a Read(path) deny against Edit rules", async () => {
+    const ctx = await folder({
+      allow: ["Edit(./src/**)", "Edit(./secrets/keys/**)"],
+      deny: ["Read(./secrets/**)"],
+    });
+    expect(view(ctx, "Edit(./src/**)")).toMatchObject({ overridden: false });
+    expect(view(ctx, "Edit(./secrets/keys/**)")).toMatchObject({
+      overridden: true,
+      overriddenBy: "project",
+    });
+    const note = ctx.permissions.find((rule) => rule.rule === "Edit(./secrets/keys/**)");
+    expect(note?.overriddenByDecision).toBe("deny");
+  });
+
+  it("still overrides non-path rules by identical text", async () => {
+    const ctx = await folder({ allow: ["Bash(npm run build)"], deny: ["Bash(npm run build)"] });
+    const allow = ctx.permissions.find((rule) => rule.decision === "allow");
+    expect(allow).toMatchObject({ matchesFile: false, overridden: true, overriddenByDecision: "deny" });
+  });
+
+  it("keeps file targets as they were: both hitting the file is enough", async () => {
+    const ctx = await resolve(
+      {
+        [`${FOLDER}/.claude/settings.json`]: JSON.stringify({
+          permissions: { allow: ["Read(./src/**)"], deny: ["Read(./src/secret.ts)"] },
+        }),
+      },
+      "src/secret.ts",
+    );
+    expect(view(ctx, "Read(./src/**)")).toMatchObject({ overridden: true, overriddenBy: "project" });
+  });
+});
+
 describe("managed `/path` anchor", () => {
   it("anchors at the directory of the managed settings file in use", async () => {
     const ctx = await resolveContext("/opt/policy", "docs/a.md", {

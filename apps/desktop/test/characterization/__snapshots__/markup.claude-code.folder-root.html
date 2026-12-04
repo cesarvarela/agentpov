@@ -271,10 +271,10 @@ Permissions
 local
 </div>
 <button type="button" title="/Users/dev/projects/acme/.claude/settings.local.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
-<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center opacity-50">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
 allow
 </span>
-<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-muted line-through">
+<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-text">
 Edit(./src/**)
 </span>
 <span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
@@ -283,8 +283,8 @@ Local
 <span class="text-om-muted shrink-0 truncate font-mono text-[11px]" title="/Users/dev/projects/acme/.claude/settings.local.json">
 acme/.claude/settings.local.json
 </span>
-<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-amber" title="overridden by deny in project settings">
-overridden by deny in project settings
+<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-allow" title="matches this folder">
+matches this folder
 </span>
 </button>
 </div>
@@ -310,10 +310,10 @@ ignored: Claude Code never consults Write(path) rules; use Edit(...) or Read(...
 </span>
 </button>
 <button type="button" title="/Users/dev/projects/acme/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
-<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-border bg-om-bg text-om-muted w-[46px] shrink-0 justify-center opacity-50">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-border bg-om-bg text-om-muted w-[46px] shrink-0 justify-center">
 ask
 </span>
-<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-muted line-through">
+<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-text">
 Edit(./src/api/**)
 </span>
 <span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
@@ -322,8 +322,8 @@ Project
 <span class="text-om-muted shrink-0 truncate font-mono text-[11px]" title="/Users/dev/projects/acme/.claude/settings.json">
 acme/.claude/settings.json
 </span>
-<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-amber" title="overridden by deny in project settings">
-overridden by deny in project settings
+<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-allow" title="matches this folder">
+matches this folder
 </span>
 </button>
 <button type="button" title="/Users/dev/projects/acme/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
@@ -366,10 +366,10 @@ matches this folder
 user
 </div>
 <button type="button" title="/Users/dev/.claude/settings.json" class="border-om-border/60 flex w-full shrink-0 cursor-pointer items-center gap-2.5 border-t text-left transition-colors first:border-t-0 h-[30px] px-3   hover:bg-om-raised">
-<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center opacity-50">
+<span data-slot="badge" class="inline-flex items-center gap-1 border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 rounded-full border-om-allow-border bg-om-allow-bg text-om-allow w-[46px] shrink-0 justify-center">
 allow
 </span>
-<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-muted line-through">
+<span class="min-w-0 flex-1 truncate font-mono text-xs text-om-text">
 Read(./src/**)
 </span>
 <span data-slot="badge" class="inline-flex items-center gap-1 rounded-[4px] border text-[10px] leading-4 tracking-[0.04em] uppercase whitespace-nowrap px-1.5 border-om-border bg-om-bg text-om-muted w-[66px] shrink-0 justify-center">
@@ -378,8 +378,8 @@ User
 <span class="text-om-muted shrink-0 truncate font-mono text-[11px]" title="/Users/dev/.claude/settings.json">
 ~/.claude/settings.json
 </span>
-<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-amber" title="overridden by deny in project settings">
-overridden by deny in project settings
+<span class="max-w-[40%] shrink-0 truncate text-[11px] text-om-allow" title="matches this folder">
+matches this folder
 </span>
 </button>
 </div>

@@ -129,6 +129,43 @@ describe("plugins", () => {
     expect(result.plugins[0]).toMatchObject({ enabled: false, stateSource: local });
   });
 
+  // Claude Code's settings schema: only `true` turns a marketplace plugin on;
+  // a list of versions is accepted but leaves it off (checked against 2.1.329).
+  it("lets a version list in a stronger file leave a project-enabled plugin off", async () => {
+    const local = `${FOLDER}/.claude/settings.local.json`;
+    const result = await run({
+      [`${PLUGINS}/installed_plugins.json`]: installed("demo@mkt"),
+      [`${cached("demo@mkt")}/.claude-plugin/plugin.json`]: manifest("demo"),
+      [`${FOLDER}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { "demo@mkt": true } }),
+      [local]: JSON.stringify({ enabledPlugins: { "demo@mkt": ["1.0.0"] } }),
+    });
+    expect(result.plugins[0]).toMatchObject({ enabled: false, stateSource: local });
+    expect(result.plugins[0]!.reason).toBe(
+      `off: enabledPlugins in ${local} holds a version list, and only true turns a plugin on`,
+    );
+  });
+
+  it("leaves a plugin off when its only enabledPlugins entry is a version list", async () => {
+    const user = `${HOME}/.claude/settings.json`;
+    const result = await run({
+      [`${PLUGINS}/installed_plugins.json`]: installed("demo@mkt"),
+      [`${cached("demo@mkt")}/.claude-plugin/plugin.json`]: manifest("demo"),
+      [user]: JSON.stringify({ enabledPlugins: { "demo@mkt": ["1.0.0"] } }),
+    });
+    expect(result.plugins[0]).toMatchObject({ enabled: false, stateSource: user });
+  });
+
+  it("skips a string under enabledPlugins, so a weaker true still decides", async () => {
+    const project = `${FOLDER}/.claude/settings.json`;
+    const result = await run({
+      [`${PLUGINS}/installed_plugins.json`]: installed("demo@mkt"),
+      [`${cached("demo@mkt")}/.claude-plugin/plugin.json`]: manifest("demo"),
+      [project]: JSON.stringify({ enabledPlugins: { "demo@mkt": true } }),
+      [`${FOLDER}/.claude/settings.local.json`]: JSON.stringify({ enabledPlugins: { "demo@mkt": "1.0.0" } }),
+    });
+    expect(result.plugins[0]).toMatchObject({ enabled: true, stateSource: project });
+  });
+
   it("honours manifest defaultEnabled: false when no settings mention the plugin", async () => {
     const result = await run({
       [`${PLUGINS}/installed_plugins.json`]: installed("demo@mkt"),

@@ -83,23 +83,42 @@ export interface EnabledDecision {
   value: boolean;
   path: string;
   layer: ConfigLayer;
+  /** Set when the deciding entry is a list of versions, which leaves the plugin off. */
+  versionList?: true;
 }
 
 /**
  * `enabledPlugins` for one plugin id: the highest-precedence settings file
  * that mentions the id decides (docs: /plugins/loading, "Find where a plugin
- * is enabled"): managed > local > project > user. Managed `true`
- * force-enables and managed `false` blocks.
+ * is enabled": "For each plugin id, the value that applies is the one from
+ * the highest-precedence source that mentions the id."): managed > local >
+ * project > user. Managed `true` force-enables and managed `false` blocks.
+ *
+ * Only `true` turns the plugin on. A list of versions counts as a mention
+ * and leaves it off (Claude Code's settings schema: "Only true turns on a
+ * marketplace plugin: a list of versions is accepted but leaves it off";
+ * checked against Claude Code 2.1.329, where a local list beats a project
+ * `true`). Any other value (a string, a number, null) is skipped as if the
+ * id were absent (see NOT-MODELED.md).
+ *
+ * Given several ids (one plugin known by more than one id), the first file
+ * that mentions any of them decides, and inside that file the earlier id in
+ * `ids` wins.
  */
 export function enabledPluginsSetting(
-  id: string,
+  ids: string | readonly string[],
   settings: SettingsEntry[],
 ): EnabledDecision | undefined {
+  const wanted = typeof ids === "string" ? [ids] : ids;
   for (const entry of settingsByPriority(settings)) {
     const enabled = entry.values["enabledPlugins"];
     if (!isRecord(enabled)) continue;
-    const value = enabled[id];
-    if (typeof value === "boolean") return { value, path: entry.path, layer: entry.layer };
+    for (const id of wanted) {
+      const value = enabled[id];
+      const at = { path: entry.path, layer: entry.layer };
+      if (typeof value === "boolean") return { value, ...at };
+      if (Array.isArray(value)) return { value: false, ...at, versionList: true };
+    }
   }
   return undefined;
 }
@@ -235,7 +254,9 @@ function decide(
     const forced = setting.layer === "managed" ? " (managed: nothing overrides it)" : "";
     return {
       enabled: setting.value,
-      reason: `${verb} by enabledPlugins in ${setting.path}${forced}`,
+      reason: setting.versionList
+        ? `off: enabledPlugins in ${setting.path} holds a version list, and only true turns a plugin on${forced}`
+        : `${verb} by enabledPlugins in ${setting.path}${forced}`,
       stateSource: setting.path,
     };
   }

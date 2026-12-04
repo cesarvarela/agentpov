@@ -40,6 +40,11 @@ export interface FileSystemReader {
   readDir(path: string): Promise<{ name: string; isDirectory: boolean }[] | null>;
   /** Byte size of a file, or null when it does not exist. */
   fileSize(path: string): Promise<number | null>;
+  /**
+   * The path with every symbolic link resolved, or null when it does not
+   * exist. Optional: a reader that can't resolve links leaves it out.
+   */
+  realPath?(path: string): Promise<string | null>;
 }
 
 // ---------------------------------------------------------------------------

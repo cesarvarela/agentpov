@@ -95,13 +95,23 @@ export interface PermissionRule extends ConfigSource {
   /**
    * True when this rule hits the resolved target: for a file, its specifier
    * matches the file's path; for a directory, the specifier could cover
-   * something at or below that directory.
+   * something at or below that directory (not necessarily all of it, so two
+   * rules that both hit a directory may cover different paths inside it).
    */
   matchesFile: boolean;
-  /** True when a higher-precedence rule overrode this one. */
+  /**
+   * True when a rule with a stronger decision (deny > ask > allow) decides
+   * every call this one would match on the target. For a file, both hit the
+   * file; for a directory, the stronger rule covers everything this one
+   * covers inside it (a bare tool rule, a rule covering the whole folder, or
+   * one whose scope contains this rule's). Rules that don't both hit the
+   * target fall back to identical rule text.
+   */
   overridden: boolean;
-  /** Layer of the rule that overrode this one, when overridden. */
+  /** Layer of the overriding rule from the highest layer, when overridden. */
   overriddenBy?: ConfigLayer;
+  /** Strongest decision among the rules that override this one, when overridden. */
+  overriddenByDecision?: PermissionDecision;
   /**
    * Set when Claude Code drops the rule entirely, e.g. a non-managed rule
    * under managed `allowManagedPermissionRulesOnly`, or a `Write(path)` rule
@@ -447,9 +457,10 @@ export interface SandboxSummary {
 }
 
 /**
- * What the agent does with a file-tool call on the target when no permission
- * rule matches it, decided by the agent's resolver (mode, working
- * directories, protected paths). A matching rule still decides first.
+ * What Claude Code's own checks (mode, working directories, protected paths,
+ * the `block*OutsideWorkingDirectories` switches) do with a file-tool call on
+ * the target, and which permission rules they stand against (`beats`).
+ * Without `beats`, the verdict decides only when no rule matches.
  */
 export interface DefaultVerdict {
   /** Tool name as shown in the verdict row, e.g. `Read`, `Edit`. */
@@ -457,6 +468,13 @@ export interface DefaultVerdict {
   decision: PermissionDecision;
   /** Short reason, e.g. "acceptEdits approves edits in the working directories". */
   reason: string;
+  /**
+   * What the verdict stands against. `"allow-rules"`: a safety check; deny
+   * and ask rules still decide first, but an allow rule can't pre-approve
+   * the call. `"all-rules"`: a hard block that stands whatever rules match.
+   * Absent: a fallback, used only when no rule matches.
+   */
+  beats?: "allow-rules" | "all-rules";
 }
 
 /** Effective settings merged across all layers, with provenance kept. */
@@ -491,8 +509,9 @@ export interface ResolvedContext {
   sandbox: SandboxSummary;
   effective: EffectiveSettings;
   /**
-   * The no-rule outcome for each file tool, when the agent's resolver models
-   * it (Claude Code does). Absent means the consumer falls back to its own default.
+   * What Claude Code's own checks give each file tool: the outcome when no
+   * rule matches, and, where `beats` says so, a safety check or hard block
+   * that rules can't lift. Absent means the consumer falls back to its own default.
    */
   defaultVerdicts?: DefaultVerdict[];
   /** Non-fatal problems hit while resolving (unreadable file, bad JSON, ...). */

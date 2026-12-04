@@ -84,16 +84,6 @@ node environment without `window.agentpov`.
 
 A later fix should be a conscious snapshot change.
 
-- **(a)** Claude Code root-folder view strikes through allows overridden by
-  denies on different paths. `screen.claude-code.folder-root.txt`:
-  - line 22 `ask ~~Edit(./src/api/**)~~ … overridden by deny in project settings`
-    (the deny is `Edit(./.env)`);
-  - line 26 `allow ~~Read(./src/**)~~ … overridden by deny in project settings`
-    (the deny is `Read(./secrets/**)`).
-- **(b)** Claude Code with `permissions.blockReadsOutsideWorkingDirectories` shows
-  DENY for reading a file under `~/.claude/`, which the docs exempt.
-  `screen.claude-code.file-home-claude-md.txt` line 17
-  `DENY Read ⟨Read(/Users/dev/.claude/CLAUDE.md)⟩ no rule matches · the file tools refuse reads outside the working directories …`.
 - **(c)** Grok Build file view repeats the Read verdict as a third row keyed by
   rule text, and the losing allow still reads "matches this file".
   `screen.grok-build.file-src-api-handler.txt` line 18

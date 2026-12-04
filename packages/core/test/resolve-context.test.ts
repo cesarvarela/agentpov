@@ -650,3 +650,49 @@ describe("resolveContext", () => {
     });
   });
 });
+
+// Docs: /permission-modes ("Protected paths"): allow rules don't pre-approve
+// protected-path writes; checked against Claude Code 2.1.329, as is a
+// blockReadsOutsideWorkingDirectories refusal that a matching allow rule
+// doesn't lift.
+describe("Claude Code's checks against rules, end to end", () => {
+  const USER = `${HOME}/.claude/settings.json`;
+  const PROJECT = `${FOLDER}/.claude/settings.json`;
+  const resolve = (files: Record<string, string>, target: string) =>
+    resolveContext(FOLDER, target, { fs: memfs(files), homeDir: HOME, platform: "linux" });
+  const verdicts = (ctx: Awaited<ReturnType<typeof resolve>>) =>
+    Object.fromEntries(ctx.conclusions.verdicts.map((row) => [row.tool, row]));
+
+  it("prompts for a protected path that an Edit allow rule covers, and denies under dontAsk", async () => {
+    const project = JSON.stringify({ permissions: { allow: ["Edit(./.claude/**)"] } });
+    for (const [mode, decision] of [["acceptEdits", "ask"], ["dontAsk", "deny"]] as const) {
+      const ctx = await resolve(
+        { [USER]: JSON.stringify({ permissions: { defaultMode: mode } }), [PROJECT]: project },
+        ".claude/commands/x.md",
+      );
+      const allow = ctx.permissions.find((rule) => rule.rule === "Edit(./.claude/**)");
+      expect(allow).toMatchObject({ decision: "allow", matchesFile: true });
+      const rows = verdicts(ctx);
+      for (const tool of ["Edit", "Write"]) {
+        expect(rows[tool], `${mode} ${tool}`).toMatchObject({ decision });
+        expect(rows[tool]).not.toHaveProperty("rule");
+        expect(rows[tool]!.reason).toMatch(/^Edit\(\.\/\.claude\/\*\*\) can't pre-approve it · protected path/);
+      }
+    }
+  });
+
+  it("keeps the reads block over a matching Read allow rule", async () => {
+    const ctx = await resolve(
+      {
+        [USER]: JSON.stringify({ permissions: { blockReadsOutsideWorkingDirectories: true } }),
+        [PROJECT]: JSON.stringify({ permissions: { allow: ["Read(//etc/**)"] } }),
+      },
+      "/etc/hosts",
+    );
+    expect(ctx.permissions.find((rule) => rule.rule === "Read(//etc/**)")).toMatchObject({ matchesFile: true });
+    const read = verdicts(ctx).Read!;
+    expect(read).toMatchObject({ decision: "deny" });
+    expect(read).not.toHaveProperty("rule");
+    expect(read.reason).toBe(`the file tools refuse reads outside the working directories (${USER})`);
+  });
+});

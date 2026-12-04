@@ -30,15 +30,6 @@ defaults: permission mode, no-rule verdicts, sandbox off.
 
 A later fix should be a conscious snapshot change.
 
-- **(a) Claude Code root folder: allows overridden by denies on other paths.**
-  `claude-code.folder-root.json` marks `Read(./src/**)` (allow, user, line 266)
-  and `Edit(./src/api/**)` (ask, project, line 308) `overridden: true`,
-  `overriddenBy: "project"`, though the denies they lose to are
-  `Read(./secrets/**)` and `Edit(./.env)`, which cover different paths.
-- **(b) Claude Code `blockReadsOutsideWorkingDirectories` denies a read under
-  `~/.claude/`.** `claude-code.file-home-claude-md.json`, `defaultVerdicts`
-  Read is `deny` ("the file tools refuse reads outside the working
-  directories", line 695); the docs exempt `~/.claude/`.
 - **(c) Grok Build duplicate verdict row / losing allow "matches this file".**
   Renderer-only. The inputs are here (`grok-build.file-src-api-handler.json`:
   `Read(src/**)` deny and `Read(src/api/**)` allow both live, neither

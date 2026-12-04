@@ -10,6 +10,7 @@ import {
   settingsAnchorDir,
 } from "./permissions.js";
 import { toPosix } from "../../kernel/paths.js";
+import { READ_BLOCK_EXEMPT_DIRS } from "./default-verdicts.js";
 import { asBoolean, effectiveSetting, valueAt } from "./settings.js";
 import { type ConfigSource } from "../../kernel/types.js";
 import {
@@ -538,7 +539,11 @@ interface Candidate {
  * holds inside a wider `allowRead`. Equal depth → the deny holds.
  * `blockReadsOutsideWorkingDirectories` acts as a deny on the home directory
  * and volume roots outside the working directories, which `allowRead` can
- * re-open.
+ * re-open. It does not apply under `<config dir>/{skills,plugins,rules,agents,commands}`:
+ * the docs (/settings-reference, "Sandboxed commands under the block") say it
+ * re-opens "the parts of `~/.claude` that commands need, such as skills and
+ * plugins"; the list is from the Claude Code 2.1.329 binary, which leaves
+ * `<config dir>/CLAUDE.md` blocked.
  *
  * Write: writable only inside the working directory, additional directories,
  * `$TMPDIR` and `allowWrite` paths (including `Edit` allow rules). A
@@ -583,7 +588,9 @@ function decideTarget(
     }
   }
   const block = blockReadsOutsideWorkingDirectories(settings);
-  if (block && !regions.some((region) => isUnder(region.dir, target))) {
+  const configDir = toPosix(userClaudeDir(run));
+  const reopened = READ_BLOCK_EXEMPT_DIRS.some((name) => isUnder(`${configDir}/${name}`, target));
+  if (block && !reopened && !regions.some((region) => isUnder(region.dir, target))) {
     const root = blockedReadRoot(run, target);
     if (root !== undefined) {
       candidates.push({
