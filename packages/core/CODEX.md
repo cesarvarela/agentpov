@@ -1,6 +1,6 @@
 # Codex configuration inspection
 
-Implemented as a separate pure resolver in `src/codex/`. No Codex process,
+Implemented as a separate pure resolver in `src/providers/codex/`. No Codex process,
 MCP server, hook, skill script, or Starlark code is executed. Filesystem reads
 use the same injectable reader as Claude Code, including the SSH backend.
 

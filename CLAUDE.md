@@ -5,10 +5,14 @@ instructions, memory, permission rules, hooks, skills, subagents, MCP servers.
 
 ## Layout
 
-- `packages/core` — config resolver (`resolveContext`). Pure, injectable fs, tested with vitest. Desktop bundles it from `dist`, so run `pnpm -F @agentpov/core build` after changing it.
+- `packages/core` — config resolvers (`resolveAgentContext`), one per provider under `src/providers/<id>/`, reached through `src/providers/registry.ts`; provider-neutral helpers and types in `src/kernel/`. Pure, injectable fs, tested with vitest. Desktop bundles it from `dist`, so run `pnpm -F @agentpov/core build` after changing it.
 - `packages/ui` — shadcn-style components and the design tokens (`src/styles/globals.css`). Exports `src/` directly, no build.
 - `apps/desktop` — Electron renderer (`src/renderer/src`), main and preload. Changing main or preload needs an Electron restart; the renderer hot-reloads.
 - `apps/landing` — Next site on port 4000 (in the main checkout; see below).
+
+### Providers
+
+Each provider lives in its own folder under `packages/core/src/providers/`: `claude-code/`, `codex/`, `antigravity/`, `grok-build/`. Work on a provider stays inside its folder; it may import `kernel/` and `providers/provider.ts`, never another provider. `kernel/` and shared desktop code must not learn provider rules (no `agent === "…"` branches). `packages/core/test/boundaries.test.ts` and `apps/desktop/test/boundaries.test.ts` enforce this with ratcheted counts of the known exceptions: lower them when you remove one, never raise them.
 
 ## Design
 

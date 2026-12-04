@@ -5,7 +5,7 @@ inside it, it answers: **what does a coding agent actually see here?**
 
 This is implemented. `resolveContext(folder, file, options)` is async, reads
 everything through an injected `FileSystemReader`, and returns a fully
-populated `ResolvedContext`. The types in `src/types.ts` are the contract.
+populated `ResolvedContext`. The types in `src/kernel/types.ts` and `src/providers/claude-code/types.ts` are the contract.
 
 For Codex, use `resolveCodexContext`, or dispatch through
 `resolveAgentContext("codex" | "claude-code" | "antigravity" | "grok-build", folder, target, options)`.
@@ -79,7 +79,7 @@ then each folder from the filesystem root down to the target (`CLAUDE.md`,
   an injectable reader so the resolver can be tested against fixtures and
   run against a hypothetical ("what if I added this rule?") tree. The resolver
   itself only ever touches `options.fs`, `options.homeDir` and
-  `options.platform`; `createNodeFileSystem()` (in `src/node-fs.ts`) is the only
+  `options.platform`; `createNodeFileSystem()` (in `src/kernel/node-fs.ts`) is the only
   place that talks to `node:fs`.
 - **Provenance always.** Every entry carries the absolute path and layer it came
   from — the UI is built entirely around "why is this here?".

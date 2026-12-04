@@ -157,7 +157,8 @@ newer, find the changelog entries between the two (`notes.md` says where;
 for a subagent, pass an explicit model — `sonnet` at low effort is enough)
 that touch where the agent reads instructions, memory, settings, permissions,
 hooks, skills, subagents, MCP servers or plugins. Check each against
-`packages/core/src/types.ts` and report the ones the app doesn't model as
+`packages/core/src/providers/<agent>/` (types in `claude-code/types.ts`,
+`codex/types.ts`) and report the ones the app doesn't model as
 **NEW**. Also flag documented settings keys or frontmatter fields the app
 parses the old way.
 
