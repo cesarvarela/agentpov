@@ -6,6 +6,7 @@
 import type { AgentContext, CodexSessionOptions } from "@agentpov/core";
 
 import { ContextView } from "../components/ContextView";
+import { ClaudeCodeScreen } from "./claude-code";
 import { CodexScreen } from "./codex";
 import type { ScreenProps } from "./types";
 
@@ -28,10 +29,10 @@ export function ProviderScreen({
   const { context } = props;
   // With no context at all (a failed resolution) no provider has spoken;
   // the screen keeps the wording it had before providers had screens.
-  if (context === null) return <ContextView {...props} context={null} />;
+  if (context === null) return <ClaudeCodeScreen {...props} context={null} />;
   switch (context.agent) {
     case "claude-code":
-      return <ContextView {...props} context={context} />;
+      return <ClaudeCodeScreen {...props} context={context} />;
     case "antigravity":
       return <ContextView {...props} context={context} />;
     case "grok-build":
