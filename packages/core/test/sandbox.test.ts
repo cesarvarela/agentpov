@@ -489,6 +489,29 @@ describe("sandbox target verdict", () => {
     expect(reopened.sandbox.target).toMatchObject({ read: "allowed" });
   });
 
+  it("re-opens Claude Code's own config subdirectories under blockReadsOutsideWorkingDirectories, not CLAUDE.md", async () => {
+    // Docs (/settings-reference, "Sandboxed commands under the block"): the
+    // block re-opens "the parts of ~/.claude that commands need, such as
+    // skills and plugins". The list (skills, plugins, rules, agents, commands)
+    // is from the Claude Code 2.1.329 binary; it leaves CLAUDE.md out.
+    const settings = { ...on(), permissions: { blockReadsOutsideWorkingDirectories: true } };
+    const at = (target: string) =>
+      resolveContext(FOLDER, target, {
+        fs: memfs({ [PROJECT]: JSON.stringify(settings) }),
+        homeDir: HOME,
+        platform: "linux",
+      });
+    for (const name of ["skills/x/SKILL.md", "plugins/p/a.json", "rules/a.md", "agents/a.md", "commands/c.md"]) {
+      const ctx = await at(`${HOME}/.claude/${name}`);
+      expect(ctx.sandbox.target, name).toMatchObject({ read: "allowed" });
+    }
+    for (const name of ["CLAUDE.md", "plans/p.md", "settings.json"]) {
+      const ctx = await at(`${HOME}/.claude/${name}`);
+      expect(ctx.sandbox.target, name).toMatchObject({ read: "denied" });
+      expect(ctx.sandbox.target?.reason).toMatch(/blockReadsOutsideWorkingDirectories/);
+    }
+  });
+
   it("describes a folder target and what is denied inside it", async () => {
     const ctx = await resolve(
       { [PROJECT]: on({ filesystem: { denyWrite: ["./src/generated"], denyRead: ["./src/secret"] } }) },

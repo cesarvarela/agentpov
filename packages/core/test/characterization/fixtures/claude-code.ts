@@ -28,7 +28,8 @@ export const claudeCodeFixture: CharacterizationFixture = {
     { name: "file-src-api-handler", target: `${FOLDER}/src/api/handler.ts`, targetKind: "file" },
     { name: "folder-root", target: FOLDER, targetKind: "directory" },
     { name: "folder-src-api", target: `${FOLDER}/src/api`, targetKind: "directory" },
-    // Known-wrong (b): a Read under ~/.claude/ with blockReadsOutsideWorkingDirectories on.
+    // ~/.claude/CLAUDE.md with blockReadsOutsideWorkingDirectories on: the file tools
+    // exempt it (the mode's usual prompt), sandboxed Bash reads stay blocked.
     { name: "file-home-claude-md", target: `${HOME}/.claude/CLAUDE.md`, targetKind: "file" },
   ],
   files: {

@@ -691,8 +691,8 @@
   "defaultVerdicts": [
     {
       "tool": "Read",
-      "decision": "deny",
-      "reason": "the file tools refuse reads outside the working directories (/Users/dev/.claude/settings.json)"
+      "decision": "ask",
+      "reason": "outside the working directories, so Claude Code will prompt; blockReadsOutsideWorkingDirectories exempts Claude Code's own files"
     },
     {
       "tool": "Edit",
@@ -717,8 +717,8 @@
       },
       {
         "tool": "Read",
-        "decision": "deny",
-        "reason": "no rule matches · the file tools refuse reads outside the working directories (/Users/dev/.claude/settings.json)"
+        "decision": "ask",
+        "reason": "no rule matches · outside the working directories, so Claude Code will prompt; blockReadsOutsideWorkingDirectories exempts Claude Code's own files"
       },
       {
         "tool": "Write",

@@ -30,10 +30,6 @@ defaults: permission mode, no-rule verdicts, sandbox off.
 
 A later fix should be a conscious snapshot change.
 
-- **(b) Claude Code `blockReadsOutsideWorkingDirectories` denies a read under
-  `~/.claude/`.** `claude-code.file-home-claude-md.json`, `defaultVerdicts`
-  Read is `deny` ("the file tools refuse reads outside the working
-  directories", line 695); the docs exempt `~/.claude/`.
 - **(c) Grok Build duplicate verdict row / losing allow "matches this file".**
   Renderer-only. The inputs are here (`grok-build.file-src-api-handler.json`:
   `Read(src/**)` deny and `Read(src/api/**)` allow both live, neither

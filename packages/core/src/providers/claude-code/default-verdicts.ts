@@ -1,4 +1,4 @@
-import { type ResolveRun } from "./run.js";
+import { userClaudeDir, type ResolveRun } from "./run.js";
 import { toPosix } from "../../kernel/paths.js";
 import {
   additionalDirectories,
@@ -91,6 +91,31 @@ function within(run: ResolveRun, root: string, target: string): boolean {
 }
 
 /**
+ * Directories under Claude Code's config directory that
+ * `permissions.blockReadsOutsideWorkingDirectories` leaves readable, for the
+ * file tools and for sandboxed Bash commands alike. Checked against Claude
+ * Code 2.1.329.
+ */
+export const READ_BLOCK_EXEMPT_DIRS = ["skills", "plugins", "rules", "agents", "commands"] as const;
+
+/**
+ * Does `permissions.blockReadsOutsideWorkingDirectories` leave `path` readable
+ * by the file tools? The docs (/settings-reference): "Files Claude Code itself
+ * needs stay readable, such as your skills, plugins, rules, agents, commands,
+ * and the `CLAUDE.md` memory file under `~/.claude/`." Checked against Claude
+ * Code 2.1.329: `<config dir>/CLAUDE.md` and everything under
+ * `<config dir>/{skills,plugins,rules,agents,commands}`, where the config dir
+ * is `CLAUDE_CONFIG_DIR` when set, else `~/.claude`. Such a read is not
+ * blocked, but not approved either: it gets what the mode gives any read
+ * outside the working directories. Matched case-sensitively.
+ */
+export function isReadBlockExempt(run: ResolveRun, path: string): boolean {
+  const configDir = userClaudeDir(run);
+  if (run.p.relative(configDir, path) === "CLAUDE.md") return true;
+  return READ_BLOCK_EXEMPT_DIRS.some((name) => within(run, run.p.join(configDir, name), path));
+}
+
+/**
  * What Claude Code does with a Read, Edit or Write call on the target when
  * no permission rule matches it: the permission mode's default, the
  * working-directory boundary (the opened folder plus
@@ -106,7 +131,8 @@ function within(run: ResolveRun, root: string, target: string): boolean {
  * `ask` for what the classifier decides, `deny` for edits waiting on a plan.
  * With `blockReadsOutsideWorkingDirectories` on, a Read outside is `deny` in
  * every mode: the file tools refuse it (the prompt the docs mention is for
- * Bash read commands).
+ * Bash read commands). Claude Code's own files under its config directory
+ * (`isReadBlockExempt`) are exempt and get the mode's usual outcome.
  */
 export function claudeDefaultVerdicts(
   run: ResolveRun,
@@ -124,20 +150,26 @@ export function claudeDefaultVerdicts(
     if (inside) {
       return { decision: "allow", reason: "reads inside the working directories don't prompt" };
     }
-    if (blockReads) {
+    const exempt = blockReads !== undefined && isReadBlockExempt(run, run.file);
+    if (blockReads && !exempt) {
       // The file tools refuse these reads in every mode; only Bash reads prompt.
       return { decision: "deny", reason: `the file tools refuse reads outside the working directories (${blockReads.path})` };
     }
-    switch (mode) {
-      case "bypassPermissions":
-        return { decision: "allow", reason: "bypassPermissions runs everything" };
-      case "dontAsk":
-        return { decision: "deny", reason: "outside the working directories; dontAsk denies what would prompt" };
-      case "auto":
-        return { decision: "ask", reason: "auto mode asks once before the first read outside the working directories" };
-      default:
-        return { decision: "ask", reason: "outside the working directories, so Claude Code will prompt" };
-    }
+    const outcome = ((): Omit<DefaultVerdict, "tool"> => {
+      switch (mode) {
+        case "bypassPermissions":
+          return { decision: "allow", reason: "bypassPermissions runs everything" };
+        case "dontAsk":
+          return { decision: "deny", reason: "outside the working directories; dontAsk denies what would prompt" };
+        case "auto":
+          return { decision: "ask", reason: "auto mode asks once before the first read outside the working directories" };
+        default:
+          return { decision: "ask", reason: "outside the working directories, so Claude Code will prompt" };
+      }
+    })();
+    return exempt
+      ? { ...outcome, reason: `${outcome.reason}; blockReadsOutsideWorkingDirectories exempts Claude Code's own files` }
+      : outcome;
   })();
 
   const edit = ((): Omit<DefaultVerdict, "tool"> => {

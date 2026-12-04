@@ -35,6 +35,10 @@ Grouped by how much each one changes what the app shows.
 
 ## Gaps inside surfaces that are modeled
 
+- With `permissions.blockReadsOutsideWorkingDirectories` on, Claude Code also
+  keeps session-specific files readable without a prompt (this project's
+  folder under `~/.claude/projects/`, the session's plan file, scratchpad and
+  tool results). Seen only in the 2.1.329 binary; not modelled.
 - A subdirectory's own `.claude/rules/` loading when a file there is read.
 - Subagent files with no `name` or `description` are skipped by Claude Code;
   the resolver still lists them.

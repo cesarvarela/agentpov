@@ -1,7 +1,8 @@
+import { posix } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { isProtectedPath } from "../src/providers/claude-code/default-verdicts.js";
-import { resolveContext, type PermissionDecision } from "../src/index.js";
+import { isProtectedPath, isReadBlockExempt } from "../src/providers/claude-code/default-verdicts.js";
+import { resolveContext, type DefaultVerdict, type PermissionDecision } from "../src/index.js";
 import { memfs } from "./memfs.js";
 
 // Docs: /permission-modes ("Available modes", "Protected paths") and
@@ -110,6 +111,95 @@ describe("Claude Code's no-rule verdicts", () => {
       [`${FOLDER}/.claude/settings.json`]: JSON.stringify(mode("bypassPermissions")),
     };
     expect(await verdicts({}, "src/a.ts", extra)).toMatchObject({ Edit: "ask" });
+  });
+});
+
+// Docs: /settings-reference, permissions.blockReadsOutsideWorkingDirectories:
+// "Files Claude Code itself needs stay readable, such as your skills,
+// plugins, rules, agents, commands, and the CLAUDE.md memory file under
+// ~/.claude/." Checked against Claude Code 2.1.329: those reads get what the
+// mode gives any read outside the working directories.
+describe("blockReadsOutsideWorkingDirectories and Claude Code's own files", () => {
+  async function read(defaultMode: string, target: string, configDir?: string): Promise<DefaultVerdict> {
+    const dir = configDir ?? `${HOME}/.claude`;
+    const ctx = await resolveContext(FOLDER, target, {
+      fs: memfs({
+        [`${dir}/settings.json`]: JSON.stringify({
+          permissions: { defaultMode, blockReadsOutsideWorkingDirectories: true },
+        }),
+        [`${FOLDER}/src/a.ts`]: "",
+      }),
+      homeDir: HOME,
+      platform: "linux",
+      targetKind: "file",
+      ...(configDir ? { configDir } : {}),
+    });
+    return ctx.defaultVerdicts!.find((v) => v.tool === "Read")!;
+  }
+
+  const exemptOutcome: Record<string, PermissionDecision> = {
+    default: "ask",
+    acceptEdits: "ask",
+    plan: "ask",
+    dontAsk: "deny",
+    bypassPermissions: "allow",
+  };
+
+  it("gives the config dir's CLAUDE.md, skills and rules the mode's usual outcome", async () => {
+    for (const target of [`${HOME}/.claude/CLAUDE.md`, `${HOME}/.claude/skills/x/SKILL.md`, `${HOME}/.claude/rules/a.md`]) {
+      for (const [defaultMode, decision] of Object.entries(exemptOutcome)) {
+        const verdict = await read(defaultMode, target);
+        expect(verdict.decision, `${defaultMode} ${target}`).toBe(decision);
+        expect(verdict.reason).toMatch(/blockReadsOutsideWorkingDirectories exempts Claude Code's own files/);
+      }
+    }
+    expect((await read("default", `${HOME}/.claude/CLAUDE.md`)).reason).toBe(
+      "outside the working directories, so Claude Code will prompt; blockReadsOutsideWorkingDirectories exempts Claude Code's own files",
+    );
+  });
+
+  it("still refuses the rest of the config dir and anything else outside", async () => {
+    for (const target of [`${HOME}/.claude/settings.json`, `${HOME}/.claude/plans/p.md`, "/etc/hosts"]) {
+      for (const defaultMode of Object.keys(exemptOutcome)) {
+        const verdict = await read(defaultMode, target);
+        expect(verdict.decision, `${defaultMode} ${target}`).toBe("deny");
+        expect(verdict.reason).toMatch(/the file tools refuse reads outside the working directories/);
+      }
+    }
+  });
+
+  it("follows CLAUDE_CONFIG_DIR", async () => {
+    const configDir = "/cfg/claude";
+    for (const [defaultMode, decision] of Object.entries(exemptOutcome)) {
+      expect((await read(defaultMode, `${configDir}/CLAUDE.md`, configDir)).decision).toBe(decision);
+      expect((await read(defaultMode, `${configDir}/agents/a.md`, configDir)).decision).toBe(decision);
+    }
+    expect((await read("default", `${configDir}/CLAUDE.md`, configDir)).reason).toMatch(/exempts/);
+    for (const target of [`${HOME}/.claude/CLAUDE.md`, `${HOME}/.claude/skills/x/SKILL.md`, `${configDir}/settings.json`, "/etc/hosts"]) {
+      const verdict = await read("bypassPermissions", target, configDir);
+      expect(verdict.decision, target).toBe("deny");
+      expect(verdict.reason).toMatch(/the file tools refuse reads/);
+    }
+  });
+
+  it("leaves reads outside unchanged with the block off", async () => {
+    expect(await verdicts({}, `${HOME}/.claude/CLAUDE.md`)).toMatchObject({ Read: "ask" });
+    expect(await verdicts(mode("dontAsk"), `${HOME}/.claude/settings.json`)).toMatchObject({ Read: "deny" });
+    expect(await verdicts(mode("bypassPermissions"), `${HOME}/.claude/plans/p.md`)).toMatchObject({ Read: "allow" });
+  });
+});
+
+describe("isReadBlockExempt", () => {
+  it("matches the config dir's CLAUDE.md and its own subdirectories, case-sensitively", () => {
+    const ctx = { p: posix, homeDir: HOME } as unknown as Parameters<typeof isReadBlockExempt>[0];
+    expect(isReadBlockExempt(ctx, `${HOME}/.claude/CLAUDE.md`)).toBe(true);
+    expect(isReadBlockExempt(ctx, `${HOME}/.claude/commands/c.md`)).toBe(true);
+    expect(isReadBlockExempt(ctx, `${HOME}/.claude/plugins/cache/p/x.json`)).toBe(true);
+    expect(isReadBlockExempt(ctx, `${HOME}/.claude/claude.md`)).toBe(false);
+    expect(isReadBlockExempt(ctx, `${HOME}/.claude/Skills/x/SKILL.md`)).toBe(false);
+    expect(isReadBlockExempt(ctx, `${HOME}/.claude/skillsx/a.md`)).toBe(false);
+    expect(isReadBlockExempt(ctx, `${HOME}/.claude/projects/p/memory/MEMORY.md`)).toBe(false);
+    expect(isReadBlockExempt(ctx, `${HOME}/CLAUDE.md`)).toBe(false);
   });
 });
 
