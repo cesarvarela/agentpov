@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   denyRules,
   grokBuildConclusions,
+  type GrokResolved,
   sessionChips,
   verdictFor,
   winningRuleFor,
@@ -93,6 +94,49 @@ describe("Grok Build deny rows", () => {
       permissions: [rule("Read(src/a.ts)", "deny", { path: USER, layer: "user" })],
     });
     expect(grokBuildConclusions(ctx, paths()).denyRules).toEqual([]);
+  });
+});
+
+describe("Grok Build rule notes", () => {
+  const USER = "/Users/me/.cursor/cli-config.json";
+  const PROJECT = `${FOLDER}/.cursor/cli.json`;
+  const notes = (extra: Partial<GrokResolved> = {}) =>
+    grokBuildConclusions(
+      context("grok-build", {
+        file: `${FOLDER}/src/api/handler.ts`,
+        permissions: [
+          rule("Read(src/**)", "deny", { path: USER, layer: "user" }),
+          rule("Read(src/api/**)", "allow", { path: PROJECT, layer: "project" }),
+        ],
+        ...extra,
+      }),
+      paths(),
+    ).ruleNotes;
+
+  it("says a matching allow loses to the deny that decides the file", () => {
+    expect(notes()).toEqual([
+      { tone: "deny" },
+      { tone: "overridden", text: "overridden by deny in user settings" },
+    ]);
+  });
+
+  it("gives rules of the same decision no losing note", () => {
+    expect(
+      notes({
+        permissions: [
+          rule("Read(src/**)", "allow", { path: USER, layer: "user" }),
+          rule("Read(src/api/**)", "allow", { path: PROJECT, layer: "project" }),
+          rule("Write(src/**)", "deny", { path: PROJECT, layer: "project" }),
+        ],
+      }),
+    ).toEqual([{ tone: "allow" }, { tone: "allow" }, { tone: "deny" }]);
+  });
+
+  it("keeps the plain matching note for a folder, whose rules need not hit the same files", () => {
+    expect(notes({ file: `${FOLDER}/src`, targetKind: "directory" })).toEqual([
+      { tone: "deny" },
+      { tone: "allow" },
+    ]);
   });
 });
 

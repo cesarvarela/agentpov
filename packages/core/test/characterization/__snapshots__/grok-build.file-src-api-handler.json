@@ -499,7 +499,8 @@
         "text": "Project rule"
       },
       {
-        "tone": "allow"
+        "tone": "overridden",
+        "text": "overridden by deny in user settings"
       },
       {
         "tone": "muted",

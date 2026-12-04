@@ -80,8 +80,16 @@ export function denyRules(ctx: GrokResolved): Rule[] {
   );
 }
 
-/** The note beside a rule in a rule list. */
-export function ruleNote(rule: Rule): RuleNote {
+/**
+ * The note beside a rule in a rule list.
+ *
+ * A live rule that hits a file but is not the rule deciding its tool loses to
+ * that winner when the two decide differently (a deny beats an allow whatever
+ * layer each sits in). Only for a file target: for a folder, `matchesFile`
+ * means the rule reaches something inside it, so two matching rules need not
+ * hit the same files and neither can be said to lose to the other.
+ */
+export function ruleNote(ctx: GrokResolved, rule: Rule): RuleNote {
   if (rule.ignored) return { tone: "muted", text: `ignored: ${rule.ignored}` };
   if (rule.carvedOutBy) return { tone: "muted", text: `carved out by ${rule.carvedOutBy}` };
   if (rule.overridden) {
@@ -90,6 +98,15 @@ export function ruleNote(rule: Rule): RuleNote {
   }
   if (rule.layer === "managed" && rule.decision === "deny") {
     return { tone: "muted", text: "cannot be overridden" };
+  }
+  if (rule.matchesFile && ctx.targetKind === "file") {
+    const winner = winningRuleFor(ctx, rule.tool);
+    if (winner && winner !== rule && winner.decision !== rule.decision) {
+      return {
+        tone: "overridden",
+        text: `overridden by ${winner.decision} in ${winner.layer} settings`,
+      };
+    }
   }
   if (rule.matchesFile) return { tone: rule.decision === "deny" ? "deny" : "allow" };
   return { tone: "muted", text: `${layerLabel(rule.layer)} rule` };
@@ -214,7 +231,7 @@ export function grokBuildConclusions(ctx: GrokResolved, paths: GrokPathRules): G
     denyRules: denyRules(ctx)
       .map(ruleRef)
       .filter((rule) => !behindVerdict(rule, verdicts)),
-    ruleNotes: ctx.permissions.map(ruleNote),
+    ruleNotes: ctx.permissions.map((rule) => ruleNote(ctx, rule)),
     ruleAimsAtFolder: ruleAimsAtFolder(ctx, paths),
     addedByFolder: addedByFolder(ctx),
     sessionChips: sessionChips(ctx),

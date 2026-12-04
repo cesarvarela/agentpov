@@ -108,12 +108,6 @@ node environment without `window.agentpov`.
 
 A later fix should be a conscious snapshot change.
 
-- **(c)** Grok Build file view: the allow that loses to the Read deny still
-  reads "matches this file". `screen.grok-build.file-src-api-handler.txt`
-  line 21 `allow Read(src/api/**) Project … matches this file`, though the Read
-  verdict on line 16 is `DENY … from Read(src/**)`. The note is Grok Build's
-  `conclusions.ruleNotes` (`{ tone: "allow" }` for any live rule that hits the
-  target), drawn by the kit as "matches this file".
 - **(d)** Codex shows `[shell_environment_policy.set]` values unmasked under
   Merged settings. `screen.codex.file-src-api-handler.txt` line 77
   `User shell_environment_policy.set.DB_PASS hunter2 ~/.codex/config.toml` (also in every Codex

@@ -18,7 +18,7 @@ ALLOW Write ⟨Write(src/api/handler.ts)⟩ from Write(src/**) · User · ~/.cur
 Matching rules
 allow Write(src/**) User ~/.cursor/cli-config.json matches this file
 deny Read(src/**) User ~/.cursor/cli-config.json matches this file
-allow Read(src/api/**) Project acme/.cursor/cli.json matches this file
+allow Read(src/api/**) Project acme/.cursor/cli.json overridden by deny in user settings
 Settings files
 Project acme/.cursor/cli.json 3 rules
 User ~/.cursor/cli-config.json 4 rules
