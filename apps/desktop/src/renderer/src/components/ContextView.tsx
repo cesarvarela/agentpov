@@ -1,4 +1,3 @@
-import { ScrollArea } from "@agentpov/ui";
 import type { SettingsEntry } from "@agentpov/core";
 
 import {
@@ -23,6 +22,15 @@ import {
   SectionDivider,
   VerdictRow,
 } from "../kit";
+import {
+  FileTitleButton,
+  NoTargetState,
+  ScreenBody,
+  ScreenHeader,
+  ScreenScroll,
+  TitleLine,
+  TitleMeta,
+} from "../frame";
 import {
   HookRow,
   InstructionFilesRow,
@@ -99,16 +107,13 @@ function FileContextView({
     : [];
 
   return (
-    <ScrollArea className="flex flex-1 flex-col gap-3.5 px-5 py-4">
-      <div className="flex shrink-0 flex-col gap-2.5">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <button
-            type="button"
-            onClick={() => onOpenSource({ key: `file:${file}`, path: file })}
-            title="View file source"
-            className="group flex cursor-pointer flex-wrap items-baseline gap-2 text-left"
+    <ScreenScroll>
+      <ScreenHeader>
+        <TitleLine>
+          <FileTitleButton
+            dir={dirLabel}
+            onOpen={() => onOpenSource({ key: `file:${file}`, path: file })}
           >
-            <span className="text-om-muted font-mono text-xs">{dirLabel}</span>
             <span
               className={`font-mono text-[17px] font-medium underline-offset-4 group-hover:underline ${
                 activeSourceKey === `file:${file}`
@@ -119,13 +124,13 @@ function FileContextView({
             >
               {name}
             </span>
-          </button>
-          <span className="text-om-muted text-[11px]">
+          </FileTitleButton>
+          <TitleMeta>
             {languageOf(name)}
             {detail ? ` · ${detail.lines} lines` : ""}
             {detail?.truncated ? " (truncated)" : ""}
-          </span>
-        </div>
+          </TitleMeta>
+        </TitleLine>
         {context ? (
           <SessionSettingsRow
             context={context}
@@ -135,9 +140,9 @@ function FileContextView({
             onOpenSource={onOpenSource}
           />
         ) : null}
-      </div>
+      </ScreenHeader>
 
-      <div className="flex flex-col gap-3.5">
+      <ScreenBody>
         <Panel
           icon={<DocIcon className="text-om-muted" />}
           title="Instructions"
@@ -395,8 +400,8 @@ function FileContextView({
         <Diagnostics diagnostics={context?.diagnostics ?? []} />
 
         {context ? <LoadingLegend /> : null}
-      </div>
-    </ScrollArea>
+      </ScreenBody>
+    </ScreenScroll>
   );
 }
 
@@ -425,15 +430,7 @@ export function ContextView({
   onOpenSource,
 }: ContextViewProps) {
   if (!target) {
-    return (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 px-8 text-center">
-        <p className="text-om-text text-sm">Open a folder to get started.</p>
-        <p className="text-om-muted max-w-sm text-xs">
-          agentpov will show the instructions, memory, permission rules and
-          hooks that apply to it.
-        </p>
-      </div>
-    );
+    return <NoTargetState />;
   }
 
   if (target.kind === "directory") {

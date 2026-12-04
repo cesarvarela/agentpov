@@ -1,11 +1,11 @@
-import { Fragment, useEffect, useState, type ReactNode } from "react";
-import { Badge, ScrollArea } from "@agentpov/ui";
+import { Fragment, type ReactNode } from "react";
 import type { CodexCapability, CodexContext, CodexSessionOptions, CodexSetting, CodexSource } from "@agentpov/core";
 import type { FileDetail } from "../hooks/useProject";
 import type { SourceTarget } from "../hooks/useSource";
 import { codexCapabilityDetail, codexContextMarkdown, codexDiagnosticText, codexDisplayValue, codexKey } from "../lib/codex";
 import { basename, dirname, displayPath, formatBytes, languageOf } from "../lib/paths";
 import { BadgedRow, Diagnostics, EmptyRow, FilterableList, GlyphSpacer, LoadingGlyph, OffNote, Panel, RefreshButton, SectionDivider, SettingChip, SKILL_GROUP_THRESHOLD } from "../kit";
+import { CopyError, CopySummaryButton, CoverageNotes, FileTitleButton, FolderTitle, ScreenHeader, ScreenIntro, ScreenScroll, TitleLine, TitleMeta, useCopySummary } from "../frame";
 import { CubeIcon, DocIcon, ExternalLinkIcon, HookIcon, PlayIcon, PluginIcon, SandboxIcon, ShieldIcon, StyleIcon } from "./Icons";
 
 interface Props {
@@ -111,12 +111,7 @@ function Capabilities({ title, icon, items, note, group = false, sourceLabel, ..
 }
 
 export function CodexContextView({ context, detail, homeDir, loading, session, onSessionChange, onRefresh, onOpenSource, activeSourceKey }: Props) {
-  const [copied, setCopied] = useState(false);
-  const [copyError, setCopyError] = useState<string | null>(null);
-  useEffect(() => {
-    setCopied(false);
-    setCopyError(null);
-  }, [context]);
+  const { copied, copyError, copy } = useCopySummary(context);
   const selectedDirectory = context.targetKind === "directory" ? context.file : dirname(context.file);
   const pathLabel = (path: string) => displayPath(path, context.folder, homeDir);
   const actions = { activeSourceKey, onOpenSource };
@@ -128,39 +123,31 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
   const model = context.effectiveSettings.find(item => item.key === "model");
   const blocked = context.startupErrors.length > 0;
   const isFolder = context.targetKind === "directory";
-  async function copy() {
-    try { await navigator.clipboard.writeText(codexContextMarkdown(context)); setCopied(true); setCopyError(null); }
-    catch { setCopyError("Could not copy to the clipboard."); }
-  }
 
-  return <ScrollArea className="flex flex-1 flex-col gap-3.5 px-5 py-4" aria-busy={loading}>
-    <div className="flex shrink-0 flex-col gap-2.5">
-      <div className="flex flex-wrap items-baseline gap-2">
-        {isFolder ? <>
-          <span className="font-mono text-[17px] font-medium" title={context.file}>{basename(context.file)}{context.file === context.folder ? "" : "/"}</span>
-          <Badge variant="amber">folder</Badge>
-        </> : <>
-          <button type="button" title="View file source" className="group flex cursor-pointer flex-wrap items-baseline gap-2 text-left"
-            onClick={() => onOpenSource({ key: `file:${context.file}`, path: context.file, codex: true })}>
-            <span className="text-om-muted font-mono text-xs">{pathLabel(dirname(context.file))}/</span>
+  return <ScreenScroll busy={loading}>
+    <ScreenHeader>
+      <TitleLine>
+        {isFolder ? <FolderTitle label={basename(context.file)} title={context.file} trailingSlash={context.file !== context.folder} /> : <>
+          <FileTitleButton dir={<>{pathLabel(dirname(context.file))}/</>}
+            onOpen={() => onOpenSource({ key: `file:${context.file}`, path: context.file, codex: true })}>
             <span className="font-mono text-[17px] font-medium underline-offset-4 group-hover:underline">{basename(context.file)}</span>
-          </button>
-          <span className="text-om-muted text-[11px]">{languageOf(basename(context.file))}{detail ? ` · ${detail.lines} lines` : ""}</span>
+          </FileTitleButton>
+          <TitleMeta>{languageOf(basename(context.file))}{detail ? ` · ${detail.lines} lines` : ""}</TitleMeta>
         </>}
-      </div>
+      </TitleLine>
       {blocked ? <div role="alert" className="border-om-deny text-om-text rounded-md border px-3 py-2 text-xs">
         <strong>Startup blocked</strong>
         <p className="mt-1">These are files found on disk. Resolve the startup errors to use this configuration.</p>
         <ul className="mt-1 list-disc pl-4">{context.startupErrors.map((error, index) => <li key={index}>{codexDiagnosticText(error)}</li>)}</ul>
-      </div> : <p className="text-om-muted text-xs">Codex reads project instructions from the startup directory and its parents.</p>}
+      </div> : <ScreenIntro>Codex reads project instructions from the startup directory and its parents.</ScreenIntro>}
       <div className="flex flex-wrap items-center gap-1.5">
         <SettingChip label="model" value={model ? String(model.value) : "runtime default"}
           title={model?.path ?? "No explicit model configured"} active={!!model && activeSourceKey === sourceKey(model, "model")}
           onOpen={model ? () => onOpenSource({ key: sourceKey(model, "model"), path: model.path, codex: true, tomlKey: "model" }) : undefined} />
         <RefreshButton loading={loading} onRefresh={onRefresh} />
-        <button className={CONTROL} type="button" onClick={() => void copy()}>{copied ? "Copied" : "Copy summary"}</button>
+        <CopySummaryButton copied={copied} onCopy={() => void copy(codexContextMarkdown(context))} />
       </div>
-      {copyError && <p role="alert" className="text-om-deny text-xs">{copyError}</p>}
+      <CopyError message={copyError} />
       <div className="flex flex-wrap items-center gap-2 text-[11px]">
         <span className="text-om-muted">Startup directory</span>
         <span className="min-w-0 truncate font-mono" title={context.workingDirectory}>{pathLabel(context.workingDirectory)}</span>
@@ -186,7 +173,7 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
           </select>
         </label>
       </fieldset>
-    </div>
+    </ScreenHeader>
 
     <Panel icon={<DocIcon className="text-om-muted" />} title="Instructions" note={blocked ? `${context.instructions.length} files found` : `${context.instructions.filter(item => item.state === "loaded" || item.state === "truncated").length} · startup chain`}>
       {context.instructions.length === 0 ? <EmptyRow text="No instruction files found in the startup chain." /> : context.instructions.map(item =>
@@ -229,10 +216,8 @@ export function CodexContextView({ context, detail, homeDir, loading, session, o
       </details>
     </Panel>
     <Diagnostics diagnostics={context.diagnostics.map(codexDiagnosticText)} />
-    <details className="text-om-muted shrink-0 text-[11px]">
-      <summary className="cursor-pointer">Inspection coverage</summary>
-      <ul className="mt-2 list-disc space-y-1 pl-4">{context.limitations.map(note => <li key={note}>{note}</li>)}</ul>
+    <CoverageNotes summary="Inspection coverage" notes={context.limitations}>
       <p className="mt-2 break-all font-mono">Codex home: {context.codexHome}<br />Project root: {context.projectRoot}</p>
-    </details>
-  </ScrollArea>;
+    </CoverageNotes>
+  </ScreenScroll>;
 }

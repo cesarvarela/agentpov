@@ -1,4 +1,3 @@
-import { Badge, ScrollArea } from "@agentpov/ui";
 import type {
   ConfigLayer,
   MemoryEntry,
@@ -27,6 +26,14 @@ import {
   SectionDivider,
   SKILL_GROUP_THRESHOLD,
 } from "../kit";
+import {
+  FolderTitle,
+  ScreenBody,
+  ScreenHeader,
+  ScreenIntro,
+  ScreenScroll,
+  TitleLine,
+} from "../frame";
 import {
   AgentRow,
   HookRow,
@@ -302,24 +309,20 @@ export function FolderContextView({
     outputStyles.find((style) => style.active)?.name ?? builtInStyle ?? "Default";
 
   return (
-    <ScrollArea className="flex flex-1 flex-col gap-3.5 px-5 py-4">
-      <div className="flex shrink-0 flex-col gap-1">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <span className="font-mono text-[17px] font-medium" title={target}>
-            {label}
-            {isRoot ? "" : "/"}
-          </span>
-          <Badge variant="amber">folder</Badge>
-        </div>
-        <p className="text-om-muted text-xs">
+    <ScreenScroll>
+      <ScreenHeader tight>
+        <TitleLine>
+          <FolderTitle label={label} title={target} trailingSlash={!isRoot} />
+        </TitleLine>
+        <ScreenIntro>
           {isRoot
             ? (context?.conclusions.text.folderIntro ?? NO_CONTEXT_TEXT.folderIntro)
             : "Inherits the project root, plus what is listed first."}
-        </p>
+        </ScreenIntro>
         {context ? <SessionSettingsRow context={context} {...rowProps} /> : null}
-      </div>
+      </ScreenHeader>
 
-      <div className="flex flex-col gap-3.5">
+      <ScreenBody>
         <Panel
           icon={<DocIcon className="text-om-muted" />}
           title="Instructions"
@@ -658,7 +661,7 @@ export function FolderContextView({
         <Diagnostics diagnostics={context?.diagnostics ?? []} />
 
         {context ? <LoadingLegend /> : null}
-      </div>
-    </ScrollArea>
+      </ScreenBody>
+    </ScreenScroll>
   );
 }
