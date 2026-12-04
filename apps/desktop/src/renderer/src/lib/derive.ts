@@ -1,17 +1,39 @@
 import type {
+  AgentContext,
+  CodexContext,
   ConfigLayer,
-  SettingOrigin,
-  DefaultVerdict,
-  EffectiveValue,
+  ContextConclusions,
   HookEntry,
-  InstructionFilesMode,
   MemoryEntry,
-  PermissionDecision,
   PermissionRule,
   ResolvedContext,
+  SettingOrigin,
 } from "@agentpov/core";
 
 import { projectPath, relativeTo } from "./paths";
+
+/**
+ * A context the shared `ContextView` screen shows: every agent's but Codex's,
+ * which has its own screen. Each carries its provider's `conclusions`, which
+ * the screen displays without deciding anything itself.
+ */
+export type ScreenContext = Exclude<AgentContext, CodexContext>;
+
+/**
+ * What the screens say while there is no context at all (a failed
+ * resolution), where no provider has spoken. Kept as the screens worded it
+ * before the provider sentences moved into core.
+ */
+export const NO_CONTEXT_TEXT = {
+  noInstructions: {
+    file: "No CLAUDE.md or AGENTS.md applies to this file.",
+    folder: "No CLAUDE.md or AGENTS.md applies to this folder.",
+  },
+  folderIntro: "What Claude Code sees before it touches any file here.",
+  editHooks: "on Edit of this path",
+  noEditHooks: "No hooks fire on an Edit of this file.",
+  showEmptyMemory: true,
+} as const satisfies Omit<ContextConclusions["text"], "trust"> & { showEmptyMemory: boolean };
 
 export function layerLabel(layer: ConfigLayer): string {
   return layer.charAt(0).toUpperCase() + layer.slice(1);
@@ -48,39 +70,6 @@ export function isInstructionFile(entry: MemoryEntry): boolean {
     entry.kind === "inline" ||
     entry.kind === "rule"
   );
-}
-
-/** Claude Code's default for `instructionFiles`. */
-export const DEFAULT_INSTRUCTION_FILES: InstructionFilesMode =
-  "claude-md-or-agents-md";
-
-/** What each `instructionFiles` mode means, in a few words. */
-export const INSTRUCTION_FILES_LABEL: Record<InstructionFilesMode, string> = {
-  "claude-md-or-agents-md": "CLAUDE.md, else AGENTS.md",
-  "claude-md-and-agents-md": "CLAUDE.md and AGENTS.md",
-  "gemini-md-and-agents-md": "GEMINI.md and AGENTS.md",
-  "claude-md": "CLAUDE.md only, AGENTS.md ignored",
-  "managed-only": "managed instructions only",
-};
-
-/** The empty-state line for the Instructions panel, worded for the agent & mode. */
-export function noInstructionsText(
-  ctx: ResolvedContext | null,
-  target: "file" | "folder",
-): string {
-  const mode = ctx?.effective?.instructionFiles.value ?? DEFAULT_INSTRUCTION_FILES;
-  const files =
-    mode === "claude-md"
-      ? "CLAUDE.md"
-      : mode === "managed-only"
-        ? "managed instruction"
-        : "CLAUDE.md or AGENTS.md";
-  return `No ${files} applies to this ${target}.`;
-}
-
-/** File-level permission tools shown in the file view's Verdicts section. */
-export function verdictToolsFor(_ctx: ResolvedContext): readonly string[] {
-  return ["Edit", "Read", "Write"] as const;
 }
 
 /** Just the `.claude/rules` files, in precedence order. */
@@ -206,162 +195,6 @@ export function ruleTargetsFolder(
   return literal === folderPath || literal.startsWith(`${folderPath}/`);
 }
 
-/** Strongest first: the merged rule set is evaluated in this order. */
-const DECISION_STRENGTH: PermissionDecision[] = ["deny", "ask", "allow"];
-
-/**
- * Tools a matching `Read(path)` deny also blocks (docs: /permissions, "Read
- * and Edit"). Mirrors core's `BLOCKED_BY_READ_DENY`.
- */
-const BLOCKED_BY_READ_DENY = new Set(["Edit", "Write"]);
-
-/** A `Read(path)` deny that hits the target, so it blocks edits there too. */
-function isPathReadDeny(rule: PermissionRule): boolean {
-  return (
-    rule.tool === "Read" &&
-    rule.decision === "deny" &&
-    rule.specifier !== undefined &&
-    rule.matchesFile
-  );
-}
-
-/**
- * Do two rules compete for the selected target? Mirrors core's `competes`: the
- * same tool, and either both hit the target or the rule text is identical (for
- * tools whose specifier is not a path); across tools, a `Read(path)` deny
- * that hits the target competes with an Edit or Write rule that hits it too.
- */
-function competes(a: PermissionRule, b: PermissionRule): boolean {
-  if (a.ignored || b.ignored) return false;
-  if (a.tool !== b.tool) {
-    return isPathReadDeny(b) && BLOCKED_BY_READ_DENY.has(a.tool) && a.matchesFile;
-  }
-  if (a.matchesFile && b.matchesFile) return true;
-  return a.rule === b.rule && !a.carvedOutBy && !b.carvedOutBy;
-}
-
-/**
- * The decision that overrode `rule`, for the row's annotation. Core records
- * only the winner's layer in `overriddenBy`, so the decision is recovered the
- * same way core picked it: the strongest decision among the competing rules.
- * Undefined when the rule was not overridden.
- */
-export function overridingDecisionFor(
-  rules: PermissionRule[],
-  rule: PermissionRule,
-): PermissionDecision | undefined {
-  if (!rule.overridden) return undefined;
-  const mine = DECISION_STRENGTH.indexOf(rule.decision);
-  return DECISION_STRENGTH.find(
-    (decision) =>
-      DECISION_STRENGTH.indexOf(decision) < mine &&
-      rules.some(
-        (other) =>
-          other !== rule && other.decision === decision && competes(rule, other),
-      ),
-  );
-}
-
-/**
- * A rule Claude Code actually evaluates: not dropped outright (`ignored`, e.g.
- * a non-managed rule under `allowManagedPermissionRulesOnly`).
- */
-export function isLiveRule(rule: PermissionRule): boolean {
-  return !rule.ignored;
-}
-
-/**
- * Does `rule` take part in deciding a `tool` call on the target?
- *
- * - its own tool, always;
- * - for Write, `Edit(path)` rules too: Claude Code checks file paths against
- *   Edit and Read rules only (a `Write(path)` rule is `ignored`), and Edit
- *   rules cover every built-in tool that edits files;
- * - for Edit and Write, a `Read(path)` deny that hits the target, which blocks
- *   edits on the same path.
- */
-function decides(rule: PermissionRule, tool: string): boolean {
-  if (rule.tool === tool) return true;
-  if (tool === "Write" && rule.tool === "Edit") return true;
-  return BLOCKED_BY_READ_DENY.has(tool) && rule.tool === "Read" && isPathReadDeny(rule);
-}
-
-/**
- * Rules the agent evaluates for a `tool` call on the selected file: live
- * (not `ignored`), hitting the target, and relevant to the tool. Overridden
- * rules can stay in: the strongest decision wins either way.
- */
-function liveRulesFor(ctx: ResolvedContext, tool: string): PermissionRule[] {
-  return ctx.permissions.filter(
-    (rule) => isLiveRule(rule) && rule.matchesFile && decides(rule, tool),
-  );
-}
-
-/**
- * The resolver's no-rule outcome for `tool`, when the agent's resolver models
- * one (`ResolvedContext.defaultVerdicts`; Claude Code fills it from the
- * permission mode, working directories and protected paths).
- */
-export function defaultVerdictFor(
-  ctx: ResolvedContext,
-  tool: string,
-): DefaultVerdict | undefined {
-  return ctx.defaultVerdicts?.find((verdict) => verdict.tool === tool);
-}
-
-/**
- * Deny beats ask beats allow — the order the merged rule set is evaluated in.
- * Nothing matching means the agent's default applies: the resolver's
- * `defaultVerdicts` when present, else it asks.
- */
-export function verdictFor(
-  ctx: ResolvedContext,
-  tool: string,
-): PermissionDecision {
-  const rules = liveRulesFor(ctx, tool);
-  for (const decision of DECISION_STRENGTH) {
-    if (rules.some((rule) => rule.decision === decision)) return decision;
-  }
-  const preset = defaultVerdictFor(ctx, tool);
-  if (preset) return preset.decision;
-  return "ask";
-}
-
-/**
- * The rule that decides the verdict for `tool` on the selected file: the first
- * live rule in deny → ask → allow order, preferring one written for the tool
- * itself over one that reaches it from another tool. Undefined when nothing
- * matches, which is the "ask" case with no rule behind it.
- */
-export function winningRuleFor(
-  ctx: ResolvedContext,
-  tool: string,
-): PermissionRule | undefined {
-  const rules = liveRulesFor(ctx, tool);
-  for (const decision of DECISION_STRENGTH) {
-    const candidates = rules.filter((candidate) => candidate.decision === decision);
-    const rule =
-      candidates.find((candidate) => candidate.tool === tool) ?? candidates[0];
-    if (rule) return rule;
-  }
-  return undefined;
-}
-
-/**
- * Every deny rule that still applies to the selected file: it matches the file
- * (or, once import tracking lands, something the file imports) and no higher
- * layer overrode it. These become the red chips in the header row.
- */
-export function matchingDenyRules(ctx: ResolvedContext): PermissionRule[] {
-  return ctx.permissions.filter(
-    (rule) =>
-      isLiveRule(rule) &&
-      rule.decision === "deny" &&
-      rule.matchesFile &&
-      !rule.overridden,
-  );
-}
-
 /** `3 skills` / `1 skill`. */
 export function plural(total: number, noun: string): string {
   return `${total} ${noun}${total === 1 ? "" : "s"}`;
@@ -451,83 +284,6 @@ export function hookOrigin(hook: HookEntry): string {
     default:
       return `${layerLabel(hook.layer)} settings`;
   }
-}
-
-/**
- * One chip in the session settings row: a session-wide switch that changes
- * what the panels mean. Only non-default values get one, except the
- * permission mode, which every verdict depends on.
- */
-export interface SessionSetting {
-  id: string;
-  label: string;
-  value: string;
-  setting: EffectiveValue<unknown>;
-}
-
-function isDefaultStyle(name: string): boolean {
-  return name.toLowerCase() === "default";
-}
-
-export function sessionSettings(ctx: ResolvedContext): SessionSetting[] {
-  const effective = ctx.effective;
-  if (!effective) return [];
-  const out: SessionSetting[] = [
-    {
-      id: "permissionMode",
-      label: "mode",
-      value: effective.permissionMode.value,
-      setting: effective.permissionMode,
-    },
-  ];
-  if (!isDefaultStyle(effective.outputStyle.value)) {
-    out.push({
-      id: "outputStyle",
-      label: "output style",
-      value: effective.outputStyle.value,
-      setting: effective.outputStyle,
-    });
-  }
-  if (effective.instructionFiles.value !== DEFAULT_INSTRUCTION_FILES) {
-    out.push({
-      id: "instructionFiles",
-      label: "instructions",
-      value: INSTRUCTION_FILES_LABEL[effective.instructionFiles.value],
-      setting: effective.instructionFiles,
-    });
-  }
-  if (!effective.autoMemory.value) {
-    out.push({
-      id: "autoMemory",
-      label: "auto memory",
-      value: "off",
-      setting: effective.autoMemory,
-    });
-  }
-  if (effective.disableAllHooks.value) {
-    out.push({
-      id: "disableAllHooks",
-      label: "hooks",
-      value: "all disabled",
-      setting: effective.disableAllHooks,
-    });
-  } else if (effective.allowManagedHooksOnly.value) {
-    out.push({
-      id: "allowManagedHooksOnly",
-      label: "hooks",
-      value: "managed only",
-      setting: effective.allowManagedHooksOnly,
-    });
-  }
-  if (!effective.workflows.value) {
-    out.push({
-      id: "workflows",
-      label: "workflows",
-      value: "off",
-      setting: effective.workflows,
-    });
-  }
-  return out;
 }
 
 /** Last segment of a settings key path: `permissions.defaultMode` → `defaultMode`. */

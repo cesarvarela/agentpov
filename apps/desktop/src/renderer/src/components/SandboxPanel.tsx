@@ -24,12 +24,14 @@ import {
 import { SandboxIcon } from "./Icons";
 
 /**
- * The Bash sandbox, kept apart from the Permissions panel on purpose: it
- * restricts only Bash commands (and their children), never Read, Edit or
- * Write, so its verdicts must not be read as the file's permission verdicts.
+ * The agent's command sandbox, kept apart from the Permissions panel on
+ * purpose: it restricts only shell commands (and their children), never the
+ * file tools, so its verdicts must not be read as the file's permission
+ * verdicts. The provider supplies the panel's words (`SandboxText`).
  *
  * Its read/write verdicts reuse the allow/deny pills — they mean the same
- * thing, whether an access goes through — but every row says "Bash".
+ * thing, whether an access goes through — but every row names the command
+ * runner ("Bash", "Terminal").
  */
 
 const ACCESS: Record<"allowed" | "denied", PermissionDecision> = {
@@ -100,8 +102,8 @@ export function SandboxPanel({
   onOpenSource,
 }: {
   sandbox: SandboxSummary | undefined;
-  /** The provider's words for this panel. */
-  text?: SandboxText;
+  /** The provider's words for this panel; absent with no context. */
+  text: SandboxText | undefined;
   targetKind: TargetKind;
   folder: string;
   homeDir: string;
@@ -109,38 +111,9 @@ export function SandboxPanel({
   onOpenSource: (target: SourceTarget) => void;
 }) {
   // Nothing to say when nobody configured it: the default is off.
-  if (!sandbox || (!sandbox.enabled.value && !sandbox.enabled.source)) return null;
+  if (!sandbox || !text || (!sandbox.enabled.value && !sandbox.enabled.source)) return null;
 
-  const words: SandboxText = text ?? {
-    title: "Bash sandbox",
-    note: "Bash commands only · Read, Edit and Write follow permission rules",
-    off: "Off. Bash commands run unsandboxed, under permission rules only.",
-    command: "Bash",
-    flags: [
-      {
-        id: "autoAllowBashIfSandboxed",
-        label: "auto-allow Bash",
-        value: sandbox.autoAllowBashIfSandboxed.value ? "on" : "off",
-        setting: sandbox.autoAllowBashIfSandboxed,
-      },
-      {
-        id: "allowUnsandboxedCommands",
-        label: "unsandboxed retry",
-        value: sandbox.allowUnsandboxedCommands.value ? "on" : "off",
-        setting: sandbox.allowUnsandboxedCommands,
-      },
-      ...(sandbox.filesystemDisabled?.value
-        ? [
-            {
-              id: "filesystemDisabled",
-              label: "filesystem isolation",
-              value: "off",
-              setting: sandbox.filesystemDisabled,
-            },
-          ]
-        : []),
-    ],
-  };
+  const words = text;
   const { title, command: commandLabel } = words;
   const enabledTarget = settingSource(sandbox.enabled, "sandbox:enabled");
   const here = targetKind === "directory" ? "in this folder" : "this file";

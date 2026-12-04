@@ -1,25 +1,15 @@
 import { Badge, ScrollArea } from "@agentpov/ui";
-import type {
-  PermissionDecision,
-  ResolvedContext,
-  RuleRef,
-  SettingsEntry,
-} from "@agentpov/core";
+import type { SettingsEntry, VerdictDecision } from "@agentpov/core";
 
 import {
+  NO_CONTEXT_TEXT,
   editHooks,
-  defaultVerdictFor,
   instructionEntries,
   isInstructionFile,
   layerLabel,
-  matchingDenyRules,
   memoryEntries,
-  noInstructionsText,
-  overridingDecisionFor,
   plural,
-  verdictFor,
-  verdictToolsFor,
-  winningRuleFor,
+  type ScreenContext,
 } from "../lib/derive";
 import { basename, dirname, displayPath, languageOf, relativeTo, rowPath } from "../lib/paths";
 import type { FileDetail, SelectedTarget } from "../hooks/useProject";
@@ -57,7 +47,7 @@ function VerdictRow({
   active,
   onOpen,
 }: {
-  decision: PermissionDecision;
+  decision: VerdictDecision;
   call: string;
   /** Full `Tool(path)` text for the tooltip when `call` is just the tool name. */
   callTitle?: string;
@@ -102,7 +92,7 @@ function VerdictRow({
 }
 
 interface FileContextViewProps {
-  context: ResolvedContext | null;
+  context: ScreenContext | null;
   detail: FileDetail | null;
   folder: string;
   /** Absolute path of the selected file. */
@@ -135,40 +125,16 @@ function FileContextView({
   const ruleFiles = instructions.filter((entry) => entry.kind === "rule").length;
   const memory = context ? memoryEntries(context) : [];
   const hooks = context ? editHooks(context) : [];
-  // With no rule, the permission mode decides (acceptEdits, plan, ...).
-  const mode = context?.effective?.permissionMode.value;
-  const verdicts: {
-    tool: string;
-    decision: PermissionDecision;
-    call: string;
-    rule?: RuleRef;
-    reason?: string;
-  }[] = context
-    ? (context.conclusions?.verdicts ??
-        verdictToolsFor(context).map((tool) => {
-          const rule = winningRuleFor(context, tool);
-          const preset = defaultVerdictFor(context, tool);
-          const decision = verdictFor(context, tool);
-          return {
-            tool,
-            decision,
-            ...(rule ? { rule } : {}),
-            reason: preset
-              ? `no rule matches · ${preset.reason}`
-              : !mode || mode === "default"
-                ? "no rule matches · Claude Code will prompt"
-                : `no rule matches · left to ${mode} mode`,
-          };
-        })
-      ).map((verdict) => ({ ...verdict, call: `${verdict.tool}(${rel})` }))
-    : [];
+  // The provider's verdicts, each with the `Tool(path)` call it judges.
+  const verdicts = (context?.conclusions.verdicts ?? []).map((verdict) => ({
+    ...verdict,
+    call: `${verdict.tool}(${rel})`,
+  }));
   // Deny rules that hit this file (or something it imports) and were not
   // overridden, minus any already shown as a resolved verdict above.
-  const denyRules: RuleRef[] = context
-    ? (context.conclusions?.denyRules ?? matchingDenyRules(context)).filter(
-        (rule) => !verdicts.some((verdict) => verdict.call === rule.rule),
-      )
-    : [];
+  const denyRules = (context?.conclusions.denyRules ?? []).filter(
+    (rule) => !verdicts.some((verdict) => verdict.call === rule.rule),
+  );
   // Rules whose specifier hits this file, overridden ones included.
   const matching = context
     ? context.permissions.filter((rule) => rule.matchesFile)
@@ -250,8 +216,8 @@ function FileContextView({
               text={
                 loading
                   ? "Resolving…"
-                  : (context?.conclusions?.text.noInstructions.file ??
-                    noInstructionsText(context, "file"))
+                  : (context?.conclusions.text.noInstructions.file ??
+                    NO_CONTEXT_TEXT.noInstructions.file)
               }
             />
           ) : (
@@ -271,7 +237,8 @@ function FileContextView({
           )}
         </Panel>
 
-        {(context?.conclusions?.showEmptyMemory ?? true) || memory.length > 0 ? (
+        {(context?.conclusions.showEmptyMemory ?? NO_CONTEXT_TEXT.showEmptyMemory) ||
+        memory.length > 0 ? (
           <Panel
             icon={<MemoryIcon className="text-om-muted" />}
             title="Memory"
@@ -400,11 +367,7 @@ function FileContextView({
                       key={key}
                       rule={rule}
                       targetKind="file"
-                      note={context.conclusions?.ruleNotes[context.permissions.indexOf(rule)]}
-                      strongerDecision={overridingDecisionFor(
-                        context.permissions,
-                        rule,
-                      )}
+                      note={context.conclusions.ruleNotes[context.permissions.indexOf(rule)]}
                       folder={folder}
                       homeDir={homeDir}
                       active={activeSourceKey === key}
@@ -463,7 +426,7 @@ function FileContextView({
 
         <SandboxPanel
           sandbox={context?.sandbox}
-          text={context?.conclusions?.sandbox}
+          text={context?.conclusions.sandbox}
           targetKind="file"
           folder={folder}
           homeDir={homeDir}
@@ -475,14 +438,13 @@ function FileContextView({
           icon={<HookIcon className="text-om-muted" />}
           title="Hooks"
           note={`${
-            context?.conclusions?.text.editHooks ?? "on Edit of this path"
+            context?.conclusions.text.editHooks ?? NO_CONTEXT_TEXT.editHooks
           }${disabledHooks > 0 ? ` · ${disabledHooks} disabled` : ""}`}
         >
           {hooks.length === 0 ? (
             <EmptyRow
               text={
-                context?.conclusions?.text.noEditHooks ??
-                "No hooks fire on an Edit of this file."
+                context?.conclusions.text.noEditHooks ?? NO_CONTEXT_TEXT.noEditHooks
               }
             />
           ) : (
@@ -510,7 +472,7 @@ function FileContextView({
 }
 
 interface ContextViewProps {
-  context: ResolvedContext | null;
+  context: ScreenContext | null;
   detail: FileDetail | null;
   folder: string;
   /** Selected tree row; a folder gets the folder view, a file the file view. */

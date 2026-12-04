@@ -7,10 +7,11 @@
  */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { resolveAgentContext, type AgentContext, type AgentId, type CodexContext, type ResolvedContext } from "@agentpov/core";
+import { resolveAgentContext, type AgentContext, type AgentId, type CodexContext } from "@agentpov/core";
 
 import { CodexContextView } from "../../src/renderer/src/components/CodexContextView";
 import { ContextView } from "../../src/renderer/src/components/ContextView";
+import type { ScreenContext } from "../../src/renderer/src/lib/derive";
 import { McpViewer } from "../../src/renderer/src/viewers/McpViewer";
 import { SettingsViewer, readHooks } from "../../src/renderer/src/viewers/SettingsViewer";
 import { viewerKindFor } from "../../src/renderer/src/viewers";
@@ -72,7 +73,7 @@ export function renderScreen(
   }
   return renderToStaticMarkup(
     createElement(ContextView, {
-      context: context as ResolvedContext,
+      context: context as ScreenContext,
       detail: target.targetKind === "file" ? DETAIL : null,
       folder: fixture.folder,
       target: { path: target.target, kind: target.targetKind },

@@ -8,7 +8,6 @@ import type {
   MemoryEntry,
   MemoryLoading,
   OutputStyleEntry,
-  PermissionDecision,
   PermissionRule,
   PluginEntry,
   ResolvedContext,
@@ -22,17 +21,15 @@ import type {
 
 import type { SourceTarget } from "../hooks/useSource";
 import {
-  DEFAULT_INSTRUCTION_FILES,
-  INSTRUCTION_FILES_LABEL,
   contributionSummary,
   hookOrigin,
   hookScope,
   isMcpOff,
   layerLabel,
   pluginContributions,
-  sessionSettings,
   settingKeyName,
   settingProvenance,
+  type ScreenContext,
 } from "../lib/derive";
 import { basename, formatBytes, relativeTo, rowPath } from "../lib/paths";
 import {
@@ -387,50 +384,6 @@ function agentsMdNote(reason: string): string {
   return "AGENTS.md";
 }
 
-/**
- * Right-hand annotation of a permission row.
- *
- * `strongerDecision` is the decision that beat an overridden rule: Claude Code
- * merges every layer into one set and evaluates it deny → ask → allow, so what
- * overrides a rule is a stronger decision, not a higher layer. The layer only
- * says which file to look in.
- */
-export function ruleNote(
-  rule: PermissionRule,
-  targetKind: TargetKind,
-  strongerDecision?: PermissionDecision,
-): { text: string; className: string } {
-  // Dropped before evaluation, so it neither wins nor loses anything.
-  if (rule.ignored) {
-    return { text: `ignored: ${rule.ignored}`, className: "text-om-muted" };
-  }
-  if (rule.carvedOutBy) {
-    return { text: `carved out by ${rule.carvedOutBy}`, className: "text-om-muted" };
-  }
-  if (rule.overridden) {
-    const where = rule.overriddenBy
-      ? `${layerLabel(rule.overriddenBy).toLowerCase()} settings`
-      : "another settings file";
-    return {
-      text: `overridden by ${strongerDecision ?? "a stronger rule"} in ${where}`,
-      className: "text-om-amber",
-    };
-  }
-  // Only a managed deny is truly untouchable: deny is the strongest decision
-  // and no layer can edit managed settings. A managed allow or ask still loses
-  // to a stronger decision anywhere, so it gets the ordinary note.
-  if (rule.layer === "managed" && rule.decision === "deny") {
-    return { text: "cannot be overridden", className: "text-om-muted" };
-  }
-  if (rule.matchesFile) {
-    return {
-      text: targetKind === "directory" ? "matches this folder" : "matches this file",
-      className: rule.decision === "deny" ? "text-om-deny" : "text-om-allow",
-    };
-  }
-  return { text: `${layerLabel(rule.layer)} rule`, className: "text-om-muted" };
-}
-
 const NOTE_TONE: Record<RuleNote["tone"], string> = {
   muted: "text-om-muted",
   overridden: "text-om-amber",
@@ -438,7 +391,10 @@ const NOTE_TONE: Record<RuleNote["tone"], string> = {
   allow: "text-om-allow",
 };
 
-/** A provider's note on a rule, as text and colour; a bare match is worded here. */
+/**
+ * Right-hand annotation of a permission row: the provider's note as text and
+ * colour. A bare "it matches" is worded here, for the target on screen.
+ */
 function noteView(note: RuleNote, targetKind: TargetKind): { text: string; className: string } {
   return {
     text: note.text ?? (targetKind === "directory" ? "matches this folder" : "matches this file"),
@@ -451,7 +407,6 @@ export function PermissionRow({
   rule,
   note: conclusion,
   targetKind,
-  strongerDecision,
   folder,
   homeDir,
   active,
@@ -459,18 +414,14 @@ export function PermissionRow({
 }: {
   rule: PermissionRule;
   /** The provider's note on this rule. */
-  note?: RuleNote;
+  note: RuleNote | undefined;
   targetKind: TargetKind;
-  /** Decision that overrode this rule, when it was overridden. */
-  strongerDecision?: PermissionDecision;
   folder: string;
   homeDir: string;
   active: boolean;
   onOpen: () => void;
 }) {
-  const note = conclusion
-    ? noteView(conclusion, targetKind)
-    : ruleNote(rule, targetKind, strongerDecision);
+  const note = conclusion ? noteView(conclusion, targetKind) : { text: "", className: "" };
   const outOfPlay = rule.overridden || rule.ignored !== undefined;
 
   return (
@@ -945,9 +896,8 @@ export function SettingChip({
 }
 
 /**
- * The session-wide switches that change what the panels below mean: the
- * permission mode always, the rest only when they are not Claude Code's
- * default. `instructionFiles` is left to the Instructions panel.
+ * The session-wide switches that change what the panels below mean, as the
+ * provider chose them (`conclusions.sessionChips`), then the trust chip.
  */
 export function SessionSettingsRow({
   context,
@@ -956,15 +906,13 @@ export function SessionSettingsRow({
   activeSourceKey,
   onOpenSource,
 }: {
-  context: ResolvedContext;
+  context: ScreenContext;
   folder: string;
   homeDir: string;
   activeSourceKey: string | null;
   onOpenSource: (target: SourceTarget) => void;
 }) {
-  const items =
-    context.conclusions?.sessionChips ??
-    sessionSettings(context).filter((item) => item.id !== "instructionFiles");
+  const items = context.conclusions.sessionChips;
   const modeNote = context.effective?.permissionMode.note;
 
   return (
@@ -986,10 +934,7 @@ export function SessionSettingsRow({
       <SettingChip
         label="trust"
         value="assumed trusted"
-        title={
-          context.conclusions?.text.trust ??
-          "The Claude Code lens assumes workspace trust when resolving project configuration."
-        }
+        title={context.conclusions.text.trust}
         active={false}
       />
       {modeNote ? (
@@ -1050,11 +995,6 @@ export function SettingRow({
       {body}
     </RowButton>
   );
-}
-
-/** `instructionFiles` as a row, when it is not the default. */
-export function instructionFilesValue(context: ResolvedContext): string {
-  return INSTRUCTION_FILES_LABEL[context.effective.instructionFiles.value];
 }
 
 /**
@@ -1248,8 +1188,9 @@ export function instructionKey(entry: MemoryEntry): string {
 }
 
 /**
- * The `instructionFiles` row at the top of the Instructions panel, only when
- * it is not Claude Code's default: it decides whether AGENTS.md loads at all.
+ * The instruction-files setting at the top of the Instructions panel, when
+ * the provider reports one that is not the default: it decides which
+ * instruction files load at all.
  */
 export function InstructionFilesRow({
   context,
@@ -1258,18 +1199,13 @@ export function InstructionFilesRow({
   activeSourceKey,
   onOpenSource,
 }: {
-  context: ResolvedContext;
+  context: ScreenContext;
   folder: string;
   homeDir: string;
   activeSourceKey: string | null;
   onOpenSource: (target: SourceTarget) => void;
 }) {
-  let row = context.conclusions ? context.conclusions.instructionFiles : undefined;
-  if (!context.conclusions) {
-    const setting = context.effective?.instructionFiles;
-    if (!setting || setting.value === DEFAULT_INSTRUCTION_FILES) return null;
-    row = { value: instructionFilesValue(context), setting };
-  }
+  const row = context.conclusions.instructionFiles;
   if (!row) return null;
   const setting = row.setting;
   const target = settingSource(setting, "setting:instructionFiles");

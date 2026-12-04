@@ -2,25 +2,17 @@ import { describe, expect, it } from "vitest";
 import type {
   EffectiveSettings,
   MemoryEntry,
-  PermissionRule,
   ResolvedContext,
 } from "@agentpov/core";
 
 import {
   hookScope,
   instructionEntries,
-  matchingDenyRules,
-  noInstructionsText,
-  overridingDecisionFor,
   pluginContributions,
-  sessionSettings,
-  verdictFor,
-  winningRuleFor,
 } from "../../src/renderer/src/lib/derive";
 
 const HOME = "/Users/me";
 const FOLDER = "/Users/me/app";
-const SETTINGS = `${FOLDER}/.claude/settings.json`;
 
 function effective(overrides: Partial<EffectiveSettings> = {}): EffectiveSettings {
   return {
@@ -71,21 +63,6 @@ function context(overrides: Partial<ResolvedContext> = {}): ResolvedContext {
   };
 }
 
-function rule(text: string, decision: PermissionRule["decision"], extra: Partial<PermissionRule> = {}): PermissionRule {
-  const match = /^([^(]+)(?:\((.*)\))?$/.exec(text)!;
-  return {
-    path: SETTINGS,
-    layer: "project",
-    rule: text,
-    tool: match[1]!,
-    ...(match[2] ? { specifier: match[2] } : {}),
-    decision,
-    matchesFile: true,
-    overridden: false,
-    ...extra,
-  };
-}
-
 function memory(kind: MemoryEntry["kind"], path: string, extra: Partial<MemoryEntry> = {}): MemoryEntry {
   return {
     path,
@@ -113,72 +90,6 @@ describe("instructionEntries", () => {
     ]);
   });
 
-  it("names AGENTS.md in the empty state unless the mode ignores it", () => {
-    expect(noInstructionsText(context(), "file")).toBe(
-      "No CLAUDE.md or AGENTS.md applies to this file.",
-    );
-    const claudeOnly = context({
-      effective: effective({
-        instructionFiles: { value: "claude-md", key: "instructionFiles" },
-      }),
-    });
-    expect(noInstructionsText(claudeOnly, "folder")).toBe(
-      "No CLAUDE.md applies to this folder.",
-    );
-  });
-});
-
-describe("verdicts", () => {
-  it("skips ignored rules", () => {
-    const ctx = context({
-      permissions: [
-        rule("Edit(src/**)", "deny", { ignored: "allowManagedPermissionRulesOnly" }),
-        rule("Edit(src/**)", "allow", { layer: "managed" }),
-      ],
-    });
-    expect(verdictFor(ctx, "Edit")).toBe("allow");
-    expect(winningRuleFor(ctx, "Edit")?.layer).toBe("managed");
-    expect(matchingDenyRules(ctx)).toEqual([]);
-  });
-
-  it("lets a Read(path) deny block Edit and Write on the same path", () => {
-    const allow = rule("Edit(src/**)", "allow", {
-      overridden: true,
-      overriddenBy: "user",
-    });
-    const deny = rule("Read(src/a.ts)", "deny", { layer: "user" });
-    const ctx = context({ permissions: [allow, deny] });
-    expect(verdictFor(ctx, "Edit")).toBe("deny");
-    expect(verdictFor(ctx, "Write")).toBe("deny");
-    expect(winningRuleFor(ctx, "Edit")).toBe(deny);
-    expect(overridingDecisionFor(ctx.permissions, allow)).toBe("deny");
-  });
-
-  it("decides Write from Edit(path) rules, since Write(path) rules are ignored", () => {
-    const ctx = context({
-      permissions: [
-        rule("Write(src/**)", "deny", { ignored: "Write(path) rules are never consulted" }),
-        rule("Edit(src/**)", "allow"),
-      ],
-    });
-    expect(verdictFor(ctx, "Write")).toBe("allow");
-    expect(verdictFor(ctx, "Read")).toBe("ask");
-  });
-
-  it("falls back to the resolver's no-rule verdicts, and a matching rule still wins", () => {
-    const defaults = [
-      { tool: "Read", decision: "allow" as const, reason: "reads inside the working directories don't prompt" },
-      { tool: "Edit", decision: "allow" as const, reason: "acceptEdits approves edits in the working directories" },
-      { tool: "Write", decision: "allow" as const, reason: "acceptEdits approves edits in the working directories" },
-    ];
-    const ctx = context({ defaultVerdicts: defaults });
-    expect(verdictFor(ctx, "Edit")).toBe("allow");
-    expect(verdictFor(ctx, "Read")).toBe("allow");
-
-    const denied = context({ defaultVerdicts: defaults, permissions: [rule("Edit(src/**)", "deny")] });
-    expect(verdictFor(denied, "Edit")).toBe("deny");
-    expect(verdictFor(denied, "Write")).toBe("deny");
-  });
 });
 
 describe("plugins and session", () => {
@@ -218,23 +129,6 @@ describe("plugins and session", () => {
     expect(instructionEntries(agyCtx)).toHaveLength(2);
   });
 
-  it("lists the mode always and other switches only when not default", () => {
-    expect(sessionSettings(context()).map((item) => item.id)).toEqual(["permissionMode"]);
-    const ctx = context({
-      effective: effective({
-        disableAllHooks: { value: true, key: "disableAllHooks" },
-        autoMemory: { value: false, key: "autoMemoryEnabled" },
-        outputStyle: { value: "terse", key: "outputStyle" },
-      }),
-    });
-    expect(sessionSettings(ctx).map((item) => `${item.label}=${item.value}`)).toEqual([
-      "mode=default",
-      "output style=terse",
-      "auto memory=off",
-      "hooks=all disabled",
-    ]);
-  });
-
   it("words when a skill's or subagent's hook is registered", () => {
     const base = { path: "/p", layer: "project" as const, event: "Stop", command: "x", firesOnEdit: false };
     expect(hookScope({ ...base, source: "skill", owner: "deploy" })).toBe(
@@ -244,14 +138,5 @@ describe("plugins and session", () => {
       "as SubagentStop",
     );
     expect(hookScope(base)).toBeNull();
-  });
-});
-
-describe("ignored rules", () => {
-  it("leaves an ignored Write(path) deny out of the Write verdict", () => {
-    const ctx = context({
-      permissions: [rule("Write(src/**)", "deny", { ignored: "never consulted" })],
-    });
-    expect(verdictFor(ctx, "Write")).toBe("ask");
   });
 });
