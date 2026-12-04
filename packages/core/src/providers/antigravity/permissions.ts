@@ -13,7 +13,11 @@ import { expandHome, type AgyRun } from "./paths.js";
 import { type AgySettingsBundle } from "./settings.js";
 
 const DECISION_STRENGTH: readonly AntigravityPermissionDecision[] = ["deny", "ask", "allow"];
-const FILE_ACTIONS = new Set(["read_file", "write_file"]);
+/** File operations: only their specifiers are paths. */
+export const FILE_ACTIONS: ReadonlySet<string> = new Set(["read_file", "write_file"]);
+
+/** The parts of a run that say how a rule's path is read. */
+export type AgyPathRules = Pick<AgyRun, "p" | "platform" | "homeDir" | "folder">;
 
 /** Parses Antigravity's `action(target)` rule syntax (no space before `(`). */
 function parseAgyRule(raw: string): { tool: string; specifier?: string } | null {
@@ -26,8 +30,12 @@ function parseAgyRule(raw: string): { tool: string; specifier?: string } | null 
   return { tool, specifier };
 }
 
-/** Resolves an Antigravity `read_file` / `write_file` target path. */
-function resolveFileRulePath(run: AgyRun, specifier: string): string {
+/**
+ * Resolves an Antigravity `read_file` / `write_file` target path: `~` and
+ * `~/x` against the home directory, an absolute path kept, anything else
+ * joined onto the opened folder. `*` stays `*`.
+ */
+export function resolveFileRulePath(run: AgyPathRules, specifier: string): string {
   if (specifier === "*") return "*";
   const expanded = expandHome(run, specifier);
   return toAbsolute(run.p, run.folder, expanded);
@@ -37,7 +45,11 @@ function resolveFileRulePath(run: AgyRun, specifier: string): string {
  * True when `target` is equal to `root` or sits underneath it.
  * Separator-aware across POSIX (`/`) and Windows (`\`, case-insensitive).
  */
-export function isUnderOrEqual(run: AgyRun, target: string, root: string): boolean {
+export function isUnderOrEqual(
+  run: Pick<AgyRun, "p" | "platform">,
+  target: string,
+  root: string,
+): boolean {
   const cleanTarget = tidy(run.p, target);
   const cleanRoot = tidy(run.p, root);
   const cmpTarget = run.platform === "win32" ? cleanTarget.toLowerCase() : cleanTarget;

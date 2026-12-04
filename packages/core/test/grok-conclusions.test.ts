@@ -8,7 +8,11 @@ import {
   winningRuleFor,
 } from "../src/providers/grok-build/conclusions.js";
 import type { GrokBuildMemoryEntry } from "../src/index.js";
-import { FOLDER, context, memory as anyMemory, rule } from "./context-fixture.js";
+import { pathFor } from "../src/kernel/paths.js";
+import { FOLDER, HOME, context, memory as anyMemory, rule } from "./context-fixture.js";
+
+/** How the resolver's run reads a rule's path, for a hand-built context. */
+const paths = (projectRoot = FOLDER) => ({ p: pathFor("darwin"), homeDir: HOME, projectRoot });
 
 /** A memory entry of a kind Grok Build has. */
 const memory = (
@@ -79,7 +83,7 @@ describe("Grok Build deny rows", () => {
         rule("Read(./src/*.ts)", "deny", { path: PROJECT, layer: "project" }),
       ],
     });
-    const conclusions = grokBuildConclusions(ctx, "/Users/me");
+    const conclusions = grokBuildConclusions(ctx, paths());
     expect(conclusions.verdicts.map((row) => row.rule?.rule)).toEqual(["Read(./src/*.ts)", undefined]);
     expect(conclusions.denyRules).toEqual([{ path: USER, layer: "user", rule: "Read(src/**)" }]);
   });
@@ -88,7 +92,7 @@ describe("Grok Build deny rows", () => {
     const ctx = context("grok-build", {
       permissions: [rule("Read(src/a.ts)", "deny", { path: USER, layer: "user" })],
     });
-    expect(grokBuildConclusions(ctx, "/Users/me").denyRules).toEqual([]);
+    expect(grokBuildConclusions(ctx, paths()).denyRules).toEqual([]);
   });
 });
 
@@ -106,7 +110,7 @@ describe("Grok Build instructions the folder adds", () => {
 
   it("flags AGENTS.md and .cursor/rules read from the folder or below it", () => {
     const ctx = context("grok-build", { file: `${FOLDER}/src/api`, targetKind: "directory", memory: entries });
-    expect(grokBuildConclusions(ctx, "/Users/me").addedByFolder).toEqual([
+    expect(grokBuildConclusions(ctx, paths()).addedByFolder).toEqual([
       false, // plugin rule
       false, // project root AGENTS.md
       false, // root rule, however narrowly its globs point here
@@ -124,13 +128,78 @@ describe("Grok Build instructions the folder adds", () => {
       targetKind: "directory",
       memory: [memory("rule", `${FOLDER}/.cursor/rules/ts.mdc`)],
     });
-    expect(grokBuildConclusions(ctx, "/Users/me").addedByFolder).toEqual([false]);
+    expect(grokBuildConclusions(ctx, paths()).addedByFolder).toEqual([false]);
   });
 
   it("flags none for the project root or a file", () => {
     const root = context("grok-build", { file: FOLDER, targetKind: "directory", memory: entries });
-    expect(grokBuildConclusions(root, "/Users/me").addedByFolder).toEqual(entries.map(() => false));
+    expect(grokBuildConclusions(root, paths()).addedByFolder).toEqual(entries.map(() => false));
     const file = context("grok-build", { file: `${FOLDER}/src/api/a.ts`, memory: entries });
-    expect(grokBuildConclusions(file, "/Users/me").addedByFolder).toEqual(entries.map(() => false));
+    expect(grokBuildConclusions(file, paths()).addedByFolder).toEqual(entries.map(() => false));
+  });
+});
+
+describe("Grok Build rules aimed at the folder", () => {
+  // Read the way Grok Build's matcher reads a CLI rule: relative to the
+  // project root (`gitRoot ?? folder`), `~` expanded, a leading `/` absolute.
+  const aims = (
+    specs: string[],
+    { file = `${FOLDER}/src/api`, folder = FOLDER, projectRoot = FOLDER } = {},
+  ) =>
+    grokBuildConclusions(
+      context("grok-build", {
+        folder,
+        file,
+        targetKind: "directory",
+        permissions: specs.map((text) => rule(text, "allow")),
+      }),
+      paths(projectRoot),
+    ).ruleAimsAtFolder;
+
+  it("reads a leading / as an absolute path, not project-relative", () => {
+    expect(aims(["Read(/src/api/**)", "Write(/src/api)"])).toEqual([false, false]);
+  });
+
+  it("flags an absolute pattern under the project root that aims at the folder", () => {
+    expect(
+      aims([
+        `Read(${FOLDER}/src/api/**)`,
+        `Write(${FOLDER}/src/api/generated/*.ts)`,
+        `Read(${FOLDER}/src/**)`,
+        "Read(/elsewhere/src/api/**)",
+        // The matcher never matches a `//` pattern, so it aims at nothing.
+        `Read(//${FOLDER.slice(1)}/src/api/**)`,
+      ]),
+    ).toEqual([true, true, false, false, false]);
+  });
+
+  it("flags project-relative patterns as before", () => {
+    expect(
+      aims(["Read(src/api/**)", "Read(./src/api)", "Read(src/**)", "Read(**)", "Read(**/*.ts)"]),
+    ).toEqual([true, true, false, false, false]);
+  });
+
+  it("expands ~ to the home directory", () => {
+    // HOME is /Users/me and the project /Users/me/app.
+    expect(aims(["Read(~/app/src/api/**)", "Read(~/elsewhere/**)"])).toEqual([true, false]);
+  });
+
+  it("never flags a rule that names no path", () => {
+    expect(aims(["Shell(src/api/run.sh)", "WebFetch(src/api)", "Mcp(src/api)"])).toEqual([
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("reads patterns against the git root when the opened folder sits below it", () => {
+    const below = { folder: "/repo/services", file: "/repo/services/api", projectRoot: "/repo" };
+    expect(aims(["Read(services/api/**)", "Read(api/**)", "Write(/repo/services/api/x)"], below)).toEqual([
+      true,
+      false,
+      true,
+    ]);
+    // The opened folder itself is the root of the view: nothing aims at it.
+    expect(aims(["Read(services/**)"], { ...below, file: "/repo/services" })).toEqual([false]);
   });
 });
