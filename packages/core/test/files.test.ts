@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+
+import { marksForName, providerFiles, routeFile } from "../src/files.js";
+import type { AgentId } from "../src/kernel/types.js";
+
+const AGENTS = Object.keys(providerFiles) as AgentId[];
+
+describe("@agentpov/core/files", () => {
+  it("lists the providers in registry order", async () => {
+    const { providers } = await import("../src/providers/registry.js");
+    expect(AGENTS).toEqual(Object.keys(providers));
+  });
+
+  it("gives every settings or mcp claim a reader from its owner", () => {
+    const paths = [
+      "/u/.claude/settings.json",
+      "/u/.claude.json",
+      "/p/.mcp.json",
+      "/u/.gemini/config/hooks.json",
+      "/u/.gemini/config/mcp_config.json",
+      "/u/.gemini/antigravity-cli/settings.json",
+      "/p/.cursor/hooks.json",
+      "/p/.cursor/mcp.json",
+      "/x/settings.json",
+      "/x/hooks.json",
+    ];
+    for (const active of AGENTS) {
+      for (const path of paths) {
+        const route = routeFile(path, active);
+        if (route.kind === "settings") expect(route.readHooks, `${active} ${path}`).toBeTypeOf("function");
+        if (route.kind === "mcp") expect(route.readMcp, `${active} ${path}`).toBeTypeOf("function");
+      }
+    }
+  });
+
+  it("reads a file with its owner's rules whichever view is open", () => {
+    const flat = { hooks: { stop: [{ command: "echo grok" }] } };
+    for (const active of AGENTS) {
+      const route = routeFile("/p/.cursor/hooks.json", active);
+      expect(route.owner).toBe("grok-build");
+      expect(route.readHooks?.(flat).events[0]?.groups[0]?.entries).toEqual([{ command: "echo grok" }]);
+      expect(routeFile("/p/.mcp.json", active).owner).toBe("claude-code");
+      expect(routeFile("/u/.codex/hooks.json", active).kind).toBe("codex-hooks");
+    }
+  });
+
+  it("asks the active provider first, and its movable places only after every fixed one", () => {
+    // Antigravity reads `hooks.json` at any plugin root, but not over Grok Build's own file.
+    expect(routeFile("/p/.cursor/hooks.json", "antigravity").owner).toBe("grok-build");
+    expect(routeFile("/plugins/x/hooks.json", "antigravity").owner).toBe("antigravity");
+    expect(routeFile("/plugins/x/hooks.json", "grok-build")).toEqual({ kind: "json", owner: null });
+    // CLAUDE_CONFIG_DIR: a settings.json anywhere is Claude Code's under its own view only.
+    expect(routeFile("/cfg/claude/settings.json", "claude-code").owner).toBe("claude-code");
+    expect(routeFile("/cfg/claude/settings.json", "codex")).toEqual({ kind: "json", owner: null });
+  });
+
+  it("falls back to the extension for a path nobody claims", () => {
+    for (const active of AGENTS) {
+      expect(routeFile("/p/.vscode/mcp.json", "grok-build").kind).toBe("json");
+      expect(routeFile("/p/README.md", active)).toEqual({ kind: "markdown", owner: null });
+      expect(routeFile("/p/.cursor/rules/a.mdc", active).kind).toBe("markdown");
+      expect(routeFile("/p/x.toml", active).kind).toBe("toml");
+      expect(routeFile("/p/.env", active).kind).toBe("text");
+    }
+  });
+
+  it("marks a name with every provider's marks, once each", () => {
+    expect(marksForName("AGENTS.md", "file")).toEqual(["instructions"]);
+    expect(marksForName("mcp_config.json", "file")).toEqual(["mcp"]);
+    expect(marksForName(".agents", "dir")).toEqual(["instructions"]);
+    expect(marksForName(".gemini", "dir")).toEqual([]);
+  });
+});

@@ -5,7 +5,11 @@ import { codexProvider } from "./codex/index.js";
 import { grokBuildProvider } from "./grok-build/index.js";
 import type { Provider } from "./provider.js";
 
-/** Every provider, by id. The only place that knows the full list. */
+/**
+ * Every provider, by id. The only place that knows the full list of
+ * resolvers; `files.ts` (`@agentpov/core/files`) keeps the same list of the
+ * providers' renderer-safe file knowledge, in the same order.
+ */
 export const providers = {
   "claude-code": claudeCodeProvider,
   codex: codexProvider,

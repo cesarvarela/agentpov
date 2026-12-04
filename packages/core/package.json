@@ -10,6 +10,10 @@
       "types": "./dist/providers/codex/config.d.ts",
       "default": "./dist/providers/codex/config.js"
     },
+    "./files": {
+      "types": "./dist/files.d.ts",
+      "default": "./dist/files.js"
+    },
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"

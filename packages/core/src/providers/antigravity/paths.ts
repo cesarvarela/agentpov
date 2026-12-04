@@ -2,8 +2,9 @@ import { projectDirsUpToGitRoot, readText, type BaseRun } from "../../kernel/run
 import { asStringArray, isRecord, parseLenientJson } from "../../kernel/json.js";
 import { tidy, toAbsolute } from "../../kernel/paths.js";
 
-/** Customization dot-directories Antigravity recognizes, in priority order. */
-export const AGY_DOT_DIRS = [".agents", ".agent", "_agents", "_agent"] as const;
+import { AGY_DOT_DIRS } from "./files.js";
+
+export { AGY_DOT_DIRS };
 
 /** The base run plus Antigravity's own user config directory override. */
 export interface AgyBaseRun extends BaseRun {

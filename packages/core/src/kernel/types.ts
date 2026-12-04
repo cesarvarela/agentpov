@@ -154,3 +154,70 @@ export interface BaseResolveOptions {
   /** Whether the target is a file or a directory; defaults to `"file"`. */
   targetKind?: TargetKind;
 }
+
+// ---------------------------------------------------------------------------
+// File knowledge: the neutral vocabulary between a provider's `files.ts` and
+// the app's file tree and source viewers. Shapes only; every rule that fills
+// them lives in the provider's folder.
+
+/**
+ * Which rendered view a file gets in the source pane. `text` means the plain
+ * numbered-line view only; every other kind also offers a rendered view.
+ */
+export type ViewerKind = "markdown" | "settings" | "mcp" | "json" | "toml" | "codex-hooks" | "text";
+
+/** A mark a file-tree node carries from its name alone. */
+export type TreeMark = "instructions" | "mcp";
+
+/** One matcher group of a hook event, as the hook cards show it. */
+export interface FileHookGroup {
+  matcher?: string;
+  /** Handlers as written in the file; the card reads `type`, `command`, `prompt`, `agent`, `timeout`. */
+  entries: Record<string, unknown>[];
+}
+
+/** One hook event of a hooks file, in file order. */
+export interface FileHookEvent {
+  event: string;
+  groups: FileHookGroup[];
+  /** The event's value was not the list of groups it should be. */
+  malformed?: true;
+}
+
+/** What a provider reads as hooks from one parsed file. */
+export interface HooksReading {
+  events: FileHookEvent[];
+  /**
+   * Top-level keys the events were read from besides `hooks`, so the viewer
+   * does not list them again under its other keys.
+   */
+  consumedKeys: string[];
+}
+
+/** One MCP server declared in a file, as the server cards show it. */
+export interface McpFileServer {
+  /** Unique across the file, so two scopes can declare the same name. */
+  id: string;
+  name: string;
+  /** Which section of the file declared it (a project key); null for the top level. */
+  scope: string | null;
+  /** `stdio`, `http` or `sse`, when the entry says or implies one. */
+  transport: string | null;
+  /** The command line or the endpoint the server is reached by. */
+  target: string | null;
+  env?: Record<string, unknown>;
+  headers?: Record<string, unknown>;
+  /** Fields the card does not spell out. */
+  other: Record<string, unknown>;
+  /** The provider skips this server because the file says so. */
+  disabled: boolean;
+}
+
+/** What a provider reads as MCP servers from one parsed file. */
+export interface McpReading {
+  servers: McpFileServer[];
+  /** Top-level keys besides the servers. */
+  other: Record<string, unknown>;
+  /** The other keys are noise next to the servers: start them collapsed. */
+  collapseOther: boolean;
+}

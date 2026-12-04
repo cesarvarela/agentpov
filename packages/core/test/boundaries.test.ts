@@ -7,9 +7,15 @@
  * - `providers/<id>/` imports only `kernel/`, its own folder and
  *   `providers/provider.ts`; never another provider, the registry or the
  *   public API.
- * - Outside a provider's folder, only `providers/registry.ts` and the public
- *   API (`index.ts`) reach a provider, and only through its `index.ts`.
- *   Nothing outside `providers/claude-code/` reaches Claude Code's modules.
+ * - Outside a provider's folder, a provider is reached through one of its two
+ *   entry points only: its `index.ts` (the resolver), from
+ *   `providers/registry.ts` and the public API (`index.ts`); and its
+ *   `files.ts` (file knowledge), from the `@agentpov/core/files` entry point
+ *   (`files.ts`). Nothing else outside `providers/claude-code/` reaches
+ *   Claude Code's modules.
+ * - `files.ts` is bundled into the renderer, so everything it reaches stays
+ *   within `kernel/`, `providers/provider.ts` and the providers' `files.ts`,
+ *   with no package or `node:` import.
  *
  * KNOWN_DEBT lists the only exceptions, with exact counts. It is a ratchet:
  * the test fails when a file goes over its count, and also when it drops
@@ -148,9 +154,18 @@ function areaOf(path: string): string {
 }
 
 const isProviderEntry = (path: string) => /^providers\/[^/]+\/index\.ts$/.test(path);
+const isProviderFiles = (path: string) => /^providers\/[^/]+\/files\.ts$/.test(path);
+
+/** The two ways in from outside a provider's folder: its resolver and its file knowledge. */
+function isGatewayEdge(from: string, to: string): boolean {
+  if (from === "index.ts" || from === "providers/registry.ts") return isProviderEntry(to);
+  if (from === "files.ts") return isProviderFiles(to);
+  return false;
+}
 
 const files = sourceFiles(SRC);
-const edges = files.flatMap(edgesOf).filter((edge): edge is Edge & { to: string } => edge.to !== null);
+const allEdges = files.flatMap(edgesOf);
+const edges = allEdges.filter((edge): edge is Edge & { to: string } => edge.to !== null);
 const show = (edge: Edge) => `${edge.from}:${edge.line} imports ${edge.specifier}`;
 
 /** Cross-provider imports, which only KNOWN_DEBT may hold. */
@@ -204,13 +219,12 @@ describe("core import boundaries", () => {
     expect(actual).toEqual(KNOWN_DEBT);
   });
 
-  it("outside providers/, only the registry and the public API reach a provider, through its index.ts", () => {
+  it("outside providers/, a provider is reached only through its index.ts (registry, public API) or its files.ts (files entry point)", () => {
     const leaks = edges.filter((edge) => {
       const fromArea = areaOf(edge.from);
       const toArea = areaOf(edge.to);
       if (fromArea.startsWith("providers/") || !toArea.startsWith("providers/")) return false;
-      const gateway = edge.from === "index.ts" || edge.from === "providers/registry.ts";
-      return !(gateway && isProviderEntry(edge.to));
+      return !isGatewayEdge(edge.from, edge.to);
     });
     expect(leaks.map(show)).toEqual([]);
   });
@@ -219,8 +233,7 @@ describe("core import boundaries", () => {
     const leaks = edges.filter((edge) => {
       if (areaOf(edge.to) !== "providers/claude-code") return false;
       if (areaOf(edge.from) === "providers/claude-code") return false;
-      if (edge.to === "providers/claude-code/index.ts" &&
-        (edge.from === "index.ts" || edge.from === "providers/registry.ts")) return false;
+      if (edge.to.startsWith("providers/claude-code/") && isGatewayEdge(edge.from, edge.to)) return false;
       return !(edge.from in KNOWN_DEBT && edge.typeOnly && edge.to === DEBT_TARGET);
     });
     expect(leaks.map(show)).toEqual([]);
@@ -234,5 +247,31 @@ describe("core import boundaries", () => {
       return !(edge.from === "providers/registry.ts" && isProviderEntry(edge.to));
     });
     expect(leaks.map(show)).toEqual([]);
+  });
+
+  it("the files entry point reaches only kernel/, providers/provider.ts and the providers' files.ts, with no package import", () => {
+    const allowed = (path: string) =>
+      path === "files.ts" || areaOf(path) === "kernel" || path === "providers/provider.ts" || isProviderFiles(path);
+    const reached = new Set<string>(["files.ts"]);
+    const queue = ["files.ts"];
+    const leaks: string[] = [];
+    while (queue.length > 0) {
+      const from = queue.shift()!;
+      for (const edge of allEdges.filter((candidate) => candidate.from === from)) {
+        if (edge.to === null) {
+          leaks.push(`${show(edge)} (a package)`);
+          continue;
+        }
+        if (!allowed(edge.to)) leaks.push(show(edge));
+        if (!reached.has(edge.to)) {
+          reached.add(edge.to);
+          queue.push(edge.to);
+        }
+      }
+    }
+    expect(leaks).toEqual([]);
+    for (const id of ["claude-code", "codex", "antigravity", "grok-build"]) {
+      expect(reached.has(`providers/${id}/files.ts`)).toBe(true);
+    }
   });
 });
