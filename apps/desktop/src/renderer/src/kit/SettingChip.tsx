@@ -51,9 +51,19 @@ export function SettingChip({
 
 /**
  * A row of session chips, then an optional muted note (why a setting reads the
- * way it does), truncated with the full text in its tooltip.
+ * way it does), truncated with the full text in its tooltip, then optional
+ * controls pushed to the right end of the row.
  */
-export function ChipRow({ note, children }: { note?: string; children: ReactNode }) {
+export function ChipRow({
+  note,
+  actions,
+  children,
+}: {
+  note?: string;
+  /** Header controls (refresh, copy), at the right end; omitted, nothing is drawn. */
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <div className="flex shrink-0 flex-wrap items-center gap-1.5">
       {children}
@@ -62,6 +72,7 @@ export function ChipRow({ note, children }: { note?: string; children: ReactNode
           {note}
         </span>
       ) : null}
+      {actions ? <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div> : null}
     </div>
   );
 }

@@ -185,6 +185,7 @@ export function DescribedEntryRow({
   description,
   facts,
   off,
+  struck = off !== null,
   title,
   active,
   onOpen,
@@ -194,11 +195,17 @@ export function DescribedEntryRow({
   description: string;
   facts: string[];
   off: OffState | null;
+  /**
+   * Fade the row and strike the name: the entry is out of play. Defaults to
+   * having an off state; false keeps the note alone, for a state that is
+   * worth a word but does not take the entry out (needs review, invalid).
+   */
+  struck?: boolean;
 }) {
   return (
     <RowButton
       active={active}
-      dim={off !== null}
+      dim={struck}
       height={facts.length > 0 ? "min-h-[42px] py-1.5" : "h-8"}
       title={title}
       onClick={onOpen}
@@ -206,7 +213,7 @@ export function DescribedEntryRow({
       <LayerBadge>{badge}</LayerBadge>
       <span
         className={`w-[150px] shrink-0 truncate font-mono text-xs ${
-          off ? "text-om-muted line-through" : ""
+          struck ? "text-om-muted line-through" : ""
         }`}
         title={name}
       >
@@ -439,20 +446,35 @@ export function SettingValueRow({
   );
 }
 
-/** `PROJECT  settings.json  3 rules`: a file with how much it holds. */
+/**
+ * `PROJECT  settings.json  3 rules`: a file with how much it holds (or a word
+ * on what it is). Faded with an off note instead when it is out of play.
+ */
 export function CountedFileRow({
   badge,
   path,
   count,
+  off,
   title,
   active,
   onOpen,
-}: OpenableRowProps & { badge: string; path: string; count: string }) {
+}: OpenableRowProps & {
+  badge: string;
+  path: string;
+  /** Muted words on the right; omitted to leave them out. */
+  count?: string;
+  /** Out of play: the row fades and the off note takes the count's place. */
+  off?: OffState;
+}) {
   return (
-    <RowButton active={active} height="h-[30px]" title={title} onClick={onOpen}>
+    <RowButton active={active} dim={off !== undefined} height="h-[30px]" title={title} onClick={onOpen}>
       <LayerBadge>{badge}</LayerBadge>
       <span className="min-w-0 flex-1 truncate font-mono text-xs">{path}</span>
-      <span className="text-om-muted shrink-0 text-[11px]">{count}</span>
+      {off ? (
+        <OffNote text={off.note} title={off.title} />
+      ) : count !== undefined ? (
+        <span className="text-om-muted shrink-0 text-[11px]">{count}</span>
+      ) : null}
     </RowButton>
   );
 }

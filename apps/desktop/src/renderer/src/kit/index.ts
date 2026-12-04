@@ -37,7 +37,7 @@ export {
   type LoadingMode,
 } from "./Loading";
 export { EmptyRow, Panel, SectionDivider } from "./Panel";
-export { RefreshButton } from "./RefreshButton";
+export { CONTROL_CLASS, RefreshButton } from "./RefreshButton";
 export { BadgedRow, InertRow, RowButton } from "./RowButton";
 export * from "./sections";
 export { ChipRow, SettingChip } from "./SettingChip";

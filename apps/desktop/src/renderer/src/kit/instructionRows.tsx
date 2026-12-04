@@ -2,7 +2,7 @@ import { Badge } from "@agentpov/ui";
 
 import { ImportIcon } from "../components/Icons";
 import { LayerBadge } from "./badges";
-import { LoadingGlyph, type LoadingMode } from "./Loading";
+import { GlyphSpacer, LoadingGlyph, type LoadingMode } from "./Loading";
 import { RowButton } from "./RowButton";
 
 /** What every instruction row carries: how it loads and how to open it. */
@@ -131,7 +131,10 @@ export function ScopedFileRow({
   );
 }
 
-/** One instruction file: layer, glyph, path, an optional note, size. */
+/**
+ * One instruction file: layer, glyph, path, an optional note, size. A file
+ * found but not in context keeps the glyph's slot empty, and may be faded.
+ */
 export function InstructionFileRow({
   badge,
   path,
@@ -140,20 +143,25 @@ export function InstructionFileRow({
   title,
   loading,
   reason,
+  dim = false,
   active,
   onOpen,
-}: LoadedRowProps & {
+}: Omit<LoadedRowProps, "loading"> & {
+  /** How it loads; null when it is not in context (an empty glyph slot). */
+  loading: LoadingMode | null;
   badge: string;
   path: string;
   /** A few words on why it is read, with a longer tooltip. */
   note?: { text: string; title: string };
   size: string | null;
   title: string;
+  /** Faded: found on disk but out of play. */
+  dim?: boolean;
 }) {
   return (
-    <RowButton active={active} height="h-[30px]" title={title} onClick={onOpen}>
+    <RowButton active={active} dim={dim} height="h-[30px]" title={title} onClick={onOpen}>
       <LayerBadge>{badge}</LayerBadge>
-      <LoadingGlyph loading={loading} reason={reason} />
+      {loading === null ? <GlyphSpacer /> : <LoadingGlyph loading={loading} reason={reason} />}
       <span className="text-om-text min-w-0 flex-1 truncate font-mono text-xs">
         {path}
       </span>

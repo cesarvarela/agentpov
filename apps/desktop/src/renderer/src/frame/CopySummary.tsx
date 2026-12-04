@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import { CONTROL_CLASS } from "../kit";
+
 /**
  * Copying a screen's summary to the clipboard: whether it just worked, and
  * the error when it did not. Both reset whenever `resetKey` changes (a new
@@ -23,7 +25,7 @@ export function useCopySummary(resetKey: unknown) {
 export function CopySummaryButton({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
   return (
     <button
-      className="border-om-border bg-om-bg text-om-text h-6 rounded-[4px] border px-2 text-[11px] disabled:opacity-50"
+      className={CONTROL_CLASS}
       type="button"
       onClick={onCopy}
     >
