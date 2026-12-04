@@ -21,6 +21,8 @@ import type {
   SettingRowConclusion,
   VerdictRow,
 } from "../../kernel/types.js";
+import { patternAimsAtFolder } from "../../kernel/glob.js";
+import { relativeInside } from "../../kernel/paths.js";
 import type {
   ClaudeCodeContext,
   DefaultVerdict,
@@ -297,12 +299,42 @@ function sandboxFlags(ctx: ClaudeResolved): SessionChip[] {
   ];
 }
 
-export function claudeCodeConclusions(ctx: ClaudeResolved): ContextConclusions {
+/**
+ * One per rule: does it aim at the target folder itself rather than the whole
+ * project (`patternAimsAtFolder`)? Only a folder below the project root can
+ * be aimed at. Specifiers are read with Claude Code's
+ * path conventions (`specifierPattern`).
+ */
+function ruleAimsAtFolder(ctx: ClaudeResolved, homeDir: string): boolean[] {
+  const folderPath = ctx.targetKind === "directory" ? relativeInside(ctx.file, ctx.folder) : null;
+  return ctx.permissions.map((rule) => {
+    if (!rule.specifier || !folderPath) return false;
+    const pattern = specifierPattern(rule.specifier, ctx.folder, homeDir);
+    return pattern !== null && patternAimsAtFolder(pattern, folderPath);
+  });
+}
+
+/**
+ * A rule specifier as a project-relative pattern: `//abs` is absolute, `~/x`
+ * is under the home directory, a leading `/` and `./` (or nothing) are
+ * relative to the project root. Null when it points outside the project.
+ */
+function specifierPattern(specifier: string, root: string, homeDir: string): string | null {
+  const raw = specifier.trim();
+  if (raw.length === 0) return null;
+  if (raw.startsWith("//")) return relativeInside(raw.slice(1), root);
+  if (raw.startsWith("~/")) return relativeInside(`${homeDir}/${raw.slice(2)}`, root);
+  if (raw.startsWith("/")) return raw.replace(/^\/+/, "");
+  return raw.replace(/^\.\//, "");
+}
+
+export function claudeCodeConclusions(ctx: ClaudeResolved, homeDir: string): ContextConclusions {
   const instructionFiles = instructionFilesRow(ctx);
   return {
     verdicts: verdictRows(ctx),
     denyRules: denyRules(ctx).map(ruleRef),
     ruleNotes: ctx.permissions.map((rule) => ruleNote(ctx.permissions, rule)),
+    ruleAimsAtFolder: ruleAimsAtFolder(ctx, homeDir),
     sessionChips: sessionChips(ctx),
     ...(instructionFiles ? { instructionFiles } : {}),
     sandbox: {

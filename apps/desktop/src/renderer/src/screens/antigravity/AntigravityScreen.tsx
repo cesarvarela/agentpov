@@ -25,7 +25,6 @@ import {
   fileHeader,
   folderInstructionSplit,
   folderTitle,
-  ruleTargetsFolder,
   screenEnv,
 } from "../../lib/derive";
 import type { ScreenProps } from "../types";
@@ -148,7 +147,7 @@ function FolderView({
         loading={loading}
         rules={context.permissions}
         notes={conclusions.ruleNotes}
-        targetsFolder={(rule) => ruleTargetsFolder(rule, folder, target, homeDir)}
+        aimsAtFolder={conclusions.ruleAimsAtFolder}
         env={env}
       />
 

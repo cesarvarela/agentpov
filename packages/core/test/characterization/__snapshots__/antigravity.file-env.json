@@ -679,6 +679,17 @@
         "text": "overridden by deny in user settings"
       }
     ],
+    "ruleAimsAtFolder": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
     "sessionChips": [
       {
         "id": "permissionMode",

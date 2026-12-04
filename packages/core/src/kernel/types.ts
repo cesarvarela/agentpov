@@ -123,6 +123,13 @@ export interface ContextConclusions {
   denyRules: RuleRef[];
   /** The note beside each permission rule: one per `permissions` entry, same order. */
   ruleNotes: RuleNote[];
+  /**
+   * One per `permissions` entry, same order: the rule aims at the target
+   * folder itself rather than at the whole project, so the folder view lists
+   * it under "this folder". Always false for a file target and for the
+   * project root.
+   */
+  ruleAimsAtFolder: boolean[];
   /** Session-wide switches shown under the target's name. */
   sessionChips: SessionChip[];
   /** The instruction-files setting, when it is not the default. */

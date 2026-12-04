@@ -6,6 +6,7 @@
  * style and workflow rows.
  */
 import type {
+  AgentsMdPlacement,
   ContextConclusions,
   HookEntry,
   MemoryEntry,
@@ -58,7 +59,7 @@ export function instructionRow(entry: MemoryEntry, link: RowLink, env: ScreenEnv
       shape={entry.kind === "import" ? "import" : entry.kind === "rule" ? "rule" : "file"}
       note={
         entry.kind === "agents-md"
-          ? { text: agentsMdNote(entry.reason), title: entry.reason }
+          ? { text: AGENTS_MD_NOTE[entry.agentsMd ?? "plain"], title: entry.reason }
           : undefined
       }
       env={env}
@@ -68,15 +69,14 @@ export function instructionRow(entry: MemoryEntry, link: RowLink, env: ScreenEnv
 }
 
 /**
- * Why an AGENTS.md is in context, in a few words: Claude Code reads it
- * directly (not through an `@import`), either in place of a missing CLAUDE.md
- * or next to it, depending on `instructionFiles`.
+ * Why an AGENTS.md is in context, in a few words, from where core says it
+ * stands to CLAUDE.md: in place of a missing one, or after it.
  */
-function agentsMdNote(reason: string): string {
-  if (/instead of CLAUDE\.md/i.test(reason)) return "AGENTS.md, no CLAUDE.md here";
-  if (/after|alongside/i.test(reason)) return "AGENTS.md, after CLAUDE.md";
-  return "AGENTS.md";
-}
+const AGENTS_MD_NOTE = {
+  "instead-of-claude-md": "AGENTS.md, no CLAUDE.md here",
+  "after-claude-md": "AGENTS.md, after CLAUDE.md",
+  plain: "AGENTS.md",
+} as const satisfies Record<AgentsMdPlacement | "plain", string>;
 
 /**
  * Where a skill comes from, in the square layer-badge family: it is structure,

@@ -7,6 +7,7 @@ import { blockReadsOutsideWorkingDirectories } from "./permissions.js";
 import { asString, effectiveSetting } from "./settings.js";
 import { type ConfigLayer } from "../../kernel/types.js";
 import {
+  type AgentsMdPlacement,
   type EffectiveSettings,
   type InstructionFilesMode,
   type MemoryEntry,
@@ -116,6 +117,7 @@ async function readMemoryFile(
   reason: string,
   loading: MemoryLoading,
   extra?: { importedBy: string; importedAtLine: number },
+  agentsMd?: AgentsMdPlacement,
 ): Promise<MemoryEntry | null> {
   const content = await readText(run, candidate.path);
   if (content === null) return null;
@@ -125,6 +127,7 @@ async function readMemoryFile(
     kind,
     content,
     bytes: await sizeOf(run, candidate.path, content),
+    ...(agentsMd ? { agentsMd } : {}),
     reason,
     loading,
     scopedToFile: candidate.scopedToFile,
@@ -511,13 +514,14 @@ export async function collectMemory(
     list: Candidate[],
     kind: MemoryKind = "claude-md",
     reasonOverride?: string,
+    agentsMd?: AgentsMdPlacement,
   ): Promise<void> => {
     for (const candidate of list) {
       if (seen.has(candidate.path) || isExcluded(candidate.path, candidate.layer)) continue;
       seen.add(candidate.path);
       const reason = reasonOverride ?? (candidate.scopedToFile ? scopedReason : REASON_ALWAYS);
       const loading: MemoryLoading = candidate.scopedToFile ? "on-read" : "always";
-      const entry = await readMemoryFile(run, candidate, kind, reason, loading);
+      const entry = await readMemoryFile(run, candidate, kind, reason, loading, undefined, agentsMd);
       if (!entry) continue;
       out.push(entry);
       out.push(...(await collectImports(run, entry, seen, 1)));
@@ -572,6 +576,8 @@ export async function collectMemory(
   }
   const agentsReason =
     mode === "claude-md-and-agents-md" ? REASON_AGENTS_ALONGSIDE : REASON_AGENTS_INSTEAD;
+  const agentsPlacement: AgentsMdPlacement =
+    mode === "claude-md-and-agents-md" ? "after-claude-md" : "instead-of-claude-md";
   const agents = async (dir: string): Promise<void> => {
     if (!readAgents) return;
     await emit(
@@ -581,6 +587,7 @@ export async function collectMemory(
       ],
       "agents-md",
       agentsReason,
+      agentsPlacement,
     );
   };
 
@@ -626,6 +633,7 @@ export async function collectMemory(
       mode === "claude-md-and-agents-md"
         ? `${scopedReason}, after that folder's CLAUDE.md files`
         : `${scopedReason}: no CLAUDE.md in that folder, the project folder or above it`,
+      mode === "claude-md-and-agents-md" ? "after-claude-md" : undefined,
     );
   }
 

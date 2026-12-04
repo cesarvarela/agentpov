@@ -91,7 +91,7 @@ export async function resolveClaudeCodeContext(
     defaultVerdicts,
     diagnostics: run.diagnostics,
   };
-  return { ...resolved, conclusions: claudeCodeConclusions(resolved) };
+  return { ...resolved, conclusions: claudeCodeConclusions(resolved, run.homeDir) };
 }
 
 export const claudeCodeProvider: Provider<"claude-code", ResolveOptions, ClaudeCodeContext> = {

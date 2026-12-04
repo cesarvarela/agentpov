@@ -295,7 +295,7 @@ export function FolderPermissionsPanel<R extends RuleItem>({
   loading,
   rules,
   notes,
-  targetsFolder,
+  aimsAtFolder,
   env,
 }: {
   isRoot: boolean;
@@ -303,13 +303,13 @@ export function FolderPermissionsPanel<R extends RuleItem>({
   /** Every rule, in the order `notes` follows; null while there is no context. */
   rules: readonly R[] | null;
   notes: readonly RuleNote[];
-  /** Does this (matching) rule aim at the folder rather than the whole project? */
-  targetsFolder: (rule: R) => boolean;
+  /** Per rule, same order: it aims at the folder rather than the whole project. */
+  aimsAtFolder: readonly boolean[];
   env: RowEnv;
 }) {
   const all = rules ?? [];
   const matching = all.filter((rule) => rule.matchesFile);
-  const folderRules = isRoot ? [] : matching.filter(targetsFolder);
+  const folderRules = isRoot ? [] : matching.filter((rule) => aimsAtFolder[all.indexOf(rule)] === true);
   const inheritedRules = matching.filter((rule) => !folderRules.includes(rule));
   const groups = groupByLayer(isRoot ? matching : inheritedRules);
   const ignored = all.filter((rule) => rule.ignored).length;

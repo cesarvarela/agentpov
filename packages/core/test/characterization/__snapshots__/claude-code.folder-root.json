@@ -817,6 +817,17 @@
         "text": "overridden by deny in project settings"
       }
     ],
+    "ruleAimsAtFolder": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
     "sessionChips": [
       {
         "id": "permissionMode",

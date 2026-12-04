@@ -810,6 +810,17 @@
         "text": "overridden by ask in project settings"
       }
     ],
+    "ruleAimsAtFolder": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
     "sessionChips": [
       {
         "id": "permissionMode",

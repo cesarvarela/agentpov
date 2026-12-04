@@ -523,6 +523,15 @@
         "tone": "deny"
       }
     ],
+    "ruleAimsAtFolder": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
     "sessionChips": [
       {
         "id": "permissionMode",

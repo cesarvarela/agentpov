@@ -41,7 +41,7 @@ describe("Antigravity conclusions", () => {
     });
     expect(verdictFor(defaultAgy, "read_file")).toBe("allow");
     expect(verdictFor(defaultAgy, "write_file")).toBe("allow");
-    expect(antigravityConclusions(defaultAgy).text.noInstructions.file).toBe(
+    expect(antigravityConclusions(defaultAgy, "/Users/dev").text.noInstructions.file).toBe(
       "No AGENTS.md or GEMINI.md applies to this file.",
     );
     // Antigravity's session chips show only the mode (no Claude autoMemory/workflows leaks).
@@ -55,7 +55,7 @@ describe("Antigravity conclusions", () => {
     expect(verdictFor(strictAgy, "write_file")).toBe("ask");
 
     // Its verdict rows are read_file and write_file, never Edit.
-    expect(antigravityConclusions(defaultAgy).verdicts.map((row) => row.tool)).toEqual([
+    expect(antigravityConclusions(defaultAgy, "/Users/dev").verdicts.map((row) => row.tool)).toEqual([
       "read_file",
       "write_file",
     ]);

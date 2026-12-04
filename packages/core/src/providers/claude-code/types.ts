@@ -32,6 +32,9 @@ export type MemoryKind =
  */
 export type MemoryLoading = "always" | "on-read" | "on-demand";
 
+/** Where an `AGENTS.md` stands to CLAUDE.md (see `MemoryEntry.agentsMd`). */
+export type AgentsMdPlacement = "instead-of-claude-md" | "after-claude-md";
+
 /** A CLAUDE.md / memory file that applies to the resolved target. */
 export interface MemoryEntry extends ConfigSource {
   kind: MemoryKind;
@@ -53,6 +56,14 @@ export interface MemoryEntry extends ConfigSource {
   importedBy?: string;
   /** For `import`: 1-based line of the `@path` reference in the parent. */
   importedAtLine?: number;
+  /**
+   * For `agents-md`: how it stands to CLAUDE.md. `instead-of-claude-md` for
+   * one read at launch because no CLAUDE.md loads (`claude-md-or-agents-md`);
+   * `after-claude-md` for one read after the CLAUDE.md files
+   * (`claude-md-and-agents-md`, at launch or in a nested folder). Absent for
+   * a nested AGENTS.md read because that folder has no CLAUDE.md.
+   */
+  agentsMd?: AgentsMdPlacement;
   /** Why it is in context, e.g. "always loaded", "loaded when this file is read". */
   reason: string;
   /** Machine-readable form of `reason`: how the file reaches context. */

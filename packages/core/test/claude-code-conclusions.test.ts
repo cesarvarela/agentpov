@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  claudeCodeConclusions,
   denyRules,
   noInstructionsText,
   overridingDecisionFor,
@@ -105,5 +106,38 @@ describe("Claude Code session chips", () => {
       "auto memory=off",
       "hooks=all disabled",
     ]);
+  });
+});
+
+describe("rules aimed at the folder", () => {
+  // Moved from the desktop's `ruleTargetsFolder`: which matching rules the
+  // folder view lists under "this folder" rather than as inherited.
+  it("flags a rule whose literal path is the folder or inside it", () => {
+    const folder = claude().folder;
+    const ctx = claude({
+      file: `${folder}/src/api`,
+      targetKind: "directory",
+      permissions: [
+        "src/api/**",
+        "./src/api",
+        "/src/api/v1/*.ts",
+        `//${folder.slice(1)}/src/api/x`,
+        "~/elsewhere/**",
+        "src/**",
+        "**/*.ts",
+        "src/apiary/**",
+        undefined,
+      ].map((specifier) => rule(specifier === undefined ? "Read" : `Read(${specifier})`, "allow")),
+    });
+    expect(claudeCodeConclusions(ctx, "/home/dev").ruleAimsAtFolder).toEqual([
+      true, true, true, true, false, false, false, false, false,
+    ]);
+  });
+
+  it("flags none for the project root or a file", () => {
+    const folder = claude().folder;
+    const permissions = [rule("Read(src/**)", "allow")];
+    expect(claudeCodeConclusions(claude({ file: folder, targetKind: "directory", permissions }), "/h").ruleAimsAtFolder).toEqual([false]);
+    expect(claudeCodeConclusions(claude({ file: `${folder}/src/a.ts`, permissions }), "/h").ruleAimsAtFolder).toEqual([false]);
   });
 });

@@ -143,3 +143,33 @@ export function expandBraces(pattern: string): string[] {
   }
   return out;
 }
+
+/**
+ * Leading segments of a `/`-separated glob before the first one holding a
+ * wildcard (`*` or `?`), trailing slashes ignored: `src/api/**` → `src/api`,
+ * `**\/*.ts` → `""`.
+ */
+export function globLiteralPrefix(pattern: string): string {
+  const segments = pattern.replace(/\/+$/, "").split("/");
+  const literal: string[] = [];
+  for (const segment of segments) {
+    if (/[*?]/.test(segment)) break;
+    literal.push(segment);
+  }
+  return literal.join("/");
+}
+
+/**
+ * Does a project-relative pattern aim at one folder below the project root
+ * (`folderPath`, project-relative and not empty) rather than at the whole
+ * project? It does when it names the folder itself, or when its literal
+ * prefix (`globLiteralPrefix`) is the folder or sits inside it. A pattern that
+ * starts with a wildcard has an empty literal prefix: it covers the root too.
+ */
+export function patternAimsAtFolder(pattern: string, folderPath: string): boolean {
+  const clean = pattern.replace(/\/+$/, "");
+  if (clean === folderPath) return true;
+  const literal = globLiteralPrefix(clean);
+  if (literal === "") return false;
+  return literal === folderPath || literal.startsWith(`${folderPath}/`);
+}

@@ -59,6 +59,7 @@ describe("AGENTS.md by default (claude-md-or-agents-md)", () => {
       layer: "project",
       loading: "always",
       scopedToFile: false,
+      agentsMd: "instead-of-claude-md",
       reason: REASON_AGENTS_INSTEAD,
     });
     expect(result.memory[1]).toMatchObject({
@@ -164,6 +165,7 @@ describe("AGENTS.md by default (claude-md-or-agents-md)", () => {
         scopedToFile: true,
         reason: "loaded when this file is read: no CLAUDE.md in that folder, the project folder or above it",
       });
+      expect(result.memory[1]!.agentsMd).toBeUndefined();
     });
 
     it("reads its CLAUDE.local.md or .claude/CLAUDE.md instead when it has one", async () => {
@@ -235,6 +237,7 @@ describe("claude-md-and-agents-md", () => {
     expect(byPath.get("/w/p/AGENTS.md")).toMatchObject({ kind: "import", importedBy: "/w/p/CLAUDE.md" });
     expect(byPath.get("/w/AGENTS.md")).toMatchObject({
       kind: "agents-md",
+      agentsMd: "after-claude-md",
       reason: REASON_AGENTS_ALONGSIDE,
     });
   });
@@ -249,6 +252,7 @@ describe("claude-md-and-agents-md", () => {
     expect(result.memory[1]).toMatchObject({
       kind: "agents-md",
       loading: "on-read",
+      agentsMd: "after-claude-md",
       reason: "loaded when this file is read, after that folder's CLAUDE.md files",
     });
   });

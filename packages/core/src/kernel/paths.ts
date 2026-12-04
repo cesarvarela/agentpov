@@ -44,3 +44,13 @@ export function descendingChain(p: PathApi, folder: string, dir: string): string
   if (current !== root) return [];
   return chain.reverse();
 }
+
+/**
+ * `path` relative to `folder` by a plain `/` prefix test: `""` for the folder
+ * itself, null outside it. No normalising: both are taken as given.
+ */
+export function relativeInside(path: string, folder: string): string | null {
+  if (path === folder) return "";
+  if (path.startsWith(`${folder}/`)) return path.slice(folder.length + 1);
+  return null;
+}

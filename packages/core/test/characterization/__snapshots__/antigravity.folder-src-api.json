@@ -704,6 +704,17 @@
         "text": "Local rule"
       }
     ],
+    "ruleAimsAtFolder": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
     "sessionChips": [
       {
         "id": "permissionMode",
