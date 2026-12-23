@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { HooksReading } from "@agentpov/core/files";
 import { Badge } from "@agentpov/ui";
 
+import { maskText } from "../kit/secrets";
 import { JsonTree } from "./JsonViewer";
 import {
   Card,
@@ -205,8 +206,8 @@ export function SettingsViewer({
       >
         <KeyValue label={label}>
           {Array.isArray(value)
-            ? value.map(itemText).join(" · ")
-            : scalarText(value)}
+            ? value.map((item) => maskText(itemText(item))).join(" · ")
+            : maskText(scalarText(value))}
         </KeyValue>
       </div>
     );
@@ -320,7 +321,7 @@ export function SettingsViewer({
                           )}
                           <div className="flex items-start gap-2">
                             <code className="text-om-text min-w-0 flex-1 font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
-                              {body.length > 0 ? body : "(no command)"}
+                              {body.length > 0 ? maskText(body) : "(no command)"}
                             </code>
                             {script ? (
                               <OpenLink onClick={() => onOpenPath(script)} />
@@ -333,7 +334,7 @@ export function SettingsViewer({
                           ) : null}
                           {extras.map(([key, value]) => (
                             <KeyValue key={key} label={key}>
-                              {scalarText(value)}
+                              <MaskedValue name={key} value={scalarText(value)} />
                             </KeyValue>
                           ))}
                         </Card>

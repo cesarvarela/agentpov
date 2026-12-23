@@ -23,6 +23,7 @@ import {
   openRemote,
   resetToLocal,
 } from "./backends";
+import { isWebUrl, openAsText, runProgram } from "./open";
 import { startAskpass, stopAskpass } from "./ssh/askpass";
 import { listSshHosts } from "./ssh/config";
 import { PromptBroker } from "./ssh/prompts";
@@ -78,8 +79,13 @@ function createWindow(): BrowserWindow {
   window.on("closed", () => resetToLocal(contentsId));
 
   window.webContents.setWindowOpenHandler(({ url }) => {
-    void shell.openExternal(url);
+    if (isWebUrl(url)) void shell.openExternal(url);
     return { action: "deny" };
+  });
+  // The app is one page: nothing in a rendered file may navigate it away.
+  window.webContents.on("will-navigate", (event) => {
+    const page = (url: string) => url.replace(/#.*$/, "");
+    if (page(event.url) !== page(window.webContents.getURL())) event.preventDefault();
   });
 
   const devServerUrl = process.env["ELECTRON_RENDERER_URL"];
@@ -204,7 +210,11 @@ app.whenReady().then(() => {
     async (event, path: string): Promise<string> => {
       const { host } = backendFor(event.sender.id);
       if (host) return `${path} is on ${host}`;
-      return shell.openPath(path);
+      return openAsText(path, {
+        platform: process.platform,
+        run: runProgram,
+        reveal: (file) => shell.showItemInFolder(file),
+      });
     },
   );
 

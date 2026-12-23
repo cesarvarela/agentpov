@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { ChevronRightIcon } from "../components/Icons";
+import { HIDDEN, followsSecretFlag, hidesValue, maskText, namesSecret } from "../kit/secrets";
 import { ParseFailure, isRecord, parseJson } from "./shared";
 import type { ViewerProps } from "./types";
 
@@ -17,9 +18,12 @@ function isBranch(value: unknown): boolean {
   return Array.isArray(value) || isRecord(value);
 }
 
-function Leaf({ value }: { value: unknown }) {
+/** Branches whose children are env vars or headers, so any telling name hides them. */
+const ENV_LIKE = /^(?:env|headers|environment)$/i;
+
+function Leaf({ value, hidden = false }: { value: unknown; hidden?: boolean }) {
   if (typeof value === "string") {
-    return <span className="text-om-text break-words">{value}</span>;
+    return <span className="text-om-text break-words">{hidden ? HIDDEN : maskText(value)}</span>;
   }
   return (
     <span className="text-om-text break-words">
@@ -46,10 +50,16 @@ function Node({
   name,
   value,
   depth,
+  parent = "",
+  hidden = false,
 }: {
   name: string;
   value: unknown;
   depth: number;
+  /** The key this value's object sits under. */
+  parent?: string;
+  /** Something above, or the flag before it, says this is a credential. */
+  hidden?: boolean;
 }) {
   const [open, setOpen] = useState(depth < DEFAULT_OPEN_DEPTH);
 
@@ -58,13 +68,20 @@ function Node({
       <div className="flex items-baseline gap-1.5 font-mono text-[11px] leading-[18px]">
         <span className="text-om-muted shrink-0">{name}</span>
         <span className="min-w-0 flex-1">
-          <Leaf value={value} />
+          <Leaf
+            value={value}
+            hidden={
+              hidden || (typeof value === "string" && hidesValue(name, value, ENV_LIKE.test(parent)))
+            }
+          />
         </span>
       </div>
     );
   }
 
   const entries = childEntries(value);
+  // A list under a credential's name (`tokens: [...]`) holds credentials.
+  const hidesItems = Array.isArray(value) && (hidden || namesSecret(name));
 
   return (
     <div className="flex flex-col">
@@ -90,8 +107,15 @@ function Node({
               {Array.isArray(value) ? "[]" : "{}"}
             </span>
           ) : (
-            entries.map(([key, child]) => (
-              <Node key={key} name={key} value={child} depth={depth + 1} />
+            entries.map(([key, child], index) => (
+              <Node
+                key={key}
+                name={key}
+                value={child}
+                depth={depth + 1}
+                parent={name}
+                hidden={hidesItems || (Array.isArray(value) && followsSecretFlag(value, index))}
+              />
             ))
           )}
         </div>

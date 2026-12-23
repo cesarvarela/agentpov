@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Allotment, LayoutPriority } from "allotment";
 import { providerIds } from "@agentpov/core/files";
-import { AGENTS } from "@agentpov/ui";
+import { AGENTS, Button } from "@agentpov/ui";
+
+import { isSelectableAgent } from "./lib/agents";
 
 import { FileTree } from "./components/FileTree";
 import { RemoteDialog } from "./components/RemoteDialog";
@@ -149,7 +151,7 @@ export default function App() {
       const index = Number(event.key) - 1;
       if (!Number.isInteger(index) || index < 0 || index >= providerIds.length) return;
       const next = providerIds[index];
-      if (!next) return;
+      if (!isSelectableAgent(next)) return;
       event.preventDefault();
       setAgent(next);
     };
@@ -274,12 +276,19 @@ export default function App() {
                         Instructions, memory, settings, hooks, skills and MCP servers.
                       </p>
                     </div>
+                  ) : !project.context ? (
+                    <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
+                      <p className="text-om-text text-sm">Couldn’t read the agent context.</p>
+                      <Button variant="outline" size="sm" onClick={project.refresh}>
+                        Try again
+                      </Button>
+                    </div>
                   ) : (
                     <ProviderScreen
                       context={project.context}
                       detail={project.detail}
                       folder={folder}
-                      target={project.target}
+                      target={project.contextTarget}
                       homeDir={homeDir}
                       loading={project.loading}
                       activeSourceKey={source?.key ?? null}

@@ -31,6 +31,7 @@ import type {
 } from "../../kernel/types.js";
 import { patternAimsAtFolder } from "../../kernel/glob.js";
 import { relativeInside } from "../../kernel/paths.js";
+import { ruleToolCovers } from "./permissions.js";
 import type {
   ClaudeCodeConclusions,
   ClaudeCodeContext,
@@ -109,7 +110,7 @@ export function overridingDecisionFor(
  *   edits on the same path.
  */
 function decides(rule: PermissionRule, tool: string): boolean {
-  if (rule.tool === tool) return true;
+  if (ruleToolCovers(rule.tool, tool)) return true;
   if (tool === "Write" && rule.tool === "Edit") return true;
   return BLOCKED_BY_READ_DENY.has(tool) && isPathReadDeny(rule);
 }

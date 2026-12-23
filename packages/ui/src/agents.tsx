@@ -89,7 +89,8 @@ export const AGENTS: Agent[] = [
   {
     id: "grok-build",
     name: "Grok Build",
-    supported: true,
+    // Its resolver reads Cursor's files, not the grok CLI's own config yet.
+    supported: false,
     colorClass: "text-om-text",
     dotClass: "bg-om-text",
     Logo: GrokLogo,

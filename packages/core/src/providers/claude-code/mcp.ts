@@ -733,5 +733,50 @@ export async function collectMcpServers(
     }
   }
 
+  outrankDuplicates(candidates);
   return candidates.map((candidate) => candidate.entry);
+}
+
+const SCOPE_RANK: Partial<Record<Origin, number>> = { local: 0, project: 1, user: 2 };
+
+/**
+ * One server per name across local, project and user scope, and one per
+ * endpoint for plugins.
+ *
+ * Docs (/mcp#scope-hierarchy-and-precedence): the highest-ranked definition
+ * connects and the rest are not used. Checked against Claude Code 2.1.355
+ * with `claude mcp get`: a `.mcp.json` server that is unapproved or rejected
+ * does not take the name, so the user one connects. A server turned off in
+ * `/mcp` keeps its name, since the toggle is by name and covers both.
+ */
+function outrankDuplicates(candidates: Candidate[]): void {
+  const replace = (loser: Candidate, winner: Candidate, what: string) =>
+    apply(loser, {
+      state: "blocked",
+      reason: `the ${winner.entry.layer} server ${winner.entry.name} in ${winner.entry.path} has ${what}, so Claude Code uses that one`,
+      stateSource: winner.entry.path,
+    });
+  const connects = ({ entry }: Candidate) =>
+    entry.state === "enabled" || entry.stateKey === "disabledMcpServers";
+
+  // Stable: of two `.mcp.json` files the nearest folder's comes first.
+  const scoped = candidates
+    .filter(({ origin }) => SCOPE_RANK[origin] !== undefined)
+    .sort((a, b) => SCOPE_RANK[a.origin]! - SCOPE_RANK[b.origin]!);
+  const taken = new Map<string, Candidate>();
+  for (const candidate of scoped) {
+    if (!connects(candidate)) continue;
+    const winner = taken.get(candidate.entry.name);
+    if (winner) replace(candidate, winner, "the same name");
+    else taken.set(candidate.entry.name, candidate);
+  }
+
+  const target = ({ url, argv }: Candidate) => (url ? endpoint(url) : argv && JSON.stringify(argv));
+  const enabled = [...taken.values()].filter(({ entry }) => entry.state === "enabled");
+  for (const candidate of candidates) {
+    if (candidate.origin !== "plugin" || candidate.entry.state !== "enabled") continue;
+    const own = target(candidate);
+    const winner = own && enabled.find((other) => target(other) === own);
+    if (winner) replace(candidate, winner, candidate.url ? "the same URL" : "the same command");
+  }
 }

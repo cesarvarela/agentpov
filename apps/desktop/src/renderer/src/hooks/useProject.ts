@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { isProviderId, providerIds } from "@agentpov/core/files";
+import { providerIds } from "@agentpov/core/files";
 
 import type { AgentContext, AgentId, FileNode, TargetKind } from "../../../shared/ipc";
+import { isSelectableAgent } from "../lib/agents";
 import { errorMessage } from "../lib/errors";
 import { ancestorDirs } from "../lib/paths";
 import { loadRecents, rememberRecent, type RecentProject } from "../lib/recents";
@@ -12,7 +13,7 @@ const AGENT_STORAGE_KEY = "agentpov:agent";
 function loadAgent(): AgentId {
   try {
     const raw = window.localStorage.getItem(AGENT_STORAGE_KEY);
-    if (isProviderId(raw)) return raw;
+    if (isSelectableAgent(raw)) return raw;
   } catch {
     // ignore storage errors
   }
@@ -53,6 +54,8 @@ export interface Project {
   /** Resolution target; the project root right after a folder is opened. */
   target: SelectedTarget | null;
   context: AgentContext | null;
+  /** What `context` was resolved for; behind `target` while the next one loads. */
+  contextTarget: SelectedTarget | null;
   /** Line and byte counts, for a file target only. */
   detail: FileDetail | null;
   expanded: Set<string>;
@@ -89,6 +92,7 @@ export function useProject(): Project {
   const [tree, setTree] = useState<FileNode | null>(null);
   const [target, setTarget] = useState<SelectedTarget | null>(null);
   const [context, setContext] = useState<AgentContext | null>(null);
+  const [contextTarget, setContextTarget] = useState<SelectedTarget | null>(null);
   const [detail, setDetail] = useState<FileDetail | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
@@ -96,6 +100,8 @@ export function useProject(): Project {
 
   /** Guards against out-of-order responses when clicking quickly. */
   const requestId = useRef(0);
+  /** The same for folders: a slow tree listing must not land in a newer folder. */
+  const loadId = useRef(0);
   const setAgent = useCallback((next: AgentId) => {
     if (next === agent) return;
     ++requestId.current;
@@ -121,6 +127,7 @@ export function useProject(): Project {
     async (root: string) => {
       if (!api) return;
       ++requestId.current;
+      const id = ++loadId.current;
       setSessions({});
       setError(null);
       setFolder(root);
@@ -132,6 +139,7 @@ export function useProject(): Project {
       // The context effect only starts after this render; show it as loading now.
       setLoading(true);
       const next = await api.listTree(root);
+      if (id !== loadId.current) return;
       setTree(next);
       setExpanded(new Set([root, ...(next.children ?? []).map((c) => c.path)]));
     },
@@ -140,6 +148,7 @@ export function useProject(): Project {
 
   const closeFolder = useCallback(() => {
     ++requestId.current;
+    ++loadId.current;
     setFolder(null);
     setHost(null);
     setHomeDir(api?.homeDir ?? "");
@@ -257,6 +266,7 @@ export function useProject(): Project {
         ]);
         if (id !== requestId.current) return;
         setContext(resolved);
+        setContextTarget(target);
         setDetail(
           file
             ? {
@@ -291,6 +301,7 @@ export function useProject(): Project {
     tree,
     target,
     context,
+    contextTarget: context ? contextTarget : null,
     detail,
     expanded,
     loading,

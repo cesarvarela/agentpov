@@ -62,6 +62,23 @@ const UNCONSULTED_PATH_TOOLS = new Set([
  */
 const BLOCKED_BY_READ_DENY = new Set(["Edit", "Write"]);
 
+/**
+ * Does a rule's tool name cover `tool`? Docs (/permissions, "Tool name
+ * wildcards"): deny and ask rules accept globs in the tool-name position and
+ * must match the full name, so `"*"` is every tool.
+ */
+export function ruleToolCovers(ruleTool: string, tool: string): boolean {
+  return ruleTool === tool || (ruleTool.includes("*") && matchGlob(ruleTool, tool));
+}
+
+/**
+ * An allow rule whose tool-name glob Claude Code skips: allow globs are only
+ * read after a literal `mcp__<server>__` prefix (same docs section).
+ */
+function isSkippedAllowGlob(tool: string): boolean {
+  return tool.includes("*") && !/^mcp__[^*]+?__/.test(tool);
+}
+
 export interface ParsedRule {
   tool: string;
   specifier?: string;
@@ -215,6 +232,10 @@ export function specifierMatchesTarget(
   specifier: string | undefined,
   context: SpecifierContext,
 ): boolean {
+  // A tool-name glob is a bare-name rule: it covers every call, or no file tool.
+  if (tool.includes("*")) {
+    return specifier === undefined && [...FILE_TOOLS].some((name) => ruleToolCovers(tool, name));
+  }
   if (!FILE_TOOLS.has(tool)) return false;
   if (specifier === undefined || specifier.trim().length === 0) return true;
   return resolvePermissionPatterns(run, specifier, context).some((pattern) =>
@@ -223,8 +244,22 @@ export function specifierMatchesTarget(
 }
 
 function patternHitsTarget(run: ResolveRun, pattern: string): boolean {
-  const hits = run.targetKind === "directory" ? globCoversDirectory : matchGlob;
-  return hits(pattern, toPosix(run.file));
+  const target = toPosix(run.file);
+  if (coversPath(pattern, target)) return true;
+  return run.targetKind === "directory" && globCoversDirectory(pattern, target);
+}
+
+/**
+ * Does `pattern` match `path` or a directory above it? Docs (/permissions,
+ * "How deep a pattern matches"): "A pattern that matches a directory also
+ * matches the files under it", so `src/*` covers `src/deep/a.ts`.
+ */
+function coversPath(pattern: string, path: string): boolean {
+  for (let current = path; current.length > 0; current = current.slice(0, current.lastIndexOf("/"))) {
+    if (matchGlob(pattern, current)) return true;
+    if (!current.includes("/")) return false;
+  }
+  return false;
 }
 
 /**
@@ -300,6 +335,8 @@ export function collectPermissions(
           rule.ignored = `allowManagedPermissionRulesOnly in ${managedOnly.source?.path ?? "managed settings"}: only managed rules apply`;
         } else if (specifier !== undefined && UNCONSULTED_PATH_TOOLS.has(tool)) {
           rule.ignored = `Claude Code never consults ${tool}(path) rules; use Edit(...) or Read(...)`;
+        } else if (decision === "allow" && isSkippedAllowGlob(tool)) {
+          rule.ignored = "Claude Code skips allow rules with a tool-name wildcard outside mcp__<server>__";
         }
         list.push(rule);
       }
@@ -348,22 +385,30 @@ function applyCarveOuts(run: ResolveRun, list: PermissionRule[]): void {
       if (!spec || spec.startsWith("!") || spec.startsWith("/") || spec.startsWith("~")) {
         continue;
       }
-      if (blocksAnAncestor(run, earlier)) continue;
+      if (blocksAnAncestor(run, earlier, patterns)) continue;
       earlier.carvedOutBy = negation.rule;
       earlier.matchesFile = false;
     }
   });
 }
 
-/** Does `rule` match a directory above `target` (so it blocks it as a whole)? */
-function blocksAnAncestor(run: ResolveRun, rule: PermissionRule): boolean {
+/**
+ * Does `rule` match a directory above `target` (so it blocks it as a whole)?
+ * A rule that reaches the file only through that directory (`secrets/*`) lets
+ * go of it when the negation names the directory (`!secrets/public`). The
+ * docs don't cover that last case; it is inferred from gitignore, as the
+ * `ignore` npm package evaluates it.
+ */
+function blocksAnAncestor(run: ResolveRun, rule: PermissionRule, negation: string[]): boolean {
   const patterns = resolvePermissionPatterns(run, rule.specifier, {
     anchorDir: run.folder,
     decision: rule.decision,
   });
   const root = toPosix(run.folder);
+  const hitsFile = patterns.some((pattern) => matchGlob(pattern, toPosix(run.file)));
   for (const dir of ancestorsOf(run.p, run.p.dirname(run.file)).map(toPosix)) {
     if (dir !== root && !dir.startsWith(`${root}/`)) break;
+    if (!hitsFile && negation.some((pattern) => matchGlob(pattern, dir))) continue;
     if (patterns.some((pattern) => matchGlob(pattern, dir))) return true;
   }
   return false;
@@ -464,6 +509,10 @@ function competes(
   const bothHit = rule.matchesFile && other.matchesFile;
   const inFolder = () =>
     run.targetKind !== "directory" || coversInsideFolder(run, patterns, other, rule);
+  // A bare tool-name glob covers every call of the tools it names.
+  if (other.tool.includes("*") && other.specifier === undefined && ruleToolCovers(other.tool, rule.tool)) {
+    return true;
+  }
   if (rule.tool !== other.tool) {
     return (
       other.tool === "Read" &&
@@ -507,7 +556,7 @@ function coversInsideFolder(
   const strongPatterns = patterns.get(stronger) ?? [];
   if (strongPatterns.length === 0) return false;
   const coveredByStronger = (path: string) =>
-    strongPatterns.some((pattern) => matchGlob(pattern, path));
+    strongPatterns.some((pattern) => coversPath(pattern, path));
 
   const folder = toPosix(run.file).replace(/\/+$/, "");
   const wholeFolder = [`${folder}/${PROBE_DIR}`, `${folder}/${PROBE_DIR}/${PROBE_SUBDIR}`];
@@ -523,8 +572,8 @@ function coversInsideFolder(
  * Concrete paths a glob matches, standing in for its whole scope: every
  * combination of `**\/` → nothing or two sentinel directories, `**` → one or
  * two sentinel segments, `*` → sentinel text, `?` → one sentinel character.
- * A wildcard-free pattern also covers its contents (`matchGlob`'s
- * directory-prefix rule), so a path underneath it is probed too.
+ * A pattern also covers what is under a directory it matches (`coversPath`),
+ * so a path underneath is probed too.
  */
 function probePaths(pattern: string): string[] {
   const clean = pattern.replace(/\/+$/, "");
@@ -549,7 +598,7 @@ function probePaths(pattern: string): string[] {
     }
     paths = paths.flatMap((path) => options.map((option) => path + option));
   }
-  if (!/[*?]/.test(clean)) paths.push(`${clean}/${PROBE_DIR}`);
+  if (!clean.endsWith("**")) paths.push(...paths.map((path) => `${path}/${PROBE_DIR}`));
   return paths;
 }
 

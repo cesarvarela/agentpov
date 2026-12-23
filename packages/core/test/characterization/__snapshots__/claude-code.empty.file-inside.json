@@ -38,8 +38,9 @@
   },
   "effective": {
     "permissionMode": {
-      "value": "default",
-      "key": "permissions.defaultMode"
+      "value": "auto",
+      "key": "permissions.defaultMode",
+      "note": "built-in since 2.1.283; default mode if your model or account has no auto mode"
     },
     "outputStyle": {
       "value": "Default",
@@ -75,13 +76,13 @@
     },
     {
       "tool": "Edit",
-      "decision": "ask",
-      "reason": "Claude Code prompts before edits"
+      "decision": "allow",
+      "reason": "auto mode approves edits in the working directory (the classifier can still block one)"
     },
     {
       "tool": "Write",
-      "decision": "ask",
-      "reason": "Claude Code prompts before edits"
+      "decision": "allow",
+      "reason": "auto mode approves edits in the working directory (the classifier can still block one)"
     }
   ],
   "diagnostics": [],
@@ -89,8 +90,8 @@
     "verdicts": [
       {
         "tool": "Edit",
-        "decision": "ask",
-        "reason": "no rule matches · Claude Code prompts before edits"
+        "decision": "allow",
+        "reason": "no rule matches · auto mode approves edits in the working directory (the classifier can still block one)"
       },
       {
         "tool": "Read",
@@ -99,8 +100,8 @@
       },
       {
         "tool": "Write",
-        "decision": "ask",
-        "reason": "no rule matches · Claude Code prompts before edits"
+        "decision": "allow",
+        "reason": "no rule matches · auto mode approves edits in the working directory (the classifier can still block one)"
       }
     ],
     "denyRules": [],
@@ -111,9 +112,10 @@
       {
         "id": "permissionMode",
         "label": "mode",
-        "value": "default",
+        "value": "auto",
         "setting": {
-          "key": "permissions.defaultMode"
+          "key": "permissions.defaultMode",
+          "note": "built-in since 2.1.283; default mode if your model or account has no auto mode"
         }
       }
     ],

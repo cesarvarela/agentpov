@@ -7,7 +7,10 @@
 // runs through `page.run((ac, ...args) => …, ...args)`, `ac` being the DOM
 // helpers in ./dom.mjs; it is serialized, so pass what it needs as arguments.
 
-export const AGENTS = ["Claude Code", "Codex", "Antigravity", "Grok Build"];
+/** The agents the switcher offers. */
+export const AGENTS = ["Claude Code", "Codex", "Antigravity"];
+/** The gallery also shows providers not offered yet. */
+const GALLERY_COLUMNS = AGENTS.length + 1;
 
 const pass = (evidence) => ({ ok: true, evidence });
 const fail = (evidence) => ({ ok: false, evidence });
@@ -131,22 +134,55 @@ async function claudeRuleScroll(ctx) {
   return pass(notes.join("; "));
 }
 
+/**
+ * Runs `read(ac, id, ...args)` in the page while the gallery shows provider
+ * `id` for the folder ("folder") or a file: how to check a provider the
+ * switcher doesn't offer yet.
+ */
+async function readGalleryColumn(ctx, id, target, read, ...args) {
+  await ctx.page.run(
+    async (ac, project, file, id) => {
+      if (file === "folder") await ac.openFolder(project);
+      else await ac.openFile(project, file);
+      window.location.hash = "#gallery";
+      await ac.waitFor(
+        () => document.querySelector(`[data-gallery-column="${id}"][data-gallery-state="ready"]`),
+        `the ${id} gallery column`,
+      );
+    },
+    ctx.project,
+    target,
+    id,
+  );
+  try {
+    return await ctx.page.run(read, id, ...args);
+  } finally {
+    await ctx.page.run(async (ac) => {
+      document.querySelector("[data-gallery-close]")?.click();
+      await ac.waitFor(() => !document.querySelector("[data-gallery]"), "the gallery to close");
+    });
+  }
+}
+
 async function flatHooksShowCommands(ctx) {
   const notes = [];
   const problems = [];
-  for (const [agent, commands] of [["Antigravity", ctx.fixture.antigravityHookCommands], ["Grok Build", ctx.fixture.grokHookCommands]]) {
-    const shown = await ctx.page.run(
-      async (ac, name, project, commands) => {
-        await ac.switchAgent(name);
-        await ac.openFolder(project);
-        const panel = ac.panel("Hooks");
-        if (!panel) return null;
-        return commands.filter((command) => ac.byText(command, panel).length > 0);
-      },
-      agent,
-      ctx.project,
-      commands,
-    );
+  const readHooks = (ac, id, commands) => {
+    const panel = ac.panel("Hooks", document.querySelector(`[data-gallery-column="${id}"]`));
+    return panel ? commands.filter((command) => ac.byText(command, panel).length > 0) : null;
+  };
+  const inSwitcher = async (ac, name, project, commands) => {
+    await ac.switchAgent(name);
+    await ac.openFolder(project);
+    const panel = ac.panel("Hooks");
+    return panel ? commands.filter((command) => ac.byText(command, panel).length > 0) : null;
+  };
+  const agy = ctx.fixture.antigravityHookCommands;
+  const grok = ctx.fixture.grokHookCommands;
+  for (const [agent, commands, shown] of [
+    ["Antigravity", agy, await ctx.page.run(inSwitcher, "Antigravity", ctx.project, agy)],
+    ["Grok Build", grok, await readGalleryColumn(ctx, "grok-build", "folder", readHooks, grok)],
+  ]) {
     if (shown === null) problems.push(`${agent}: no Hooks panel`);
     else if (shown.length !== commands.length) problems.push(`${agent}: Hooks shows ${shown.length}/${commands.length} (${commands.filter((c) => !shown.includes(c)).join(", ")} missing)`);
     else notes.push(`${agent}: ${shown.join(", ")}`);
@@ -221,20 +257,14 @@ async function disabledMcpServer(ctx) {
 }
 
 async function grokUserDenyBeatsProjectAllow(ctx) {
-  const verdict = await ctx.page.run(
-    async (ac, project, file) => {
-      await ac.switchAgent("Grok Build");
-      await ac.openFile(project, file);
-      const panel = ac.panel("Permissions");
-      if (!panel) throw new Error("no Permissions panel");
-      // A verdict row: a decision badge, then the tool name on its own.
-      const call = ac.byText("Read", panel).find((el) => el.previousElementSibling && /^(ALLOW|ASK|DENY)$/.test(ac.norm(el.previousElementSibling.textContent)));
-      if (!call) return { decision: null, text: ac.norm(panel.innerText).slice(0, 200) };
-      return { decision: ac.norm(call.previousElementSibling.textContent), text: ac.norm(call.parentElement.innerText) };
-    },
-    ctx.project,
-    ctx.fixture.file,
-  );
+  const verdict = await readGalleryColumn(ctx, "grok-build", ctx.fixture.file, (ac, id) => {
+    const panel = ac.panel("Permissions", document.querySelector(`[data-gallery-column="${id}"]`));
+    if (!panel) throw new Error("no Permissions panel");
+    // A verdict row: a decision badge, then the tool name on its own.
+    const call = ac.byText("Read", panel).find((el) => el.previousElementSibling && /^(ALLOW|ASK|DENY)$/.test(ac.norm(el.previousElementSibling.textContent)));
+    if (!call) return { decision: null, text: ac.norm(panel.innerText).slice(0, 200) };
+    return { decision: ac.norm(call.previousElementSibling.textContent), text: ac.norm(call.parentElement.innerText) };
+  });
   if (verdict.decision === "DENY") return pass(`Read verdict for ${ctx.fixture.file}: ${verdict.text}`);
   return fail(`Read verdict ${verdict.decision ?? "not found"}: ${verdict.text}`);
 }
@@ -273,7 +303,7 @@ async function galleryShowsEveryScreen(ctx) {
     );
     const label = target === "folder" ? "folder" : "file";
     results.push(`${label}: ${seen.found.map((c) => `${c.id} ${c.sections} panels`).join(", ")}`);
-    if (seen.found.length !== AGENTS.length) problems.push(`${label}: ${seen.found.length} columns, expected ${AGENTS.length}`);
+    if (seen.found.length !== GALLERY_COLUMNS) problems.push(`${label}: ${seen.found.length} columns, expected ${GALLERY_COLUMNS}`);
     for (const column of seen.found) {
       if (column.state !== "ready" || column.sections < 3 || column.chars < 300) {
         problems.push(`${label} ${column.id}: ${column.state}, ${column.sections} panels, ${column.chars} chars`);

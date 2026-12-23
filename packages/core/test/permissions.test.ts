@@ -6,6 +6,7 @@ import {
   type PermissionRule,
   type ResolvedContext,
 } from "../src/index.js";
+import { verdictFor, type ClaudeResolved } from "../src/providers/claude-code/conclusions.js";
 import { memfs } from "./memfs.js";
 
 const HOME = "/home/dev";
@@ -307,11 +308,12 @@ describe("permission globs (fixture: permissions-globs)", () => {
     expect(await matches("Read(./src/**)", "README.md")).toBe(false);
   });
 
-  it("keeps a single `*` from crossing a slash", async () => {
+  // Docs (/permissions, "How deep a pattern matches"): "`Edit(src/*)` rule
+  // matches `src/deep/` and `src/deep/a.ts`".
+  it("keeps a single `*` in one segment, and covers what is under a directory it matches", async () => {
     expect(await matches("Edit(./src/generated/*)", "src/generated/a.ts")).toBe(true);
-    expect(await matches("Edit(./src/generated/*)", "src/generated/nested/b.ts")).toBe(
-      false,
-    );
+    expect(await matches("Edit(./src/generated/*)", "src/generated/nested/b.ts")).toBe(true);
+    expect(await matches("Edit(./src/generated/*)", "src/generated/nested", "directory")).toBe(true);
     // Folder targets ask "could this cover anything inside?".
     expect(
       await matches("Edit(./src/generated/*)", "src/generated", "directory"),
@@ -656,10 +658,9 @@ describe("overrides on a directory target need the stronger rule to cover the we
     // Only the contents are denied, not a file named `config`: the allow stays.
     const partial = await folder({ allow: ["Read(config)"], deny: ["Read(**/config/**)"] });
     expect(view(partial, "Read(config)")).toMatchObject({ overridden: false });
-    // A wildcard-free path also covers what is underneath it, so a deny that
-    // matches the path but not its contents leaves the allow live.
+    // A pattern that matches a directory covers what is under it, wildcard or not.
     const literal = await folder({ allow: ["Read(./src/api)"], deny: ["Read(./src/ap?)"] });
-    expect(view(literal, "Read(./src/api)")).toMatchObject({ overridden: false });
+    expect(view(literal, "Read(./src/api)")).toMatchObject({ overridden: true });
     const parent = await folder({ allow: ["Read(./src/api)"], deny: ["Read(./src)"] });
     expect(view(parent, "Read(./src/api)")).toMatchObject({ overridden: true });
   });
@@ -720,5 +721,40 @@ describe("managed `/path` anchor", () => {
       managedSettingsPath: "/opt/policy/managed-settings.json",
     });
     expect(view(ctx, "Read(/docs/**)", "managed").matchesFile).toBe(true);
+  });
+});
+
+// Docs (/permissions, "Tool name wildcards").
+describe("tool-name wildcards", () => {
+  const run = (permissions: Record<string, string[]>, target = "src/a.ts") =>
+    resolve({ [`${FOLDER}/.claude/settings.json`]: JSON.stringify({ permissions: { defaultMode: "acceptEdits", ...permissions } }) }, target);
+  const decisions = (ctx: ResolvedContext) =>
+    Object.fromEntries((["Edit", "Read", "Write"] as const).map((tool) => [tool, verdictFor(ctx as ClaudeResolved, tool)]));
+
+  it("denies every tool with a bare `*`, and says it beats the allows", async () => {
+    const ctx = await run({ deny: ["*"], allow: ["Edit(src/**)", "Bash(ls)"] });
+    expect(decisions(ctx)).toEqual({ Edit: "deny", Read: "deny", Write: "deny" });
+    expect(view(ctx, "*")).toMatchObject({ matchesFile: true, overridden: false });
+    expect(view(ctx, "Edit(src/**)")).toMatchObject({ overridden: true });
+    expect(view(ctx, "Bash(ls)")).toMatchObject({ overridden: true });
+  });
+
+  it("matches the full tool name", async () => {
+    expect(decisions(await run({ deny: ["Wri*"] }))).toEqual({ Edit: "allow", Read: "allow", Write: "deny" });
+    expect(view(await run({ deny: ["mcp__*"] }), "mcp__*").matchesFile).toBe(false);
+  });
+
+  it("skips an allow wildcard outside an MCP server's prefix", async () => {
+    const ctx = await run({ allow: ["*", "mcp__github__get_*"] });
+    expect(ctx.permissions.find((rule) => rule.rule === "*")?.ignored).toContain("skips");
+    expect(ctx.permissions.find((rule) => rule.rule === "mcp__github__get_*")?.ignored).toBeUndefined();
+  });
+
+  it("denies a nested file under a directory `src/*` matches, unless carved out", async () => {
+    expect(decisions(await run({ deny: ["Edit(src/*.ts)"] }, "src/deep/app.ts")).Edit).toBe("allow");
+    expect(decisions(await run({ deny: ["Edit(src/*/x.ts)"] }, "src/a/b/x.ts")).Edit).toBe("allow");
+    expect(decisions(await run({ deny: ["Edit(src/*)"] }, "src/deep/app.ts")).Edit).toBe("deny");
+    const carved = await run({ deny: ["Edit(src/*)", "Edit(!src/deep)"] }, "src/deep/app.ts");
+    expect(decisions(carved).Edit).toBe("allow");
   });
 });

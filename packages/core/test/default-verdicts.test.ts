@@ -33,8 +33,27 @@ async function verdicts(
 const mode = (defaultMode: string) => ({ permissions: { defaultMode } });
 
 describe("Claude Code's no-rule verdicts", () => {
-  it("reads inside the working directory without a prompt and asks before edits by default", async () => {
-    expect(await verdicts({}, "src/a.ts")).toEqual({ Read: "allow", Edit: "ask", Write: "ask" });
+  it("reads inside the working directory without a prompt and asks before edits in default mode", async () => {
+    expect(await verdicts(mode("default"), "src/a.ts")).toEqual({ Read: "allow", Edit: "ask", Write: "ask" });
+    expect(await verdicts(mode("manual"), "src/a.ts")).toEqual({ Read: "allow", Edit: "ask", Write: "ask" });
+  });
+
+  // Docs (/permission-modes, "Which mode a session starts in"): auto since 2.1.283.
+  it("starts in auto mode when no settings file picks one", async () => {
+    expect(await verdicts({}, "src/a.ts")).toEqual({ Read: "allow", Edit: "allow", Write: "allow" });
+  });
+
+  it("goes back to default mode when any file turns auto mode off", async () => {
+    const asking = { Read: "allow", Edit: "ask", Write: "ask" };
+    expect(await verdicts({ disableAutoMode: "disable" }, "src/a.ts")).toEqual(asking);
+    expect(
+      await verdicts({ permissions: { defaultMode: "auto", disableAutoMode: "disable" } }, "src/a.ts"),
+    ).toEqual(asking);
+    const project = { [`${FOLDER}/.claude/settings.json`]: JSON.stringify({ disableAutoMode: "disable" }) };
+    expect(await verdicts({}, "src/a.ts", project)).toEqual(asking);
+    expect(
+      await verdicts({ permissions: { defaultMode: "acceptEdits", disableAutoMode: "disable" } }, "src/a.ts"),
+    ).toMatchObject({ Edit: "allow" });
   });
 
   it("approves edits inside the working directory under acceptEdits, but not outside", async () => {
@@ -99,7 +118,7 @@ describe("Claude Code's no-rule verdicts", () => {
     // directory are auto-approved", except protected-path writes.
     expect(await verdicts(mode("auto"), "src/a.ts")).toEqual({ Read: "allow", Edit: "allow", Write: "allow" });
     expect(await verdicts(mode("auto"), ".git/config")).toMatchObject({ Edit: "ask" });
-    expect(await verdicts(mode("auto"), "/elsewhere/b.ts")).toMatchObject({ Read: "ask", Edit: "ask" });
+    expect(await verdicts(mode("auto"), "/elsewhere/b.ts")).toMatchObject({ Read: "allow", Edit: "ask" });
   });
 
   it("doesn't take a sibling whose name starts with two dots for a parent", async () => {
@@ -183,7 +202,7 @@ describe("blockReadsOutsideWorkingDirectories and Claude Code's own files", () =
   });
 
   it("leaves reads outside unchanged with the block off", async () => {
-    expect(await verdicts({}, `${HOME}/.claude/CLAUDE.md`)).toMatchObject({ Read: "ask" });
+    expect(await verdicts(mode("default"), `${HOME}/.claude/CLAUDE.md`)).toMatchObject({ Read: "ask" });
     expect(await verdicts(mode("dontAsk"), `${HOME}/.claude/settings.json`)).toMatchObject({ Read: "deny" });
     expect(await verdicts(mode("bypassPermissions"), `${HOME}/.claude/plans/p.md`)).toMatchObject({ Read: "allow" });
   });

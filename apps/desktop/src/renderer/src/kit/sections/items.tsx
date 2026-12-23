@@ -14,6 +14,7 @@ import {
   ServerRow,
 } from "../entryRows";
 import { ImportRow, InstructionFileRow, MemoryFileRow, ScopedFileRow } from "../instructionRows";
+import { maskText } from "../secrets";
 import type { LoadingMode } from "../Loading";
 import type { RowEnv, RowLink } from "./env";
 import {
@@ -283,6 +284,8 @@ export function McpServerItemRow({
   link: RowLink;
 }) {
   const transport = server.type ?? server.transport;
+  // An address or an argument can carry a credential too.
+  const target = server.target === undefined ? undefined : maskText(server.target);
   const keys = [
     ...Object.keys(server.env ?? {}).map((key) => `env ${key}`),
     ...Object.keys(server.headers ?? {}).map((key) => `header ${key}`),
@@ -293,8 +296,8 @@ export function McpServerItemRow({
       badge={server.plugin ? "plugin" : layerLabel(server.layer)}
       name={server.name}
       transport={transport === "unknown" ? null : transport}
-      location={server.target ?? env.rowPath(server.path)}
-      locationTitle={server.target}
+      location={target ?? env.rowPath(server.path)}
+      locationTitle={target}
       keys={keys}
       offNote={status.off ? server.reason : null}
       pill={status.pill}
@@ -374,7 +377,7 @@ export function HookItemRow({
     <HookEventRow
       event={hook.event}
       matcher={hook.matcher ?? "*"}
-      command={hook.command}
+      command={maskText(hook.command)}
       type={type}
       details={details}
       badge={view.badge}

@@ -478,3 +478,44 @@ describe("mcpUrlMatches", () => {
     expect(mcpUrlMatches(pattern, url)).toBe(expected);
   });
 });
+
+describe("the same server in more than one place", () => {
+  const server = (tag: string) => ({ command: "srv", args: [tag] });
+  const states = ({ mcpServers }: ResolvedContext) => mcpServers.map((s) => [s.layer, s.name, s.state]);
+
+  // Observed with `claude mcp get` on Claude Code 2.1.355.
+  it("uses local, then an approved .mcp.json server, then user", async () => {
+    const result = await run({
+      [CLAUDE_JSON]: json({
+        mcpServers: { dup: server("u"), rejected: server("u"), approved: server("u"), scoped: server("u") },
+        projects: { [FOLDER]: { mcpServers: { scoped: server("l") } } },
+      }),
+      [MCP_JSON]: json({ mcpServers: { dup: server("p"), rejected: server("p"), approved: server("p") } }),
+      [LOCAL_SETTINGS]: json({ enabledMcpjsonServers: ["approved"], disabledMcpjsonServers: ["rejected"] }),
+    });
+    expect(states(result)).toEqual([
+      ["user", "approved", "blocked"],
+      ["user", "dup", "enabled"],
+      ["user", "rejected", "enabled"],
+      ["user", "scoped", "blocked"],
+      ["project", "approved", "enabled"],
+      ["project", "dup", "unapproved"],
+      ["project", "rejected", "disabled"],
+      ["local", "scoped", "enabled"],
+    ]);
+    expect(result.mcpServers[0]!.reason).toContain(MCP_JSON);
+  });
+
+  it("drops a plugin server that runs the same command as a configured one", async () => {
+    const result = await run({
+      ...marketplacePlugin("mem@acme", { ".mcp.json": { mcpServers: { a: server("x"), b: server("y") } } }),
+      [USER_SETTINGS]: json({ enabledPlugins: { "mem@acme": true } }),
+      [CLAUDE_JSON]: json({ mcpServers: { mine: server("x") } }),
+    });
+    expect(states(result)).toEqual([
+      ["user", "mine", "enabled"],
+      ["user", "plugin:mem:a", "blocked"],
+      ["user", "plugin:mem:b", "enabled"],
+    ]);
+  });
+});
