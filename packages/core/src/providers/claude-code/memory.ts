@@ -1,9 +1,10 @@
 import { ancestorsOf, listDir, readText, sizeOf } from "../../kernel/run.js";
-import { projectClaudeDir, userClaudeDir, type ResolveRun } from "./run.js";
+import { projectClaudeDir, userClaudeDir, userConfigJsonPath, type ResolveRun } from "./run.js";
 import { frontmatterList, parseFrontmatterFields, summarize } from "../../kernel/frontmatter.js";
 import { expandBraces, globCoversDirectory, globToRegExp, matchGlob } from "../../kernel/glob.js";
 import { descendingChain, toAbsolute, toPosix } from "../../kernel/paths.js";
 import { blockReadsOutsideWorkingDirectories } from "./permissions.js";
+import { isRecord, parseLenientJson } from "../../kernel/json.js";
 import { asString, effectiveSetting } from "./settings.js";
 import { type ConfigLayer } from "../../kernel/types.js";
 import {
@@ -174,6 +175,32 @@ interface ImportOverride {
   reason: (parentName: string, line: number) => string;
 }
 
+/**
+ * Whether Claude Code holds back an import of `parent`.
+ *
+ * Docs (/memory#import-additional-files): an import in a project-level memory
+ * file that resolves outside the working directory needs a one-time approval,
+ * which `~/.claude.json` records per project; one in `~/.claude` loads without
+ * it. Checked against Claude Code 2.1.355: before the approval, `claude -p`
+ * leaves the outside file out and still loads the one inside.
+ */
+async function needsImportApproval(
+  run: ResolveRun,
+  parent: MemoryEntry,
+  target: string,
+): Promise<boolean> {
+  if (parent.layer === "user" || parent.layer === "managed") return false;
+  const within = run.p.relative(run.folder, target);
+  if (within !== ".." && !within.startsWith(`..${run.p.sep}`) && !run.p.isAbsolute(within)) return false;
+  const text = await readText(run, userConfigJsonPath(run));
+  const config = text === null ? null : parseLenientJson(text);
+  const projects = isRecord(config) && isRecord(config["projects"]) ? config["projects"] : {};
+  return ![run.folder, run.repoRoot].some((folder) => {
+    const project = projects[folder];
+    return isRecord(project) && project["hasClaudeMdExternalIncludesApproved"] === true;
+  });
+}
+
 async function collectImports(
   run: ResolveRun,
   parent: MemoryEntry,
@@ -191,6 +218,14 @@ async function collectImports(
     const target = resolveImport(run, parentDir, reference.raw);
     const keys = await seenKeys(run, target);
     if (keys.some((key) => seen.has(key))) continue;
+    if (await needsImportApproval(run, parent, target)) {
+      if ((await readText(run, target)) !== null) {
+        run.diagnostics.push(
+          `${target}: imported at line ${reference.line} of ${parent.path} but not loaded: it is outside the project, and its external imports aren't approved (Claude Code asks once, in an interactive session)`,
+        );
+        continue;
+      }
+    }
     for (const key of keys) seen.add(key);
     const entry = await readMemoryFile(
       run,

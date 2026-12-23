@@ -146,6 +146,9 @@ describe("resolveContext", () => {
         [`${FOLDER}/docs/style.md`]: "style rules @./deeper.md",
         [`${FOLDER}/docs/deeper.md`]: "deeper",
         [`${HOME}/.claude/personal.md`]: "personal",
+        [`${HOME}/.claude.json`]: JSON.stringify({
+          projects: { [FOLDER]: { hasClaudeMdExternalIncludesApproved: true } },
+        }),
       });
 
       expect(paths(result.memory)).toEqual([

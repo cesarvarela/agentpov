@@ -17,7 +17,7 @@ import type { ScreenProps } from "./types";
 
 export type { ScreenProps } from "./types";
 
-export interface ProviderScreenProps extends ScreenProps<AgentContext | null> {
+export interface ProviderScreenProps extends ScreenProps<AgentContext> {
   /**
    * What the provider's screen set for this session, kept by the shell
    * without looking inside; a screen that keeps one gets it back here.
@@ -35,9 +35,6 @@ export function ProviderScreen({
   ...props
 }: ProviderScreenProps) {
   const { context } = props;
-  // With no context at all (a failed resolution) no provider has spoken;
-  // the screen keeps the wording it had before providers had screens.
-  if (context === null) return <ClaudeCodeScreen {...props} context={null} />;
   switch (context.agent) {
     case "claude-code":
       return <ClaudeCodeScreen {...props} context={context} />;
