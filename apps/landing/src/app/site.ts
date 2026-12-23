@@ -5,6 +5,6 @@ export const SITE_URL = "https://cesarvarela.github.io/agentpov/";
 
 export const SITE_NAME = "agentpov";
 export const SITE_TITLE =
-  "agentpov — see your project from your agent’s point of view";
+  "agentpov: see your project from your agent’s point of view";
 export const SITE_DESCRIPTION =
   "A desktop app that shows the instructions, memory, permission rules, hooks, skills, subagents and MCP servers your coding agent works with for any file or folder.";
