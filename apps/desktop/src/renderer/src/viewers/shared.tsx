@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { isSecretKey, maskText } from "../kit/secrets";
+
 /**
  * Pieces every rendered config viewer shares: the section chrome, the
  * key/value row, secret masking and the "this is the row you clicked"
@@ -27,7 +29,7 @@ export function parseJson(
 
 /**
  * A file the viewer cannot make sense of: say so in one muted line, then get
- * out of the way and show the bytes as they are on disk.
+ * out of the way and show the text, credentials masked.
  */
 export function ParseFailure({
   error,
@@ -40,7 +42,7 @@ export function ParseFailure({
     <div className="flex flex-col gap-1 px-3 py-2">
       <p className="text-om-muted text-[11px]">Not valid JSON — {error}</p>
       <pre className="text-om-text font-mono text-xs whitespace-pre-wrap">
-        {content}
+        {maskText(content)}
       </pre>
     </div>
   );
@@ -108,17 +110,6 @@ export function KeyValue({
   );
 }
 
-// `auth`, `cookie` and `credential` are here on top of the obvious four
-// because an `Authorization: Bearer …` header is a secret whatever it is
-// called, and the context screens' MCP rows already refuse to print header
-// values at all.
-const SECRET_KEY = /token|secret|key|password|auth|cookie|credential/i;
-
-/** Env vars and MCP headers whose name says they hold a credential. */
-export function isSecretKey(key: string): boolean {
-  return SECRET_KEY.test(key);
-}
-
 /**
  * Value of an `env` / `headers` entry. A key that names a credential is never
  * rendered — not in the text, not in a `title`, not in the DOM at all — so the
@@ -132,7 +123,7 @@ export function MaskedValue({ name, value }: { name: string; value: string }) {
       </>
     );
   }
-  return <>{value}</>;
+  return <>{maskText(value)}</>;
 }
 
 /** `env` / `headers` as a compact two-column table, secrets masked. */

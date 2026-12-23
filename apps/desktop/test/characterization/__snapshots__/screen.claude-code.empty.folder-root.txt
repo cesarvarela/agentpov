@@ -1,6 +1,6 @@
 empty folder
 What Claude Code sees before it touches any file here.
-mode default ⟨permissions.defaultMode not set, default⟩ trust assumed trusted ⟨The Claude Code lens assumes workspace trust when resolving project configuration.⟩
+mode auto ⟨permissions.defaultMode not set, default · built-in since 2.1.283; default mode if your model or account has no auto mode⟩ trust assumed trusted ⟨The Claude Code lens assumes workspace trust when resolving project configuration.⟩ built-in since 2.1.283; default mode if your model or account has no auto mode
 Instructions
 No CLAUDE.md or AGENTS.md applies to this folder.
 Memory

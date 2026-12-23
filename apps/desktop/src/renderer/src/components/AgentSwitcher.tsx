@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { AgentId } from "@agentpov/core";
-import { isProviderId, providerFiles, providerIds } from "@agentpov/core/files";
+import { providerFiles, providerIds } from "@agentpov/core/files";
 import { AGENTS } from "@agentpov/ui";
+
+import { isSelectableAgent } from "../lib/agents";
 
 import { CheckIcon, ChevronsUpDownIcon } from "./Icons";
 
@@ -32,9 +34,7 @@ export function AgentSwitcher({
     AGENTS.find((entry) => entry.id === selectedAgent) ?? AGENTS[0]!;
   const ActiveLogo = active.Logo;
   // Agents with a provider; Cmd/Ctrl+1..N follow the providers' order.
-  const supported = AGENTS.filter(
-    (entry) => entry.supported && isProviderId(entry.id),
-  );
+  const supported = AGENTS.filter((entry) => isSelectableAgent(entry.id));
   const upcoming = AGENTS.filter((entry) => !entry.supported);
 
   useEffect(() => {

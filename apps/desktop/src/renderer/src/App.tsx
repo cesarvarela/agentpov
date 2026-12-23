@@ -3,6 +3,8 @@ import { Allotment, LayoutPriority } from "allotment";
 import { providerIds } from "@agentpov/core/files";
 import { AGENTS } from "@agentpov/ui";
 
+import { isSelectableAgent } from "./lib/agents";
+
 import { FileTree } from "./components/FileTree";
 import { RemoteDialog } from "./components/RemoteDialog";
 import { SourcePane, SourcePaneEmpty } from "./components/SourcePane";
@@ -149,7 +151,7 @@ export default function App() {
       const index = Number(event.key) - 1;
       if (!Number.isInteger(index) || index < 0 || index >= providerIds.length) return;
       const next = providerIds[index];
-      if (!next) return;
+      if (!isSelectableAgent(next)) return;
       event.preventDefault();
       setAgent(next);
     };

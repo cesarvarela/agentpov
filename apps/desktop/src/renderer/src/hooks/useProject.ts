@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { isProviderId, providerIds } from "@agentpov/core/files";
+import { providerIds } from "@agentpov/core/files";
 
 import type { AgentContext, AgentId, FileNode, TargetKind } from "../../../shared/ipc";
+import { isSelectableAgent } from "../lib/agents";
 import { errorMessage } from "../lib/errors";
 import { ancestorDirs } from "../lib/paths";
 import { loadRecents, rememberRecent, type RecentProject } from "../lib/recents";
@@ -12,7 +13,7 @@ const AGENT_STORAGE_KEY = "agentpov:agent";
 function loadAgent(): AgentId {
   try {
     const raw = window.localStorage.getItem(AGENT_STORAGE_KEY);
-    if (isProviderId(raw)) return raw;
+    if (isSelectableAgent(raw)) return raw;
   } catch {
     // ignore storage errors
   }

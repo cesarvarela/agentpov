@@ -1,14 +1,14 @@
 ~/projects/empty/src/ index.ts ⟨src/index.ts⟩ ⟨View file source⟩
 TypeScript · 1 lines
-mode default ⟨permissions.defaultMode not set, default⟩ trust assumed trusted ⟨The Claude Code lens assumes workspace trust when resolving project configuration.⟩
+mode auto ⟨permissions.defaultMode not set, default · built-in since 2.1.283; default mode if your model or account has no auto mode⟩ trust assumed trusted ⟨The Claude Code lens assumes workspace trust when resolving project configuration.⟩ built-in since 2.1.283; default mode if your model or account has no auto mode
 Instructions
 No CLAUDE.md or AGENTS.md applies to this file.
 Memory
 No memory files for this project.
 Permissions 0 matching of 0 rules
-ASK Edit ⟨Edit(src/index.ts)⟩ no rule matches · Claude Code prompts before edits
+ALLOW Edit ⟨Edit(src/index.ts)⟩ no rule matches · auto mode approves edits in the working directory (the classifier can still block one)
 ALLOW Read ⟨Read(src/index.ts)⟩ no rule matches · reads inside the working directories don't prompt
-ASK Write ⟨Write(src/index.ts)⟩ no rule matches · Claude Code prompts before edits
+ALLOW Write ⟨Write(src/index.ts)⟩ no rule matches · auto mode approves edits in the working directory (the classifier can still block one)
 Matching rules
 No rule matches this file.
 Settings files

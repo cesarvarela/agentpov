@@ -53,7 +53,7 @@ export function collectEffective(settings: SettingsEntry[]): EffectiveSettings {
       const value = asString(raw);
       return value && PERMISSION_MODES.has(value) ? value : undefined;
     },
-    default: "default",
+    default: "auto",
     // Docs: `auto` and `bypassPermissions` are ignored in project and local settings.
     reject: (value, entry) =>
       (value === "auto" || value === "bypassPermissions") &&
@@ -61,6 +61,14 @@ export function collectEffective(settings: SettingsEntry[]): EffectiveSettings {
         ? `${value} can't be set from ${entry.layer} settings`
         : undefined,
   });
+  if (!permissionMode.source) startingMode(settings, permissionMode);
+  if (permissionMode.value === "auto") {
+    const lock = autoModeDisabledBy(settings);
+    if (lock) {
+      permissionMode.value = "default";
+      permissionMode.note = `auto mode is turned off by disableAutoMode in ${lock}`;
+    }
+  }
   if (permissionMode.value === "bypassPermissions") {
     const lock = effectiveSetting(settings, "permissions.disableBypassPermissionsMode", {
       parse: (raw) => (raw === "disable" ? "disable" : undefined),
@@ -98,6 +106,40 @@ export function collectEffective(settings: SettingsEntry[]): EffectiveSettings {
     }),
     workflows: workflowsOn(settings),
   };
+}
+
+/**
+ * The mode when no usable `permissions.defaultMode` is set. Docs
+ * (/permission-modes, "Which mode a session starts in"): since Claude Code
+ * 2.1.283 interactive terminal and VS Code sessions start in `auto`; a
+ * project or local file asking for `bypassPermissions` with no other
+ * `defaultMode` starts in Manual (`default`). Which account and model auto
+ * mode is available for can't be read from files, so the note says so.
+ */
+function startingMode(settings: SettingsEntry[], mode: EffectiveValue<string>): void {
+  const asksForBypass = settings.some(
+    (entry) => valueAt(entry.values, "permissions.defaultMode") === "bypassPermissions",
+  );
+  if (asksForBypass) {
+    mode.value = "default";
+    return;
+  }
+  const builtIn = "built-in since 2.1.283; default mode if your model or account has no auto mode";
+  mode.note = mode.note ? `${mode.note}; ${builtIn}` : builtIn;
+}
+
+/**
+ * The settings file that turns auto mode off, if one does. Docs
+ * (/settings-reference#disableautomode): `"disable"` in any file, at the top
+ * level or under `permissions`; sessions that would start in auto start in
+ * `default`.
+ */
+function autoModeDisabledBy(settings: SettingsEntry[]): string | undefined {
+  return settingsByPriority(settings).find((entry) =>
+    ["disableAutoMode", "permissions.disableAutoMode"].some(
+      (key) => valueAt(entry.values, key) === "disable",
+    ),
+  )?.path;
 }
 
 const DEFAULT_INSTRUCTION_FILES: InstructionFilesMode = "claude-md-or-agents-md";

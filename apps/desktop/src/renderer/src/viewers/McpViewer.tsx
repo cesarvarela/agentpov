@@ -4,6 +4,7 @@ import { Badge } from "@agentpov/ui";
 
 import { ChevronRightIcon } from "../components/Icons";
 import { displayPath } from "../lib/paths";
+import { maskText } from "../kit/secrets";
 import { JsonTree } from "./JsonViewer";
 import {
   Card,
@@ -24,7 +25,8 @@ import type { ViewerProps } from "./types";
  * When the row that opened the file names one server, that server is the view:
  * its card sits expanded at the top and the rest collapse into a muted list.
  * Env and header *values* are only ever shown when their key does not name a
- * credential — see `MaskedValue`.
+ * credential — see `MaskedValue` — and addresses, arguments and unknown keys go
+ * through `kit/secrets`.
  */
 
 /** A scope label longer than this is worse than no label at all in ~380px. */
@@ -76,7 +78,7 @@ function ServerCard({
       </div>
       {target ? (
         <code className="text-om-muted font-mono text-[11px] leading-[16px] break-all whitespace-pre-wrap">
-          {target}
+          {maskText(target)}
         </code>
       ) : null}
       {env ? <ValueTable label="env" values={env} /> : null}

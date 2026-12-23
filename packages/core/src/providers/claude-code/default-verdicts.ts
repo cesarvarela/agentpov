@@ -205,7 +205,7 @@ export function claudeDefaultVerdicts(
         case "dontAsk":
           return { decision: "deny", reason: "outside the working directories; dontAsk denies what would prompt" };
         case "auto":
-          return { decision: "ask", reason: "auto mode asks once before the first read outside the working directories" };
+          return { decision: "allow", reason: "auto mode reads outside the working directories without a prompt, network paths aside" };
         default:
           return { decision: "ask", reason: "outside the working directories, so Claude Code will prompt" };
       }
